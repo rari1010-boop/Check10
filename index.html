@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF8F3">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="체험단 관리">
+<meta name="format-detection" content="telephone=no">
+<script>document.documentElement.className += ' js';</script>
+<title>체험단 당첨 관리</title>
+<style>
+  :root{
+    --bg:#FBF8F3;
+    --card:#FFFFFF;
+    --ink:#1E2320;
+    --ink-2:#5C6660;
+    --ink-3:#8B948E;
+    --line:#E8E3DA;
+    --line-soft:#F1EDE5;
+    --accent:#2F6E5E;
+    --accent-2:#3E8574;
+    --accent-soft:#E7F1ED;
+    --hot:#C9481F;
+    --hot-soft:#FCEBE3;
+    --radius:18px;
+    --shadow:0 1px 2px rgba(30,35,32,.04), 0 6px 18px rgba(30,35,32,.05);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+    font-size:16px;
+    line-height:1.45;
+    -webkit-text-size-adjust:100%;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  body.locked{overflow:hidden;}
+  button{font-family:inherit;}
+
+  .wrap{
+    max-width:720px;
+    margin:0 auto;
+    padding:calc(18px + env(safe-area-inset-top)) 16px 48px;
+  }
+
+  /* ── header ─────────────────────────── */
+  header{padding:2px 2px 14px;}
+  .brand{display:flex; align-items:center; gap:9px;}
+  .brand .mark{
+    width:10px; height:10px; border-radius:50%;
+    background:var(--accent); box-shadow:0 0 0 4px var(--accent-soft);
+    flex:none;
+  }
+  h1{
+    font-size:20px; font-weight:700; letter-spacing:-.03em;
+    margin:0; line-height:1.25;
+  }
+  .today{
+    margin:6px 0 0 19px; font-size:12.5px; color:var(--ink-3); letter-spacing:-.01em;
+  }
+
+  /* ── summary ────────────────────────── */
+  .stats{
+    display:grid; grid-template-columns:repeat(4, 1fr); gap:8px;
+    margin-bottom:16px;
+  }
+  .stat{
+    background:var(--card); border-radius:14px; padding:11px 4px 10px;
+    text-align:center; box-shadow:var(--shadow); border:1px solid rgba(232,227,218,.6);
+  }
+  .stat b{display:block; font-size:21px; font-weight:700; letter-spacing:-.03em; line-height:1.1;}
+  .stat span{display:block; font-size:11px; color:var(--ink-3); margin-top:3px; letter-spacing:-.02em;}
+  .stat.urgent b{color:var(--hot);}
+  .stat.urgent{background:var(--hot-soft); border-color:rgba(201,72,31,.12);}
+  .stat.urgent span{color:#A4573B;}
+
+  /* ── toolbar ────────────────────────── */
+  .sticky{
+    position:sticky; top:0; z-index:30;
+    margin:0 -16px; padding:10px 16px 10px;
+    background:rgba(251,248,243,.94);
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(232,227,218,.75);
+  }
+  .searchrow{display:flex; gap:8px;}
+  .searchbox{position:relative; flex:1; min-width:0;}
+  .searchbox svg{
+    position:absolute; left:13px; top:50%; transform:translateY(-50%);
+    width:17px; height:17px; stroke:var(--ink-3); fill:none; stroke-width:2;
+    pointer-events:none;
+  }
+  #q{
+    width:100%; height:46px;
+    border:1px solid var(--line); border-radius:14px;
+    background:var(--card); color:var(--ink);
+    font-size:16px; font-family:inherit;
+    padding:0 14px 0 38px;
+    outline:none; appearance:none; -webkit-appearance:none;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  #q::placeholder{color:#A9B0AA;}
+  #q:focus{border-color:var(--accent-2); box-shadow:0 0 0 3px var(--accent-soft);}
+  .btn-add{
+    flex:none; height:46px; padding:0 16px;
+    border:none; border-radius:14px;
+    background:var(--accent); color:#fff;
+    font-size:14.5px; font-weight:700; letter-spacing:-.02em;
+    cursor:pointer;
+    box-shadow:0 4px 12px rgba(47,110,94,.22);
+  }
+  .btn-add:active{transform:translateY(1px);}
+
+  .filterrow{display:flex; gap:8px; margin-top:9px; align-items:center;}
+  .seg{
+    flex:1; min-width:0;
+    display:flex; gap:2px; padding:3px;
+    background:#EFEAE1; border-radius:12px;
+  }
+  .seg button{
+    flex:1; height:36px; border:none; border-radius:9px;
+    background:transparent; color:var(--ink-2);
+    font-size:13.5px; font-weight:600; letter-spacing:-.02em;
+    cursor:pointer; transition:background .15s, color .15s, box-shadow .15s;
+  }
+  .seg button.on{
+    background:var(--card); color:var(--accent);
+    box-shadow:0 1px 3px rgba(30,35,32,.10);
+  }
+  #sort{
+    flex:none; height:42px; padding:0 26px 0 11px;
+    border:1px solid var(--line); border-radius:12px;
+    background-color:var(--card); color:var(--ink-2);
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238B948E' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 10px center; background-size:10px 6px;
+    font-size:13px; font-family:inherit; font-weight:600; letter-spacing:-.02em;
+    outline:none; -webkit-appearance:none; appearance:none;
+  }
+  #sort:focus{border-color:var(--accent-2); box-shadow:0 0 0 3px var(--accent-soft);}
+
+  /* ── list ───────────────────────────── */
+  .list{margin-top:14px;}
+  .card{
+    background:var(--card);
+    border:1px solid rgba(232,227,218,.85);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    margin-bottom:10px;
+    overflow:hidden;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  .card.open{
+    border-color:rgba(47,110,94,.32);
+    box-shadow:0 2px 6px rgba(30,35,32,.05), 0 10px 24px rgba(30,35,32,.07);
+  }
+  .card-head:focus{outline:none;}
+  .card-head:focus-visible{outline:2px solid var(--accent-2); outline-offset:-3px; border-radius:15px;}
+  .card-head{
+    width:100%; margin:0; padding:14px 14px 14px 13px;
+    display:grid; grid-template-columns:26px minmax(0,1fr) 20px;
+    gap:11px; align-items:start;
+    background:none; border:none; text-align:left;
+    color:inherit; font:inherit; cursor:pointer;
+    min-height:56px;
+  }
+  .num{
+    width:26px; height:26px; border-radius:9px;
+    background:var(--accent-soft); color:var(--accent);
+    font-size:11.5px; font-weight:700; letter-spacing:0;
+    display:flex; align-items:center; justify-content:center;
+    margin-top:1px;
+  }
+  .main{display:block; min-width:0;}
+  .meta{display:flex; flex-wrap:wrap; gap:5px; margin-bottom:5px;}
+  .tag{
+    font-size:11.5px; font-weight:600; letter-spacing:-.01em;
+    padding:2px 8px; border-radius:999px;
+    background:#F2EFE8; color:var(--ink-2);
+    max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .dday{
+    font-size:11.5px; font-weight:700; letter-spacing:-.01em;
+    padding:2px 8px; border-radius:999px;
+    background:#F2EFE8; color:var(--ink-2);
+    white-space:nowrap;
+  }
+  .dday.hot{background:var(--hot-soft); color:var(--hot);}
+  .dday.today{background:var(--hot); color:#fff;}
+  .dday.over{background:#F7E9E3; color:#A85B3B;}
+  .dday.none{background:#F3F2EF; color:#9AA09B;}
+  .dday.donechip{background:#E7F1ED; color:var(--accent);}
+  .title{
+    display:block; font-size:15.5px; font-weight:600;
+    letter-spacing:-.025em; line-height:1.36;
+    word-break:keep-all; overflow-wrap:anywhere;
+  }
+  .sub{display:block; margin-top:5px; font-size:12.5px; color:var(--ink-3); letter-spacing:-.01em;}
+  .chev{
+    align-self:center; justify-self:center;
+    font-size:15px; line-height:1; color:#B7BDB7;
+    transition:transform .25s ease;
+    margin-top:2px;
+  }
+  .card.open .chev{transform:rotate(180deg);}
+  .card.done .title{color:#8B948E;}
+  .card.done .num{background:#F0F0EC; color:#9AA09B;}
+
+  .acc{
+    display:grid; grid-template-rows:0fr;
+    transition:grid-template-rows .3s cubic-bezier(.2,.8,.2,1);
+  }
+  .card.open .acc{grid-template-rows:1fr;}
+  .acc-inner{overflow:hidden; min-height:0;}
+  .acc-body{
+    padding:0 15px 16px;
+    border-top:1px solid var(--line-soft);
+    margin-top:0;
+  }
+  .acc-body > *:first-child{margin-top:13px;}
+
+  .kv{
+    display:grid; grid-template-columns:66px minmax(0,1fr);
+    gap:6px 10px; margin:0 0 13px; font-size:13.5px;
+  }
+  .kv dt{color:var(--ink-3); font-size:12px; font-weight:600; padding-top:1px; letter-spacing:-.01em;}
+  .kv dd{margin:0; font-weight:500; letter-spacing:-.01em; word-break:break-all;}
+  .kv dd.linkdd{
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    word-break:normal; color:var(--ink-2); font-size:12.5px;
+  }
+  .muted{color:var(--ink-3); font-weight:400; font-size:12.5px;}
+
+  .memo-label{
+    font-size:12px; font-weight:700; color:var(--ink-3);
+    letter-spacing:-.01em; margin-bottom:6px;
+  }
+  .memo{
+    background:#FAF8F3; border:1px solid var(--line-soft);
+    border-radius:12px; padding:11px 12px;
+    font-size:13.5px; line-height:1.55; color:#38403B;
+    white-space:pre-wrap; word-break:break-word;
+    letter-spacing:-.01em;
+    margin-bottom:14px;
+  }
+
+  /* ── 필수 키워드 ────────────────────── */
+  .kw-head{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:8px; margin-bottom:6px;
+  }
+  .kw-head .memo-label{margin-bottom:0;}
+  .kw-copy{
+    flex:none; display:inline-flex; align-items:center; justify-content:center;
+    min-height:34px; min-width:52px; padding:0 12px;
+    border:1px solid rgba(47,110,94,.22);
+    border-radius:9px; background:#fff; color:var(--accent);
+    font-size:12px; font-weight:700; letter-spacing:-.01em;
+    cursor:pointer; transition:background .15s, border-color .15s;
+  }
+  .kw-copy:active{background:var(--accent-soft);}
+  .kw-list{
+    display:flex; flex-wrap:wrap; gap:6px;
+    margin:0 0 14px;
+  }
+  .kwc{
+    font-size:12.5px; font-weight:600; letter-spacing:-.01em;
+    padding:4px 10px; border-radius:999px;
+    background:var(--accent-soft); color:var(--accent);
+    word-break:break-all;
+  }
+  .kw-none{
+    margin:0 0 14px; font-size:12.5px; color:var(--ink-3);
+    letter-spacing:-.01em;
+  }
+
+  .actions{display:flex; flex-direction:column; gap:8px;}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    min-height:46px; padding:0 14px;
+    border-radius:12px; border:1px solid transparent;
+    font-size:14.5px; font-weight:600; letter-spacing:-.02em;
+    text-decoration:none; cursor:pointer;
+    font-family:inherit;
+  }
+  .btn.primary{background:var(--accent); color:#fff; box-shadow:0 4px 12px rgba(47,110,94,.18);}
+  .btn.primary:active{background:#2A6354;}
+  .btn.solid{background:var(--accent-soft); color:var(--accent);}
+  .btn.solid:active{background:#DCEBE5;}
+  .btn.ghost{background:#fff; border-color:var(--line); color:var(--ink-2);}
+  .btn.ghost:active{background:#F6F3ED;}
+  .btn.disabled{background:#F5F3EE; color:#A9B0AA; cursor:default;}
+  .link-danger{
+    align-self:flex-end;
+    background:none; border:none; padding:6px 2px;
+    color:#A3A9A3; font-size:12.5px; font-weight:600;
+    letter-spacing:-.01em; text-decoration:underline; text-underline-offset:3px;
+    cursor:pointer;
+  }
+  .link-danger:active{color:var(--hot);}
+
+  .empty{
+    text-align:center; color:var(--ink-3); font-size:13.5px;
+    padding:40px 16px; line-height:1.6; letter-spacing:-.01em;
+    white-space:pre-line;
+  }
+  .warn{
+    background:var(--hot-soft); color:#8E4426;
+    border:1px solid rgba(201,72,31,.15);
+    border-radius:12px; padding:11px 13px;
+    font-size:12.5px; line-height:1.5; margin-top:12px;
+    letter-spacing:-.01em;
+  }
+
+  /* ── footer ─────────────────────────── */
+  footer{
+    margin-top:22px; padding-top:16px;
+    border-top:1px solid var(--line-soft);
+    display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+  }
+  footer button{
+    height:38px; padding:0 13px;
+    border:1px solid var(--line); border-radius:10px;
+    background:#fff; color:var(--ink-2);
+    font-size:12.5px; font-weight:600; letter-spacing:-.01em;
+    cursor:pointer;
+  }
+  footer button:active{background:#F6F3ED;}
+  .hint{
+    flex-basis:100%; margin:4px 0 0;
+    font-size:11.5px; color:#A9B0AA; line-height:1.5; letter-spacing:-.01em;
+  }
+
+  /* ── sheet (add / edit) ─────────────── */
+  .sheet-wrap{
+    position:fixed; inset:0; z-index:60;
+    display:flex; align-items:flex-end; justify-content:center;
+    pointer-events:none; visibility:hidden;
+    transition:visibility 0s linear .3s;
+  }
+  .sheet-wrap.open{pointer-events:auto; visibility:visible; transition-delay:0s;}
+  .backdrop{
+    position:absolute; inset:0;
+    background:rgba(24,30,26,.38);
+    opacity:0; transition:opacity .28s ease;
+  }
+  .sheet-wrap.open .backdrop{opacity:1;}
+  .sheet{
+    position:relative; width:100%; max-width:720px;
+    background:#fff; border-radius:22px 22px 0 0;
+    padding:16px 16px calc(16px + env(safe-area-inset-bottom));
+    max-height:92vh; overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    transform:translateY(102%);
+    transition:transform .32s cubic-bezier(.2,.8,.2,1);
+    box-shadow:0 -8px 32px rgba(24,30,26,.16);
+  }
+  .sheet-wrap.open .sheet{transform:translateY(0);}
+  .sheet-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+  .sheet-head h2{font-size:16.5px; font-weight:700; letter-spacing:-.03em; margin:0;}
+  .x{
+    width:36px; height:36px; border-radius:10px;
+    border:none; background:#F4F1EA; color:var(--ink-2);
+    font-size:15px; cursor:pointer;
+  }
+  .fields{display:grid; gap:12px;}
+  .field label{
+    display:block; font-size:12px; font-weight:700; color:var(--ink-3);
+    letter-spacing:-.01em; margin-bottom:6px;
+  }
+  .field .opt{font-weight:500; color:#B3B9B3;}
+  .field input, .field textarea{
+    width:100%; border:1px solid var(--line); border-radius:12px;
+    background:#FCFBF8; color:var(--ink);
+    font-size:16px; font-family:inherit; letter-spacing:-.01em;
+    padding:12px 13px; outline:none;
+    transition:border-color .15s, box-shadow .15s, background .15s;
+    -webkit-appearance:none; appearance:none;
+  }
+  .field input:focus, .field textarea:focus{
+    border-color:var(--accent-2); background:#fff;
+    box-shadow:0 0 0 3px var(--accent-soft);
+  }
+  .field input[type="date"]{min-height:46px; line-height:1.2; padding:10px 12px;}
+  .field textarea{min-height:104px; resize:vertical; line-height:1.55;}
+  .field textarea.kw-input{min-height:66px;}
+  .field-hint{
+    margin:6px 1px 0; font-size:11.5px; line-height:1.45;
+    color:#A9B0AA; letter-spacing:-.01em; word-break:keep-all;
+  }
+  .dates{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .sheet-foot{
+    display:flex; gap:8px; margin-top:18px;
+    position:sticky; bottom:0;
+    padding-top:10px; background:linear-gradient(to top, #fff 70%, rgba(255,255,255,0));
+  }
+  .sheet-foot .btn{flex:1; min-height:50px; font-size:15px;}
+
+  /* ── toast ──────────────────────────── */
+  .toast{
+    position:fixed; left:50%; bottom:calc(28px + env(safe-area-inset-bottom));
+    transform:translate(-50%, 10px);
+    background:#20261F; color:#fff;
+    font-size:13px; font-weight:600; letter-spacing:-.01em;
+    padding:11px 18px; border-radius:999px;
+    opacity:0; pointer-events:none;
+    transition:opacity .2s, transform .2s;
+    z-index:80; max-width:calc(100vw - 32px); text-align:center;
+    box-shadow:0 8px 24px rgba(20,26,22,.25);
+  }
+  .toast.show{opacity:1; transform:translate(-50%, 0);}
+
+  /* ── 정적 미리보기: 자바스크립트가 막힌 뷰어(아이폰 파일 앱 등) ── */
+  html:not(.js) .need-js{display:none !important;}
+  html.js .preview-note{display:none !important;}
+  .preview-note{
+    margin:0 0 14px; padding:11px 13px;
+    background:#F1EDE5; border-radius:12px;
+    font-size:12px; line-height:1.55; color:var(--ink-2);
+    letter-spacing:-.01em; word-break:keep-all;
+  }
+  /* 정적 카드는 <details>/<summary>라서 JS 없이도 펼쳐진다 */
+  details.card > summary{display:grid; list-style:none;}
+  details.card > summary::-webkit-details-marker{display:none;}
+  details.card > summary::marker{content:"";}
+  details.card[open]{
+    border-color:rgba(47,110,94,.32);
+    box-shadow:0 2px 6px rgba(30,35,32,.05), 0 10px 24px rgba(30,35,32,.07);
+  }
+  details.card[open] .chev{transform:rotate(180deg);}
+  details.card > .acc-body{border-top:1px solid var(--line-soft);}
+  details.card > .acc-body > *:first-child{margin-top:13px;}
+
+  @media (min-width:600px){
+    .brand .mark{width:11px; height:11px;}
+    h1{font-size:22px;}
+    .stat b{font-size:23px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; animation:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <h1>체험단 당첨 관리</h1>
+    </div>
+    <p class="today" id="today">2026년 11월 29일 일요일 기준</p>
+  </header>
+
+  <section class="stats" aria-label="요약">
+    <div class="stat"><b id="sTotal">5</b><span>전체</span></div>
+    <div class="stat"><b id="sOpen">5</b><span>진행중</span></div>
+    <div class="stat"><b id="sDone">0</b><span>완료</span></div>
+    <div class="stat urgent"><b id="sSoon">1</b><span>7일 내 마감</span></div>
+  </section>
+
+  <p class="preview-note" id="previewNote">파일 미리보기용 화면이에요. 사파리나 크롬에서 열면 검색·추가·수정과 키워드 복사까지 할 수 있어요. 숫자와 마감까지 남은 날짜는 2026년 11월 29일 기준이에요.</p>
+
+  <div class="sticky need-js">
+    <div class="searchrow">
+      <div class="searchbox">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+        <input id="q" type="search" inputmode="search" placeholder="제목·플랫폼·키워드·미션 검색" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="검색">
+      </div>
+      <button type="button" class="btn-add" id="addBtn">+ 추가</button>
+    </div>
+    <div class="filterrow">
+      <div class="seg" role="group" aria-label="필터">
+        <button type="button" data-filter="all" class="on">전체</button>
+        <button type="button" data-filter="open">진행중</button>
+        <button type="button" data-filter="done">완료</button>
+      </div>
+      <select id="sort" aria-label="정렬">
+        <option value="due">마감일순</option>
+        <option value="recent">최근 추가순</option>
+        <option value="title">제목순</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="warn" id="storageWarn" hidden>
+    이 브라우저에서는 자동 저장이 막혀 있어요. 새로고침하면 입력한 내용이 사라질 수 있으니,
+    아래 <b>백업 내보내기</b>로 파일을 보관해 주세요.
+  </div>
+
+  <main class="list" id="list" aria-live="polite">
+    <!-- 자바스크립트가 막힌 뷰어(아이폰 파일 앱 미리보기 등)에서도 보이는 정적 목록 · 2026-11-29 기준 -->
+    <details class="card" data-id="1">
+      <summary class="card-head">
+        <span class="num" aria-hidden="true">01</span>
+        <span class="main">
+          <span class="meta">
+            <span class="tag">판다랭크</span>
+            <span class="dday hot">D-7</span>
+          </span>
+          <span class="title">단팥빵 3종 (통 단팥빵 · 무설탕 단팥빵 · 생크림 단팥빵)</span>
+          <span class="sub">마감 2026.12.06 (일)</span>
+        </span>
+        <span class="chev" aria-hidden="true">▾</span>
+      </summary>
+      <div class="acc-body">
+        <dl class="kv">
+          <dt>리뷰 기간</dt>
+          <dd>2026.11.29 (일) ~ 2026.12.06 (일) <span class="muted">· 7일 남았어요</span></dd>
+        </dl>
+        <div class="kw-head">
+          <span class="memo-label">필수 키워드</span>
+        </div>
+        <p class="kw-none">- 미입력</p>
+        <div class="memo-label">미션</div>
+        <div class="memo">통 단팥빵 2개, 무설탕 단팥빵 1개, 생크림 단팥빵 1개 제공
+캠페인 가이드라인 확인 필요</div>
+      </div>
+    </details>
+
+    <details class="card" data-id="2">
+      <summary class="card-head">
+        <span class="num" aria-hidden="true">02</span>
+        <span class="main">
+          <span class="meta">
+            <span class="tag">리뷰플레이스</span>
+            <span class="dday">D-14</span>
+          </span>
+          <span class="title">[블로그] 프로뉴트리션 듀얼플랜 다이어트 유산균!</span>
+          <span class="sub">마감 2026.12.13 (일)</span>
+        </span>
+        <span class="chev" aria-hidden="true">▾</span>
+      </summary>
+      <div class="acc-body">
+        <dl class="kv">
+          <dt>리뷰 기간</dt>
+          <dd>2026.11.28 (토) ~ 2026.12.13 (일) <span class="muted">· 14일 남았어요</span></dd>
+          <dt>링크</dt>
+          <dd class="linkdd" title="https://www.reviewplace.co.kr/pr/?id=323195">https://www.reviewplace.co.kr/pr/?id=323195</dd>
+        </dl>
+        <div class="kw-head">
+          <span class="memo-label">필수 키워드</span>
+        </div>
+        <p class="kw-none">- 미입력</p>
+        <div class="memo-label">미션</div>
+        <div class="memo">제품 수령 완료
+블로그 1,000자 이상
+사진 15장 이상 · 영상 2개 이상
+거울 앞 몸매 확인 영상 필수 (얼굴 미노출 가능)
+원본 파일 이메일 제출: pronu1@wellit.co.kr</div>
+        <div class="actions">
+          <a class="btn primary" href="https://www.reviewplace.co.kr/pr/?id=323195" target="_blank" rel="noopener noreferrer">캠페인 페이지 열기 <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </details>
+
+    <details class="card" data-id="3">
+      <summary class="card-head">
+        <span class="num" aria-hidden="true">03</span>
+        <span class="main">
+          <span class="meta">
+            <span class="tag">롯데ON</span>
+            <span class="dday">D-15</span>
+          </span>
+          <span class="title">[빌리프] 슈퍼나이츠 멀티 비타민 마스크 75ml</span>
+          <span class="sub">마감 2026.12.14 (월)</span>
+        </span>
+        <span class="chev" aria-hidden="true">▾</span>
+      </summary>
+      <div class="acc-body">
+        <dl class="kv">
+          <dt>리뷰 기간</dt>
+          <dd>2026.11.30 (월) ~ 2026.12.14 (월) <span class="muted">· 15일 남았어요</span></dd>
+          <dt>링크</dt>
+          <dd class="linkdd" title="https://www.lotteon.com/p/display/event/eventDetail?eventNo=E20261109026368">https://www.lotteon.com/p/display/event/eventDetail?eventNo=E20261109026368</dd>
+        </dl>
+        <div class="kw-head">
+          <span class="memo-label">필수 키워드</span>
+        </div>
+        <p class="kw-none">- 미입력</p>
+        <div class="memo-label">미션</div>
+        <div class="memo">제품 수령 완료
+11/30 리뷰 오픈
+별도 글자수 · 사진 장수 · 해시태그 · 얼굴 노출 조건 없음</div>
+        <div class="actions">
+          <a class="btn primary" href="https://www.lotteon.com/p/display/event/eventDetail?eventNo=E20261109026368" target="_blank" rel="noopener noreferrer">캠페인 페이지 열기 <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </details>
+
+    <details class="card" data-id="4">
+      <summary class="card-head">
+        <span class="num" aria-hidden="true">04</span>
+        <span class="main">
+          <span class="meta">
+            <span class="tag">단독</span>
+            <span class="dday">D-17</span>
+          </span>
+          <span class="title">블랙 카시스 디퓨져 150mL + 솔리튜드 필사책 증정</span>
+          <span class="sub">마감 2026.12.16 (수)</span>
+        </span>
+        <span class="chev" aria-hidden="true">▾</span>
+      </summary>
+      <div class="acc-body">
+        <dl class="kv">
+          <dt>리뷰 기간</dt>
+          <dd>2026.12.01 (화) ~ 2026.12.16 (수) <span class="muted">· 17일 남았어요</span></dd>
+        </dl>
+        <div class="kw-head">
+          <span class="memo-label">필수 키워드</span>
+        </div>
+        <p class="kw-none">- 미입력</p>
+        <div class="memo-label">미션</div>
+        <div class="memo">12/1 발송 예정
+12/16까지 후기 작성</div>
+      </div>
+    </details>
+
+    <details class="card" data-id="5">
+      <summary class="card-head">
+        <span class="num" aria-hidden="true">05</span>
+        <span class="main">
+          <span class="meta">
+            <span class="tag">나린미</span>
+            <span class="dday none">마감 미정</span>
+          </span>
+          <span class="title">유기농 바른 한 끼 1BOX (14포)</span>
+          <span class="sub">마감일 미정</span>
+        </span>
+        <span class="chev" aria-hidden="true">▾</span>
+      </summary>
+      <div class="acc-body">
+        <dl class="kv">
+          <dt>리뷰 기간</dt>
+          <dd>기간 미정 <span class="muted">· 마감일 미정</span></dd>
+        </dl>
+        <div class="kw-head">
+          <span class="memo-label">필수 키워드</span>
+        </div>
+        <p class="kw-none">- 미입력</p>
+        <div class="memo-label">미션</div>
+        <div class="memo">마감일 미정 · 배송 완료 후 가이드라인 확인
+상품 배송완료 이후 가이드라인 참고하여 리뷰 미션 제출</div>
+      </div>
+    </details>
+  </main>
+  <p class="empty" id="empty" hidden></p>
+
+  <footer class="need-js">
+    <button type="button" id="exportBtn">백업 내보내기</button>
+    <button type="button" id="importBtn">백업 가져오기</button>
+    <input id="importFile" type="file" accept="application/json,.json" hidden>
+    <p class="hint">입력한 내용은 이 기기의 브라우저에만 저장됩니다. 다른 기기와 맞추려면 백업 파일을 내보내 옮겨 주세요.</p>
+  </footer>
+</div>
+
+<!-- 추가 / 수정 시트 -->
+<div class="sheet-wrap" id="sheet" aria-hidden="true">
+  <div class="backdrop" data-close="1"></div>
+  <form class="sheet" id="form" novalidate>
+    <div class="sheet-head">
+      <h2 id="sheetTitle">새 체험단 추가</h2>
+      <button type="button" class="x" data-close="1" aria-label="닫기">✕</button>
+    </div>
+    <div class="fields">
+      <div class="field">
+        <label for="fTitle">캠페인 제목 <span class="opt">(필수)</span></label>
+        <input id="fTitle" type="text" placeholder="예: 단팥빵 3종 체험단" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="fPlatform">플랫폼 <span class="opt">(선택)</span></label>
+        <input id="fPlatform" type="text" placeholder="예: 판다랭크, 리뷰플레이스, 롯데ON" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="fLink">링크 <span class="opt">(선택)</span></label>
+        <input id="fLink" type="url" inputmode="url" placeholder="https://..." autocomplete="off" autocapitalize="off" spellcheck="false">
+      </div>
+      <div class="dates">
+        <div class="field">
+          <label for="fStart">시작일 <span class="opt">(선택)</span></label>
+          <input id="fStart" type="date">
+        </div>
+        <div class="field">
+          <label for="fDue">마감일 <span class="opt">(선택)</span></label>
+          <input id="fDue" type="date">
+        </div>
+      </div>
+      <div class="field">
+        <label for="fKeywords">필수 키워드 <span class="opt">(선택)</span></label>
+        <textarea id="fKeywords" class="kw-input" placeholder="예: 단팥빵, 통 단팥빵, 생크림 단팥빵" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+        <p class="field-hint">쉼표나 줄바꿈으로 나눠 적으면 카드에 태그처럼 하나씩 보여요.</p>
+      </div>
+      <div class="field">
+        <label for="fMission">미션 / 가이드라인 <span class="opt">(선택)</span></label>
+        <textarea id="fMission" placeholder="예: 블로그 1,000자 이상, 사진 15장 · 영상 2개, 원본 파일 이메일 제출"></textarea>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button type="button" class="btn ghost" data-close="1">취소</button>
+      <button type="submit" class="btn primary" id="saveBtn">저장</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'trial-campaigns-v1';
+  var DAY = 86400000;
+
+  var seed = [
+    {
+      id: 1,
+      title: '단팥빵 3종 (통 단팥빵 · 무설탕 단팥빵 · 생크림 단팥빵)',
+      platform: '판다랭크',
+      link: '',
+      start: '2026-11-29',
+      due: '2026-12-06',
+      keywords: '',
+      mission: '통 단팥빵 2개, 무설탕 단팥빵 1개, 생크림 단팥빵 1개 제공\n캠페인 가이드라인 확인 필요',
+      done: false,
+      createdAt: 1
+    },
+    {
+      id: 2,
+      title: '[블로그] 프로뉴트리션 듀얼플랜 다이어트 유산균!',
+      platform: '리뷰플레이스',
+      link: 'https://www.reviewplace.co.kr/pr/?id=323195',
+      start: '2026-11-28',
+      due: '2026-12-13',
+      keywords: '',
+      mission: '제품 수령 완료\n블로그 1,000자 이상\n사진 15장 이상 · 영상 2개 이상\n거울 앞 몸매 확인 영상 필수 (얼굴 미노출 가능)\n원본 파일 이메일 제출: pronu1@wellit.co.kr',
+      done: false,
+      createdAt: 2
+    },
+    {
+      id: 3,
+      title: '[빌리프] 슈퍼나이츠 멀티 비타민 마스크 75ml',
+      platform: '롯데ON',
+      link: 'https://www.lotteon.com/p/display/event/eventDetail?eventNo=E20261109026368',
+      start: '2026-11-30',
+      due: '2026-12-14',
+      keywords: '',
+      mission: '제품 수령 완료\n11/30 리뷰 오픈\n별도 글자수 · 사진 장수 · 해시태그 · 얼굴 노출 조건 없음',
+      done: false,
+      createdAt: 3
+    },
+    {
+      id: 4,
+      title: '블랙 카시스 디퓨져 150mL + 솔리튜드 필사책 증정',
+      platform: '단독',
+      link: '',
+      start: '2026-12-01',
+      due: '2026-12-16',
+      keywords: '',
+      mission: '12/1 발송 예정\n12/16까지 후기 작성',
+      done: false,
+      createdAt: 4
+    },
+    {
+      id: 5,
+      title: '유기농 바른 한 끼 1BOX (14포)',
+      platform: '나린미',
+      link: '',
+      start: '',
+      due: '',
+      keywords: '',
+      mission: '마감일 미정 · 배송 완료 후 가이드라인 확인\n상품 배송완료 이후 가이드라인 참고하여 리뷰 미션 제출',
+      done: false,
+      createdAt: 5
+    }
+  ];
+
+  /* ── 저장소 ─────────────────────────────── */
+  var storageOk = true;
+  var items = [];
+  var openIds = {};
+  var query = '';
+  var filter = 'all';
+  var sortMode = 'due';
+  var editingId = null;
+
+  function readStore() {
+    try {
+      var raw = window.localStorage.getItem(KEY);
+      if (raw === null) return null;
+      var data = JSON.parse(raw);
+      if (!data || Object.prototype.toString.call(data) !== '[object Array]') return null;
+      return data;
+    } catch (e) {
+      storageOk = false;
+      return null;
+    }
+  }
+
+  function writeStore() {
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify(items));
+      return true;
+    } catch (e) {
+      storageOk = false;
+      showStorageWarn();
+      return false;
+    }
+  }
+
+  function showStorageWarn() {
+    var el = document.getElementById('storageWarn');
+    if (el) el.hidden = false;
+  }
+
+  /* 예전 버전은 조건을 memo 한 칸에만 적었어요.
+     memo만 있는 데이터는 mission 으로 옮기고(내용 손실 없음), keywords 는 비어 있으면 빈 값으로 둡니다.
+     memo 키는 예전 파일·백업과 섞여도 깨지지 않도록 빈 문자열로만 남겨 둡니다. */
+  function normalize(list) {
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var x = list[i];
+      if (!x || typeof x !== 'object') continue;
+      var legacyMemo = String(x.memo == null ? '' : x.memo);
+      var mission = String(x.mission == null ? '' : x.mission);
+      if (!mission) mission = legacyMemo;
+      out.push({
+        id: typeof x.id === 'number' && isFinite(x.id) ? x.id : (i + 1),
+        title: String(x.title == null ? '' : x.title),
+        platform: String(x.platform == null ? '' : x.platform),
+        link: String(x.link == null ? '' : x.link),
+        start: String(x.start == null ? '' : x.start),
+        due: String(x.due == null ? '' : x.due),
+        keywords: String(x.keywords == null ? '' : x.keywords),
+        mission: mission,
+        memo: '',
+        done: !!x.done,
+        createdAt: typeof x.createdAt === 'number' && isFinite(x.createdAt) ? x.createdAt : (i + 1)
+      });
+    }
+    return out;
+  }
+
+  var stored = readStore();
+  items = normalize(stored || seed);
+  if (!stored) writeStore();
+
+  /* ── 날짜 도우미 ────────────────────────── */
+  function todayDate() {
+    var n = new Date();
+    return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  }
+
+  function parseYmd(s) {
+    if (!s) return null;
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s));
+    if (!m) return null;
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function daysLeft(s) {
+    var d = parseYmd(s);
+    if (!d) return null;
+    return Math.round((d.getTime() - todayDate().getTime()) / DAY);
+  }
+
+  var WD = ['일', '월', '화', '수', '목', '금', '토'];
+
+  function fmtDate(s) {
+    var d = parseYmd(s);
+    if (!d) return '';
+    var mm = ('0' + (d.getMonth() + 1)).slice(-2);
+    var dd = ('0' + d.getDate()).slice(-2);
+    return d.getFullYear() + '.' + mm + '.' + dd + ' (' + WD[d.getDay()] + ')';
+  }
+
+  function todayLabel() {
+    var d = todayDate();
+    return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WD[d.getDay()] + '요일';
+  }
+
+  function stamp() {
+    var d = todayDate();
+    return d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
+  }
+
+  /* ── 텍스트 도우미 ──────────────────────── */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+  function isHttp(u) { return /^https?:\/\//i.test(String(u || '')); }
+
+  /* 키워드는 쉼표·줄바꿈·세미콜론으로 나누고,
+     '#태그 #태그' 처럼 공백으로 붙여 넣은 경우도 낱개로 나눕니다. */
+  function splitKeywords(raw) {
+    var s = String(raw == null ? '' : raw).replace(/\r/g, '');
+    var parts = s.split(/[,\n;\u3001]+/);
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var part = parts[i].replace(/^\s+|\s+$/g, '');
+      if (!part) continue;
+      var words = part.split(/\s+/);
+      var allTags = words.length > 1;
+      for (var w = 0; w < words.length; w++) {
+        if (words[w].charAt(0) !== '#') { allTags = false; break; }
+      }
+      if (allTags) {
+        for (var v = 0; v < words.length; v++) out.push(words[v]);
+      } else {
+        out.push(part);
+      }
+    }
+    return out;
+  }
+
+  function copyKeywords(id) {
+    var it = find(id);
+    if (!it) return;
+    var list = splitKeywords(it.keywords);
+    if (!list.length) { toast('복사할 키워드가 없어요'); return; }
+    copyText(list.join(', '), '키워드를 복사했어요');
+  }
+
+  function copyText(text, okMsg) {
+    function done() { toast(okMsg); }
+    function fallback() {
+      if (legacyCopy(text)) done();
+      else toast('복사가 안 됐어요. 키워드를 길게 눌러 복사해 주세요');
+    }
+    try {
+      if (window.navigator && window.navigator.clipboard && window.navigator.clipboard.writeText) {
+        window.navigator.clipboard.writeText(text).then(done, fallback);
+        return;
+      }
+    } catch (e) { /* 아래 fallback으로 */ }
+    fallback();
+  }
+
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      if (ta.setSelectionRange) ta.setSelectionRange(0, text.length);
+      var copied = !!(document.execCommand && document.execCommand('copy'));
+      document.body.removeChild(ta);
+      return copied;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function find(id) {
+    for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i];
+    return null;
+  }
+
+  function nextId() {
+    var max = 0;
+    for (var i = 0; i < items.length; i++) if (items[i].id > max) max = items[i].id;
+    return max + 1;
+  }
+
+  function ddayInfo(it) {
+    if (it.done) return { label: '완료', cls: 'donechip' };
+    if (!it.due) return { label: '마감 미정', cls: 'none' };
+    var d = daysLeft(it.due);
+    if (d === null) return { label: '마감 미정', cls: 'none' };
+    if (d < 0) return { label: 'D+' + Math.abs(d), cls: 'over' };
+    if (d === 0) return { label: 'D-DAY', cls: 'today' };
+    return { label: 'D-' + d, cls: d <= 7 ? 'hot' : '' };
+  }
+
+  function periodText(it) {
+    var s = it.start ? fmtDate(it.start) : '';
+    var e = it.due ? fmtDate(it.due) : '';
+    if (!s && !e) return '기간 미정';
+    if (!s) return '~ ' + e + ' 까지';
+    if (!e) return s + ' ~ 마감 미정';
+    return s + ' ~ ' + e;
+  }
+
+  function remainText(it) {
+    if (it.done) return '완료 처리됨';
+    if (!it.due) return '마감일 미정';
+    var d = daysLeft(it.due);
+    if (d === null) return '마감일 미정';
+    if (d < 0) return Math.abs(d) + '일 지났어요';
+    if (d === 0) return '오늘 마감';
+    return d + '일 남았어요';
+  }
+
+  /* ── 렌더 ───────────────────────────────── */
+  var listEl = document.getElementById('list');
+  var emptyEl = document.getElementById('empty');
+
+  function cardHTML(it, idx) {
+    var info = ddayInfo(it);
+    var isOpen = !!openIds[it.id];
+    var id = it.id;
+    var html = '';
+
+    html += '<article class="card' + (isOpen ? ' open' : '') + (it.done ? ' done' : '') + '" data-id="' + id + '">';
+    html += '<button type="button" class="card-head" data-act="toggle" aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-controls="d-' + id + '">';
+    html += '<span class="num" aria-hidden="true">' + pad2(idx + 1) + '</span>';
+    html += '<span class="main">';
+    html += '<span class="meta">';
+    if (it.platform) html += '<span class="tag">' + esc(it.platform) + '</span>';
+    html += '<span class="dday ' + info.cls + '">' + info.label + '</span>';
+    html += '</span>';
+    html += '<span class="title">' + esc(it.title) + '</span>';
+    html += '<span class="sub">' + (it.due ? '마감 ' + esc(fmtDate(it.due)) : '마감일 미정') + '</span>';
+    html += '</span>';
+    html += '<span class="chev" aria-hidden="true">▾</span>';
+    html += '</button>';
+    html += '<div class="acc" id="d-' + id + '"><div class="acc-inner"><div class="acc-body">';
+    html += detailHTML(it);
+    html += '</div></div></div>';
+    html += '</article>';
+    return html;
+  }
+
+  function detailHTML(it) {
+    var html = '';
+
+    html += '<dl class="kv">';
+    html += '<dt>리뷰 기간</dt><dd>' + esc(periodText(it)) +
+            ' <span class="muted">· ' + esc(remainText(it)) + '</span></dd>';
+    if (it.link) {
+      html += '<dt>링크</dt><dd class="linkdd" title="' + esc(it.link) + '">' + esc(it.link) + '</dd>';
+    }
+    html += '</dl>';
+
+    var kws = splitKeywords(it.keywords);
+    html += '<div class="kw-head"><span class="memo-label">필수 키워드</span>';
+    if (kws.length) {
+      html += '<button type="button" class="kw-copy" data-act="copy" aria-label="필수 키워드 복사">복사</button>';
+    }
+    html += '</div>';
+    if (kws.length) {
+      html += '<div class="kw-list">';
+      for (var k = 0; k < kws.length; k++) html += '<span class="kwc">' + esc(kws[k]) + '</span>';
+      html += '</div>';
+    } else {
+      html += '<p class="kw-none">- 미입력</p>';
+    }
+
+    html += '<div class="memo-label">미션</div>';
+    html += '<div class="memo">' + (it.mission ? esc(it.mission) : '<span class="muted">- 미입력</span>') + '</div>';
+
+    html += '<div class="actions">';
+    if (isHttp(it.link)) {
+      html += '<a class="btn primary" href="' + esc(it.link) + '" target="_blank" rel="noopener noreferrer">캠페인 페이지 열기 <span aria-hidden="true">↗</span></a>';
+    } else {
+      html += '<span class="btn disabled">등록된 링크 없음</span>';
+    }
+    html += '<div class="two">';
+    html += '<button type="button" class="btn solid" data-act="done">' + (it.done ? '완료 취소' : '완료로 표시') + '</button>';
+    html += '<button type="button" class="btn ghost" data-act="edit">수정</button>';
+    html += '</div>';
+    html += '<button type="button" class="link-danger" data-act="delete">이 캠페인 삭제</button>';
+    html += '</div>';
+
+    return html;
+  }
+
+  function cmp(a, b) {
+    if (sortMode === 'recent') {
+      if (b.createdAt !== a.createdAt) return b.createdAt - a.createdAt;
+      return b.id - a.id;
+    }
+    if (sortMode === 'title') {
+      return a.title.localeCompare(b.title, 'ko');
+    }
+    // 마감일순: 완료는 아래로, 마감일 미정은 맨 뒤로
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    var da = parseYmd(a.due), db = parseYmd(b.due);
+    if (!da && !db) return a.createdAt - b.createdAt;
+    if (!da) return 1;
+    if (!db) return -1;
+    var diff = da.getTime() - db.getTime();
+    if (diff !== 0) return diff;
+    return a.id - b.id;
+  }
+
+  function renderStats() {
+    var open = 0, done = 0, soon = 0;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (it.done) { done++; continue; }
+      open++;
+      var d = it.due ? daysLeft(it.due) : null;
+      if (d !== null && d >= 0 && d <= 7) soon++;
+    }
+    document.getElementById('sTotal').textContent = items.length;
+    document.getElementById('sOpen').textContent = open;
+    document.getElementById('sDone').textContent = done;
+    document.getElementById('sSoon').textContent = soon;
+  }
+
+  function render() {
+    renderStats();
+
+    var q = query.trim().toLowerCase();
+    var view = [];
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (filter === 'open' && it.done) continue;
+      if (filter === 'done' && !it.done) continue;
+      if (q) {
+        var hay = (it.title + ' ' + it.platform + ' ' + it.keywords + ' ' + it.mission + ' ' + it.link).toLowerCase();
+        if (hay.indexOf(q) === -1) continue;
+      }
+      view.push(it);
+    }
+    view.sort(cmp);
+
+    var html = '';
+    for (var j = 0; j < view.length; j++) html += cardHTML(view[j], j);
+    listEl.innerHTML = html;
+
+    emptyEl.hidden = view.length !== 0;
+    if (view.length === 0) {
+      emptyEl.textContent = items.length === 0
+        ? '아직 등록된 체험단이 없어요.\n오른쪽 위 [+ 추가]로 첫 캠페인을 등록해 보세요.'
+        : (q || filter !== 'all')
+          ? '조건에 맞는 캠페인이 없어요.\n검색어나 필터를 바꿔 보세요.'
+          : '표시할 캠페인이 없어요.';
+    }
+  }
+
+  /* ── 동작 ───────────────────────────────── */
+  var toastTimer = null;
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 1900);
+  }
+
+  function toggleOpen(id) {
+    var card = listEl.querySelector('.card[data-id="' + id + '"]');
+    if (!card) return;
+    var next = !openIds[id];
+    if (next) openIds[id] = true; else delete openIds[id];
+    card.classList.toggle('open', next);
+    var head = card.querySelector('.card-head');
+    if (head) head.setAttribute('aria-expanded', next ? 'true' : 'false');
+  }
+
+  function setDone(id, val) {
+    var it = find(id);
+    if (!it) return;
+    it.done = !!val;
+    writeStore();
+    if (!it.done) openIds[id] = true;
+    render();
+    toast(it.done ? '완료로 표시했어요' : '완료를 취소했어요');
+  }
+
+  function removeItem(id) {
+    var it = find(id);
+    if (!it) return;
+    var ok = window.confirm('"' + it.title + '"\n이 캠페인을 목록에서 삭제할까요?');
+    if (!ok) return;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].id === id) { items.splice(i, 1); break; }
+    }
+    delete openIds[id];
+    writeStore();
+    render();
+    toast('삭제했어요');
+  }
+
+  /* ── 시트 ───────────────────────────────── */
+  var sheet = document.getElementById('sheet');
+  var form = document.getElementById('form');
+  var fTitle = document.getElementById('fTitle');
+  var fPlatform = document.getElementById('fPlatform');
+  var fLink = document.getElementById('fLink');
+  var fStart = document.getElementById('fStart');
+  var fDue = document.getElementById('fDue');
+  var fKeywords = document.getElementById('fKeywords');
+  var fMission = document.getElementById('fMission');
+
+  function openSheet(item) {
+    editingId = item ? item.id : null;
+    document.getElementById('sheetTitle').textContent = item ? '체험단 수정' : '새 체험단 추가';
+    document.getElementById('saveBtn').textContent = item ? '수정 저장' : '저장';
+    fTitle.value = item ? item.title : '';
+    fPlatform.value = item ? item.platform : '';
+    fLink.value = item ? item.link : '';
+    fStart.value = item ? item.start : '';
+    fDue.value = item ? item.due : '';
+    fKeywords.value = item ? item.keywords : '';
+    fMission.value = item ? item.mission : '';
+    sheet.classList.add('open');
+    sheet.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('locked');
+    setTimeout(function () { try { fTitle.focus(); } catch (e) {} }, 80);
+  }
+
+  function closeSheet() {
+    sheet.classList.remove('open');
+    sheet.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('locked');
+    editingId = null;
+  }
+
+  /* ── 이벤트 ─────────────────────────────── */
+  listEl.addEventListener('click', function (e) {
+    var target = e.target;
+    while (target && target !== listEl && !target.getAttribute) target = target.parentNode;
+    if (!target || target === listEl) return;
+
+    var actEl = target.closest ? target.closest('[data-act]') : null;
+    if (!actEl || !listEl.contains(actEl)) return;
+    var card = actEl.closest('.card');
+    if (!card) return;
+    var id = Number(card.getAttribute('data-id'));
+    var act = actEl.getAttribute('data-act');
+
+    if (act === 'toggle') toggleOpen(id);
+    else if (act === 'done') { var it = find(id); if (it) setDone(id, !it.done); }
+    else if (act === 'edit') { var it2 = find(id); if (it2) openSheet(it2); }
+    else if (act === 'copy') copyKeywords(id);
+    else if (act === 'delete') removeItem(id);
+  });
+
+  document.getElementById('addBtn').addEventListener('click', function () { openSheet(null); });
+
+  sheet.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('[data-close]')) {
+      e.preventDefault();
+      closeSheet();
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && sheet.classList.contains('open')) closeSheet();
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var title = fTitle.value.trim();
+    if (!title) { fTitle.focus(); toast('제목을 입력해 주세요'); return; }
+
+    var start = fStart.value || '';
+    var due = fDue.value || '';
+    if (start && due && due < start) { fDue.focus(); toast('마감일이 시작일보다 빨라요'); return; }
+
+    var link = fLink.value.trim();
+    if (link && !/^https?:\/\//i.test(link)) {
+      if (/^[\w.-]+\.[a-z]{2,}/i.test(link)) link = 'https://' + link;
+    }
+
+    var payload = {
+      title: title,
+      platform: fPlatform.value.trim(),
+      link: link,
+      start: start,
+      due: due,
+      keywords: fKeywords.value.trim(),
+      mission: fMission.value.trim()
+    };
+
+    var targetId = editingId;
+    if (targetId !== null) {
+      var it = find(targetId);
+      if (it) {
+        it.title = payload.title;
+        it.platform = payload.platform;
+        it.link = payload.link;
+        it.start = payload.start;
+        it.due = payload.due;
+        it.keywords = payload.keywords;
+        it.mission = payload.mission;
+      }
+    } else {
+      targetId = nextId();
+      items.push({
+        id: targetId,
+        title: payload.title,
+        platform: payload.platform,
+        link: payload.link,
+        start: payload.start,
+        due: payload.due,
+        keywords: payload.keywords,
+        mission: payload.mission,
+        memo: '',
+        done: false,
+        createdAt: Date.now()
+      });
+    }
+
+    writeStore();
+    var wasEdit = editingId !== null;
+    openIds[targetId] = true;
+    closeSheet();
+    render();
+    toast(wasEdit ? '수정했어요' : '추가했어요');
+    var added = listEl.querySelector('.card[data-id="' + targetId + '"]');
+    if (added && added.scrollIntoView) {
+      setTimeout(function () { added.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 60);
+    }
+  });
+
+  var seg = document.querySelector('.seg');
+  seg.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-filter]') : null;
+    if (!b) return;
+    filter = b.getAttribute('data-filter');
+    var btns = seg.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i] === b);
+    render();
+  });
+
+  document.getElementById('q').addEventListener('input', function (e) {
+    query = e.target.value || '';
+    render();
+  });
+
+  document.getElementById('sort').addEventListener('change', function (e) {
+    sortMode = e.target.value;
+    render();
+  });
+
+  /* ── 백업 ───────────────────────────────── */
+  document.getElementById('exportBtn').addEventListener('click', function () {
+    try {
+      var blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = '체험단-백업-' + stamp() + '.json';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 500);
+      toast('백업 파일을 만들었어요');
+    } catch (err) {
+      toast('백업을 만들지 못했어요');
+    }
+  });
+
+  document.getElementById('importBtn').addEventListener('click', function () {
+    document.getElementById('importFile').click();
+  });
+
+  document.getElementById('importFile').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var data = null;
+      try { data = JSON.parse(String(reader.result)); } catch (err) { data = null; }
+      var list = null;
+      if (data && Object.prototype.toString.call(data) === '[object Array]') list = data;
+      else if (data && data.items && Object.prototype.toString.call(data.items) === '[object Array]') list = data.items;
+
+      if (!list) { toast('백업 파일을 읽을 수 없어요'); return; }
+      var incoming = normalize(list);
+      if (!incoming.length) { toast('가져올 항목이 없어요'); return; }
+      if (!window.confirm('백업 파일 ' + incoming.length + '건을 현재 목록에 합칠까요?\n같은 항목은 백업 내용으로 바뀝니다.')) return;
+
+      var added = 0, updated = 0;
+      for (var i = 0; i < incoming.length; i++) {
+        var src = incoming[i];
+        var exist = find(src.id);
+        if (exist) {
+          exist.title = src.title;
+          exist.platform = src.platform;
+          exist.link = src.link;
+          exist.start = src.start;
+          exist.due = src.due;
+          exist.keywords = src.keywords;
+          exist.mission = src.mission;
+          exist.done = src.done;
+          updated++;
+        } else {
+          items.push(src);
+          added++;
+        }
+      }
+      writeStore();
+      render();
+      toast('가져오기 완료 · 추가 ' + added + '건, 갱신 ' + updated + '건');
+    };
+    reader.onerror = function () { toast('파일을 읽지 못했어요'); };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  /* ── 시작 ───────────────────────────────── */
+  document.getElementById('today').textContent = todayLabel();
+  if (!storageOk) showStorageWarn();
+
+  // 오늘이 마감인 항목이 있으면 살짝 알려 주기
+  render();
+
+  var dueToday = [];
+  for (var i = 0; i < items.length; i++) {
+    if (!items[i].done && items[i].due && daysLeft(items[i].due) === 0) dueToday.push(items[i].title);
+  }
+  if (dueToday.length) toast('오늘 마감인 캠페인이 ' + dueToday.length + '건 있어요');
+})();
+</script>
+</body>
+</html>
