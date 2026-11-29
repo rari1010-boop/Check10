@@ -824,13 +824,13 @@
     },
     {
       id: 4,
-      title: '블랙 카시스 디퓨져 150mL + 솔리튜드 필사책 증정',
-      platform: '단독',
+      title: '[단독] 블랙 카시스 디퓨져 150mL + 솔리튜드 필사책 증정',
+      platform: '카카오체험단',
       link: '',
       start: '2026-12-01',
       due: '2026-12-16',
       keywords: '',
-      mission: '12/1 발송 예정\n12/16까지 후기 작성',
+      mission: '[당첨 안내] 단독] 블랙 카시스 디퓨져 150mL + 솔리튜드 필사책 증정 당첨 26.12.01 발송 예정 26.12.16까지 후기를 작성해주세요',
       done: false,
       createdAt: 4
     },
@@ -871,6 +871,15 @@
      이미 seed-1 이 적용된 기기에서는 v1 자리표시 문구 그대로인 항목만
      한 번 새 내용으로 바꿉니다. (가져오기 등으로 이미 채운 항목은 유지) */
   var SEED_UPGRADES = [
+    {
+      seedIndex: 3,
+      upgradeKey: 'seed-4-upgrade-1',
+      oldTitle: '블랙 카시스 디퓨져 150mL + 솔리튜드 필사책 증정',
+      oldMission: '12/1 발송 예정\n12/16까지 후기 작성',
+      oldKeywords: '',
+      title: '[단독] 블랙 카시스 디퓨져 150mL + 솔리튜드 필사책 증정',
+      platform: '카카오체험단'
+    },
     {
       seedIndex: 2,
       upgradeKey: 'seed-3-upgrade-2',
@@ -1048,7 +1057,7 @@
       if (applied[u.upgradeKey]) continue;
       applied[u.upgradeKey] = true;
       var s = seed[u.seedIndex];
-      var tkey = titleKey(s.title);
+      var tkey = titleKey(u.oldTitle !== undefined ? u.oldTitle : s.title);
       for (j = 0; j < items.length; j++) {
         if (titleKey(items[j].title) !== tkey) continue;
         var kwOk = u.oldKeywords === undefined ? !items[j].keywords : String(items[j].keywords) === u.oldKeywords;
@@ -1061,6 +1070,7 @@
         if (!items[j].start && s.start) { items[j].start = s.start; changed = true; }
         if (!items[j].due && s.due) { items[j].due = s.due; changed = true; }
         if (u.platform) { items[j].platform = u.platform; changed = true; }
+        if (u.title) { items[j].title = u.title; changed = true; }
         break;
       }
     }
