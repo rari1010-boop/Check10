@@ -1,9 +1,9 @@
 # 체험단 당첨 관리
 
 체험단 응모/당첨 내역을 한 화면에서 보는 단일 HTML 페이지입니다.
-빌드 과정 없이 `index.html` 하나로 동작하며, GitHub Pages로 배포됩니다.
+빌드 과정 없이 `index.html` 하나로 동작하며, GitHub Pages(`main` 브랜치 루트)로 배포됩니다.
 
-- 주소: https://rari1010-boop.github.io/trial-manager/
+- 주소: https://rari1010-boop.github.io/Check10/
 
 ## 구조
 
