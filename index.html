@@ -2184,7 +2184,7 @@
   });
 
   /* ── 신청 후보: 공유 저장소(JSON)를 읽고, 체크하면 바로 저장 ───── */
-  var CAND_URL = 'https://api.restful-api.dev/objects/ff808181a2289a8e01a23632bbf550c3';
+  var CAND_URL = 'https://textdb.dev/api/data/check10-cand-e78ef7b525eae274';
   var cand = null;
 
   function candEsc(t) {
@@ -2226,7 +2226,8 @@
       var d = fresh.data || {};
       (d.items || []).forEach(function (x) { if (x.id in mine && x.status !== 'applied') x.checked = mine[x.id]; });
       d.picksUpdatedAt = new Date().toISOString();
-      return fetch(CAND_URL, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: fresh.name, data: d }) }).then(function (r) { return r.json(); });
+      var doc = { name: fresh.name, data: d };
+      return fetch(CAND_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(doc) }).then(function (r) { if (!r.ok) throw new Error('save'); return doc; });
     }).then(function (saved) {
       cand = saved; candRender(); toast(msg || '저장했어요');
     }).catch(function () { toast('저장 실패 · 네트워크 확인 후 다시 눌러 주세요'); candLoad(); });
@@ -2250,7 +2251,7 @@
   candLoad();
 
   /* ── 신청 현황: 신청 완료·결과 대기 목록 (사이트별), 체크 = 사용자가 표시 ───── */
-  var APP_URL = 'https://api.restful-api.dev/objects/ff808181a2289a8e01a236582d7b5156';
+  var APP_URL = 'https://textdb.dev/api/data/check10-app-a6dde9050bc31890';
   var app = null, appHidden = false;
 
   function appRender() {
@@ -2296,7 +2297,8 @@
       var d = fresh.data || {};
       (d.items || []).forEach(function (x) { if (x.id in mine) x.checked = mine[x.id]; });
       d.picksUpdatedAt = new Date().toISOString();
-      return fetch(APP_URL, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: fresh.name, data: d }) }).then(function (r) { return r.json(); });
+      var doc = { name: fresh.name, data: d };
+      return fetch(APP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(doc) }).then(function (r) { if (!r.ok) throw new Error('save'); return doc; });
     }).then(function (saved) {
       app = saved; appRender(); toast(msg || '저장했어요');
     }).catch(function () { toast('저장 실패 · 네트워크 확인 후 다시 눌러 주세요'); appLoad(); });
