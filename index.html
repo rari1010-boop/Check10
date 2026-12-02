@@ -1016,13 +1016,13 @@
     }    ,
     {
       id: 22,
-      title: '엑스트레 드 퍼퓸 부아 오세안',
+      title: '[오르메] 엑스트레 드 퍼퓸 부아 오세안',
       platform: '롯데ON',
-      link: '',
-      start: '2026-12-02',
+      link: 'https://www.lotteon.com/p/event/experiencegroup/eventDtl?evNo=E20261028026288&mall_no=1',
+      start: '2026-11-19',
       due: '2026-12-07',
       keywords: '',
-      mission: "[기한] 리뷰 작성기간 ~ 2026.12.07 (롯데ON 사이트 표시, 12/2 확인)\n[당첨 상품] 엑스트레 드 퍼퓸 부아 오세안 (롯데ON 체험단 선정)\n[미션] 상세 미션 미확인 — 당첨 안내 원문 아직 전달받지 못함. 전달받는 대로 원문 그대로 추가 예정\n[참고 - 같은 롯데ON 체험단 빌리프 건 가이드, 이 캠페인 공식 아님] 작성 위치: 롯데온 상품 상세페이지 → 상품평(체험단 리뷰) / 미작성 시 이후 체험단 당첨 제한",
+      mission: "[캠페인] 롯데ON 온앤더클럽 체험단\n[당첨] 11.19 당첨\n[제공] 오르메 엑스트레 드 퍼퓸 부아 오세안 (실제 제공은 2ml 시향 샘플로 보임)\n[기한] 리뷰 마감 2026.12.07 / 우수리뷰 12.10 (사은품)\n[미션] 상품평 작성 (상품 상세페이지에 게시) / 키워드·사진 장수 조건 없음\n[등록] 롯데ON 웹 체험단 목록에서 '리뷰작성 하기'\n[주의] 미작성 시 이후 당첨 제한\n[이벤트 페이지] https://www.lotteon.com/p/event/experiencegroup/eventDtl?evNo=E20261028026288&mall_no=1",
       done: false,
       createdAt: 22
     }
@@ -1039,6 +1039,14 @@
      이미 seed-1 이 적용된 기기에서는 v1 자리표시 문구 그대로인 항목만
      한 번 새 내용으로 바꿉니다. (가져오기 등으로 이미 채운 항목은 유지) */
   var SEED_UPGRADES = [
+    {
+      seedIndex: 19,
+      upgradeKey: 'seed-24-upgrade-1',
+      oldTitle: '엑스트레 드 퍼퓸 부아 오세안',
+      title: '[오르메] 엑스트레 드 퍼퓸 부아 오세안',
+      oldMission: "[기한] 리뷰 작성기간 ~ 2026.12.07 (롯데ON 사이트 표시, 12/2 확인)\n[당첨 상품] 엑스트레 드 퍼퓸 부아 오세안 (롯데ON 체험단 선정)\n[미션] 상세 미션 미확인 — 당첨 안내 원문 아직 전달받지 못함. 전달받는 대로 원문 그대로 추가 예정\n[참고 - 같은 롯데ON 체험단 빌리프 건 가이드, 이 캠페인 공식 아님] 작성 위치: 롯데온 상품 상세페이지 → 상품평(체험단 리뷰) / 미작성 시 이후 체험단 당첨 제한",
+      start: '2026-11-19'
+    },
     {
       seedIndex: 10,
       upgradeKey: 'seed-12-upgrade-1',
@@ -1320,6 +1328,7 @@
         if (!items[j].start && s.start) { items[j].start = s.start; changed = true; }
         if (!items[j].due && s.due) { items[j].due = s.due; changed = true; }
         if (u.due) { items[j].due = u.due; changed = true; }
+        if (u.start) { items[j].start = u.start; changed = true; }
         if (u.platform) { items[j].platform = u.platform; changed = true; }
         if (u.title) { items[j].title = u.title; changed = true; }
         break;
