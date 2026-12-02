@@ -99,6 +99,13 @@
   .app-site{font-size:12px; font-weight:700; color:var(--accent); margin:10px 0 0; letter-spacing:-.01em;}
   .cand-row.marked{opacity:.5;}
   .cand-row.marked .ct{text-decoration:line-through;}
+  .tiles{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;}
+  .tile{font:inherit; text-align:left; background:var(--card); border:1px solid rgba(232,227,218,.6); border-radius:14px; box-shadow:var(--shadow); padding:11px 14px; display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--ink); cursor:pointer;}
+  .tile span{font-size:14px; font-weight:700; letter-spacing:-.02em;}
+  .tile b{font-size:13px; font-weight:700; color:var(--accent); background:var(--accent-soft); border-radius:999px; padding:2px 10px;}
+  .cand{display:none !important;}
+  .cand.open{display:block !important; position:fixed; inset:0; z-index:70; overflow-y:auto; -webkit-overflow-scrolling:touch; border-radius:0; margin:0; padding:14px 16px 40px; background:var(--bg); box-shadow:none; border:0;}
+  .cand-x{font:inherit; font-size:13px; padding:6px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink-2); flex:none;}
   /* ── toolbar ────────────────────────── */
   .sticky{
     position:sticky; top:0; z-index:30;
@@ -496,14 +503,19 @@
     <div class="stat urgent"><b id="sSoon">1</b><span>7일 내 마감</span></div>
   </section>
 
+  <div class="tiles need-js">
+    <button type="button" class="tile" id="tileApp"><span>신청 현황</span><b id="tAppN">-</b></button>
+    <button type="button" class="tile" id="tileCand"><span>신청 후보</span><b id="tCandN">-</b></button>
+  </div>
+
   <section class="cand need-js" id="candSec" aria-label="신청 후보" hidden>
-    <div class="cand-head"><h2>신청 후보</h2><small id="candMeta"></small></div>
+    <div class="cand-head"><h2>신청 후보</h2><small id="candMeta"></small><button type="button" class="cand-x" data-close="candSec">닫기</button></div>
     <div id="candList"></div>
     <div class="cand-foot"><button type="button" id="candAll">전체 선택</button><button type="button" id="candNone">전체 해제</button><button type="button" id="candReload">새로고침</button></div>
   </section>
 
   <section class="cand need-js" id="appSec" aria-label="신청 현황" hidden>
-    <div class="cand-head"><h2>신청 현황 (결과 대기)</h2><small id="appMeta"></small></div>
+    <div class="cand-head"><h2>신청 현황 (결과 대기)</h2><small id="appMeta"></small><button type="button" class="cand-x" data-close="appSec">닫기</button></div>
     <div id="appList"></div>
     <div class="cand-foot"><button type="button" id="appHide">체크한 것 숨기기</button><button type="button" id="appNone">전체 해제</button><button type="button" id="appReload">새로고침</button></div>
   </section>
@@ -2199,6 +2211,7 @@
     var n = 0, i;
     for (i = 0; i < list.length; i++) if (list[i].checked) n++;
     document.getElementById('candMeta').textContent = (d.date ? d.date + ' · ' : '') + '선택 ' + n + '/' + list.length;
+    document.getElementById('tCandN').textContent = list.length ? (n + '/' + list.length) : '0';
     var h = '';
     if (!list.length) h = '<div class="cand-empty">아직 오늘 후보가 없어요</div>';
     for (i = 0; i < list.length; i++) {
@@ -2258,11 +2271,12 @@
     var sec = document.getElementById('appSec');
     if (!app || !app.data) return;
     var list = (app.data.items || []).slice();
-    if (!list.length) { sec.hidden = true; return; }
+    if (!list.length) { document.getElementById('tAppN').textContent = '0'; document.getElementById('appMeta').textContent = ''; document.getElementById('appList').innerHTML = '<div class="cand-empty">아직 신청 현황이 없어요</div>'; return; }
     sec.hidden = false;
     var n = 0, i;
     for (i = 0; i < list.length; i++) if (list[i].checked) n++;
     document.getElementById('appMeta').textContent = '전체 ' + list.length + ' · 체크 ' + n;
+    document.getElementById('tAppN').textContent = String(list.length);
     list.sort(function (a, b) {
       var sa = String(a.site || ''), sb = String(b.site || '');
       if (sa !== sb) return sa < sb ? -1 : 1;
@@ -2319,6 +2333,29 @@
   });
   document.getElementById('appReload').addEventListener('click', function () { appLoad(); toast('새로 불러왔어요'); });
   appLoad();
+
+  /* ── 신청 현황·후보: 위 버튼을 누르면 따로 열리는 화면 ───── */
+  function panelOpen(id) {
+    var el = document.getElementById(id);
+    el.hidden = false; el.classList.add('open'); el.scrollTop = 0;
+    document.body.classList.add('locked');
+    try { window.history.pushState({ panel: id }, ''); } catch (e) {}
+  }
+  function panelClose(id, fromPop) {
+    var el = document.getElementById(id);
+    if (!el.classList.contains('open')) return;
+    el.classList.remove('open');
+    document.body.classList.remove('locked');
+    if (!fromPop) { try { if (window.history.state && window.history.state.panel) window.history.back(); } catch (e) {} }
+  }
+  document.getElementById('tileApp').addEventListener('click', function () { panelOpen('appSec'); });
+  document.getElementById('tileCand').addEventListener('click', function () { panelOpen('candSec'); });
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.getAttribute && e.target.getAttribute('data-close');
+    if (b) panelClose(b);
+  });
+  window.addEventListener('popstate', function () { panelClose('appSec', true); panelClose('candSec', true); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { panelClose('appSec'); panelClose('candSec'); } });
 
   /* ── 시작 ───────────────────────────────── */
   document.getElementById('today').textContent = todayLabel();
