@@ -96,6 +96,9 @@
   .cand-foot{display:flex; gap:8px; margin-top:6px;}
   .cand-foot button{font:inherit; font-size:12px; padding:6px 10px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink-2);}
 
+  .bdg{display:inline-block; font-size:11px; font-weight:600; padding:1px 7px; border-radius:999px; margin:3px 4px 0 0; background:var(--accent-soft); color:var(--accent); letter-spacing:-.01em;}
+  .bdg.r{background:var(--hot-soft); color:var(--hot);}
+  .bdg.n{background:var(--line-soft); color:var(--ink-2);}
   .app-site{font-size:12px; font-weight:700; color:var(--accent); margin:10px 0 0; letter-spacing:-.01em;}
   .cand-row.marked{opacity:.5;}
   .cand-row.marked .ct{text-decoration:line-through;}
@@ -2214,6 +2217,12 @@
     for (var j = 0; j < SWEEP.length; j++) if (site.indexOf(SWEEP[j]) === 0) return j + 1;
     return 0;
   }
+  function badges(it) {
+    var h = '';
+    if (it.kind) h += '<span class="bdg">' + candEsc(it.kind) + '</span>';
+    if (it.refund) h += '<span class="bdg ' + (it.refund === '없음' ? 'n' : 'r') + '">' + candEsc(it.refund) + '</span>';
+    return h ? '<div>' + h + '</div>' : '';
+  }
   function sweepKey(site) { var n = sweepNo(site); return n ? n : 999; }
   function sweepLabel(site) { var n = sweepNo(site); return (n ? n + '번 · ' : '번호 없음 · ') + (site || '기타'); }
 
@@ -2233,7 +2242,7 @@
       var it = list[i];
       var sub = [(sweepNo(it.site) ? sweepNo(it.site) + '번 ' : '') + it.site, it.product, it.due ? ('마감 ' + it.due) : ''].filter(function (x) { return x; }).join(' · ');
       h += '<label class="cand-row' + (it.status === 'applied' ? ' applied' : '') + '"><input type="checkbox" data-cid="' + candEsc(it.id) + '"' + (it.checked ? ' checked' : '') + (it.status === 'applied' ? ' disabled' : '') + '>' +
-        '<span><div class="ct">' + candEsc(it.name) + (it.status === 'applied' ? ' (신청함)' : '') + '</div><div class="cs">' + candEsc(sub) + '</div></span></label>';
+        '<span><div class="ct">' + candEsc(it.name) + (it.status === 'applied' ? ' (신청함)' : '') + '</div><div class="cs">' + candEsc(sub) + '</div>' + badges(it) + '</span></label>';
     }
     document.getElementById('candList').innerHTML = h;
   }
@@ -2307,7 +2316,7 @@
       if (it.site !== last) { h += '<div class="app-site">' + candEsc(sweepLabel(it.site)) + '</div>'; last = it.site; }
       var sub = [it.product, it.result_date ? ('발표 ' + it.result_date) : '', it.applied_at ? ('신청 ' + it.applied_at) : ''].filter(function (x) { return x; }).join(' · ');
       h += '<label class="cand-row' + (it.checked ? ' marked' : '') + '"><input type="checkbox" data-aid="' + candEsc(it.id) + '"' + (it.checked ? ' checked' : '') + '>' +
-        '<span><div class="ct">' + candEsc(it.name) + '</div><div class="cs">' + candEsc(sub) + '</div></span></label>';
+        '<span><div class="ct">' + candEsc(it.name) + '</div><div class="cs">' + candEsc(sub) + '</div>' + badges(it) + '</span></label>';
     }
     document.getElementById('appList').innerHTML = h || '<div class="cand-empty">표시할 항목이 없어요</div>';
     document.getElementById('appHide').textContent = appHidden ? '체크한 것 보이기' : '체크한 것 숨기기';
