@@ -81,6 +81,21 @@
   .stat.urgent{background:var(--hot-soft); border-color:rgba(201,72,31,.12);}
   .stat.urgent span{color:#A4573B;}
 
+
+  /* ── 신청 후보 (오늘 신청할 캠페인 고르기) ───────── */
+  .cand{background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); border:1px solid rgba(232,227,218,.6); padding:12px 14px 10px; margin-bottom:16px;}
+  .cand-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:6px;}
+  .cand-head h2{font-size:15px; margin:0; letter-spacing:-.02em;}
+  .cand-head small{font-size:11px; color:var(--ink-3);}
+  .cand-row{display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-top:1px solid var(--line-soft); cursor:pointer;}
+  .cand-row input{width:22px; height:22px; margin:1px 0 0; flex:none; accent-color:var(--accent);}
+  .cand-row .ct{font-size:14px; font-weight:600; letter-spacing:-.02em; line-height:1.35;}
+  .cand-row .cs{font-size:12px; color:var(--ink-2); margin-top:2px;}
+  .cand-row.applied{opacity:.55;}
+  .cand-empty{font-size:12px; color:var(--ink-3); padding:8px 0;}
+  .cand-foot{display:flex; gap:8px; margin-top:6px;}
+  .cand-foot button{font:inherit; font-size:12px; padding:6px 10px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink-2);}
+
   /* ── toolbar ────────────────────────── */
   .sticky{
     position:sticky; top:0; z-index:30;
@@ -476,6 +491,12 @@
     <div class="stat"><b id="sOpen">6</b><span>진행중</span></div>
     <div class="stat"><b id="sDone">0</b><span>완료</span></div>
     <div class="stat urgent"><b id="sSoon">1</b><span>7일 내 마감</span></div>
+  </section>
+
+  <section class="cand need-js" id="candSec" aria-label="신청 후보" hidden>
+    <div class="cand-head"><h2>신청 후보</h2><small id="candMeta"></small></div>
+    <div id="candList"></div>
+    <div class="cand-foot"><button type="button" id="candAll">전체 선택</button><button type="button" id="candNone">전체 해제</button><button type="button" id="candReload">새로고침</button></div>
   </section>
 
   <p class="preview-note" id="previewNote">파일 미리보기용 화면이에요. 사파리나 크롬에서 열면 검색·추가·수정과 키워드 복사까지 할 수 있어요. 숫자와 마감까지 남은 날짜는 2026년 11월 29일 기준이에요.</p>
@@ -2152,6 +2173,72 @@
     reader.onerror = function () { toast('파일을 읽지 못했어요'); };
     try { reader.readAsText(file); } catch (err2) { toast('이 파일은 읽을 수 없어요 · JSON 백업 파일인지 확인해 주세요'); }
   });
+
+  /* ── 신청 후보: 공유 저장소(JSON)를 읽고, 체크하면 바로 저장 ───── */
+  var CAND_URL = 'https://api.restful-api.dev/objects/ff808181a2289a8e01a23632bbf550c3';
+  var cand = null;
+
+  function candEsc(t) {
+    return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function candRender() {
+    var sec = document.getElementById('candSec');
+    if (!cand || !cand.data) return;
+    var d = cand.data, list = d.items || [];
+    sec.hidden = false;
+    var n = 0, i;
+    for (i = 0; i < list.length; i++) if (list[i].checked) n++;
+    document.getElementById('candMeta').textContent = (d.date ? d.date + ' · ' : '') + '선택 ' + n + '/' + list.length;
+    var h = '';
+    if (!list.length) h = '<div class="cand-empty">아직 오늘 후보가 없어요</div>';
+    for (i = 0; i < list.length; i++) {
+      var it = list[i];
+      var sub = [it.site, it.product, it.due ? ('마감 ' + it.due) : ''].filter(function (x) { return x; }).join(' · ');
+      h += '<label class="cand-row' + (it.status === 'applied' ? ' applied' : '') + '"><input type="checkbox" data-cid="' + candEsc(it.id) + '"' + (it.checked ? ' checked' : '') + (it.status === 'applied' ? ' disabled' : '') + '>' +
+        '<span><div class="ct">' + candEsc(it.name) + (it.status === 'applied' ? ' (신청함)' : '') + '</div><div class="cs">' + candEsc(sub) + '</div></span></label>';
+    }
+    document.getElementById('candList').innerHTML = h;
+  }
+
+  function candLoad() {
+    try {
+      fetch(CAND_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+        cand = j; candRender();
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function candSave(msg) {
+    /* 저장 직전에 최신본을 다시 받아 체크 상태만 합칩니다 (에이전트가 후보를 추가했을 수 있어서) */
+    var mine = {};
+    (cand.data.items || []).forEach(function (x) { mine[x.id] = x.checked; });
+    fetch(CAND_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (fresh) {
+      var d = fresh.data || {};
+      (d.items || []).forEach(function (x) { if (x.id in mine && x.status !== 'applied') x.checked = mine[x.id]; });
+      d.picksUpdatedAt = new Date().toISOString();
+      return fetch(CAND_URL, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: fresh.name, data: d }) }).then(function (r) { return r.json(); });
+    }).then(function (saved) {
+      cand = saved; candRender(); toast(msg || '저장했어요');
+    }).catch(function () { toast('저장 실패 · 네트워크 확인 후 다시 눌러 주세요'); candLoad(); });
+  }
+
+  document.getElementById('candList').addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || !t.getAttribute || !cand) return;
+    var id = t.getAttribute('data-cid');
+    (cand.data.items || []).forEach(function (x) { if (x.id === id) x.checked = !!t.checked; });
+    candSave('선택 저장됨');
+  });
+  function candSetAll(v) {
+    if (!cand) return;
+    (cand.data.items || []).forEach(function (x) { if (x.status !== 'applied') x.checked = v; });
+    candSave(v ? '전체 선택' : '전체 해제');
+  }
+  document.getElementById('candAll').addEventListener('click', function () { candSetAll(true); });
+  document.getElementById('candNone').addEventListener('click', function () { candSetAll(false); });
+  document.getElementById('candReload').addEventListener('click', function () { candLoad(); toast('새로 불러왔어요'); });
+  candLoad();
 
   /* ── 시작 ───────────────────────────────── */
   document.getElementById('today').textContent = todayLabel();
