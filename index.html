@@ -2203,6 +2203,20 @@
     return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  /* ── 스윕 순서 번호 (걍이님 지정, 총 40) ───── */
+  var SWEEP = ['구구다스','리뷰플레이스','클라우드리뷰','아싸뷰','리뷰노트','서울오빠','링블','레뷰','퀸즈','미블','놀러와체험단','후키','체허미','투잡커넥트','올바른체험단','후기업','모두의체험단','리우체험단','언택트체험단','판다랭크','키플랫','블덱스','오마이블로그','메타체험단','포블로그','체리쿡','플랜비픽','체험뷰','라미라미','크리플래닛','마블','휴먼','리뷰천국','여기앤다있어','포포몬','롯데ON','스타일씨','파블로리뷰','강남맛집','데일리뷰'];
+  var SWEEP_ALIAS = { '택배의여왕': 9, '디너의여왕': 9, '뷰티의여왕': 9, '올바른': 15 };
+  function sweepNo(site) {
+    site = String(site || '');
+    if (SWEEP_ALIAS[site]) return SWEEP_ALIAS[site];
+    for (var k = 0; k < SWEEP.length; k++) if (site === SWEEP[k]) return k + 1;
+    if (site.indexOf('여왕') >= 0 || site.indexOf('퀸즈') >= 0) return 9;
+    for (var j = 0; j < SWEEP.length; j++) if (site.indexOf(SWEEP[j]) === 0) return j + 1;
+    return 0;
+  }
+  function sweepKey(site) { var n = sweepNo(site); return n ? n : 999; }
+  function sweepLabel(site) { var n = sweepNo(site); return (n ? n + '번 · ' : '번호 없음 · ') + (site || '기타'); }
+
   function candRender() {
     var sec = document.getElementById('candSec');
     if (!cand || !cand.data) return;
@@ -2214,9 +2228,10 @@
     document.getElementById('tCandN').textContent = list.length ? (n + '/' + list.length) : '0';
     var h = '';
     if (!list.length) h = '<div class="cand-empty">아직 오늘 후보가 없어요</div>';
+    list = list.map(function (x, ix) { return [x, ix]; }).sort(function (a, b) { return (sweepKey(a[0].site) - sweepKey(b[0].site)) || (a[1] - b[1]); }).map(function (p) { return p[0]; });
     for (i = 0; i < list.length; i++) {
       var it = list[i];
-      var sub = [it.site, it.product, it.due ? ('마감 ' + it.due) : ''].filter(function (x) { return x; }).join(' · ');
+      var sub = [(sweepNo(it.site) ? sweepNo(it.site) + '번 ' : '') + it.site, it.product, it.due ? ('마감 ' + it.due) : ''].filter(function (x) { return x; }).join(' · ');
       h += '<label class="cand-row' + (it.status === 'applied' ? ' applied' : '') + '"><input type="checkbox" data-cid="' + candEsc(it.id) + '"' + (it.checked ? ' checked' : '') + (it.status === 'applied' ? ' disabled' : '') + '>' +
         '<span><div class="ct">' + candEsc(it.name) + (it.status === 'applied' ? ' (신청함)' : '') + '</div><div class="cs">' + candEsc(sub) + '</div></span></label>';
     }
@@ -2278,6 +2293,8 @@
     document.getElementById('appMeta').textContent = '전체 ' + list.length + ' · 체크 ' + n;
     document.getElementById('tAppN').textContent = String(list.length);
     list.sort(function (a, b) {
+      var na = sweepKey(a.site), nb = sweepKey(b.site);
+      if (na !== nb) return na - nb;
       var sa = String(a.site || ''), sb = String(b.site || '');
       if (sa !== sb) return sa < sb ? -1 : 1;
       var da = a.result_date || '9999', db = b.result_date || '9999';
@@ -2287,7 +2304,7 @@
     for (i = 0; i < list.length; i++) {
       var it = list[i];
       if (appHidden && it.checked) continue;
-      if (it.site !== last) { h += '<div class="app-site">' + candEsc(it.site || '기타') + '</div>'; last = it.site; }
+      if (it.site !== last) { h += '<div class="app-site">' + candEsc(sweepLabel(it.site)) + '</div>'; last = it.site; }
       var sub = [it.product, it.result_date ? ('발표 ' + it.result_date) : '', it.applied_at ? ('신청 ' + it.applied_at) : ''].filter(function (x) { return x; }).join(' · ');
       h += '<label class="cand-row' + (it.checked ? ' marked' : '') + '"><input type="checkbox" data-aid="' + candEsc(it.id) + '"' + (it.checked ? ' checked' : '') + '>' +
         '<span><div class="ct">' + candEsc(it.name) + '</div><div class="cs">' + candEsc(sub) + '</div></span></label>';
