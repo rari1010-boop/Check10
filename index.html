@@ -96,6 +96,9 @@
   .cand-foot{display:flex; gap:8px; margin-top:6px;}
   .cand-foot button{font:inherit; font-size:12px; padding:6px 10px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink-2);}
 
+  .app-site{font-size:12px; font-weight:700; color:var(--accent); margin:10px 0 0; letter-spacing:-.01em;}
+  .cand-row.marked{opacity:.5;}
+  .cand-row.marked .ct{text-decoration:line-through;}
   /* ── toolbar ────────────────────────── */
   .sticky{
     position:sticky; top:0; z-index:30;
@@ -497,6 +500,12 @@
     <div class="cand-head"><h2>신청 후보</h2><small id="candMeta"></small></div>
     <div id="candList"></div>
     <div class="cand-foot"><button type="button" id="candAll">전체 선택</button><button type="button" id="candNone">전체 해제</button><button type="button" id="candReload">새로고침</button></div>
+  </section>
+
+  <section class="cand need-js" id="appSec" aria-label="신청 현황" hidden>
+    <div class="cand-head"><h2>신청 현황 (결과 대기)</h2><small id="appMeta"></small></div>
+    <div id="appList"></div>
+    <div class="cand-foot"><button type="button" id="appHide">체크한 것 숨기기</button><button type="button" id="appNone">전체 해제</button><button type="button" id="appReload">새로고침</button></div>
   </section>
 
   <p class="preview-note" id="previewNote">파일 미리보기용 화면이에요. 사파리나 크롬에서 열면 검색·추가·수정과 키워드 복사까지 할 수 있어요. 숫자와 마감까지 남은 날짜는 2026년 11월 29일 기준이에요.</p>
@@ -2239,6 +2248,75 @@
   document.getElementById('candNone').addEventListener('click', function () { candSetAll(false); });
   document.getElementById('candReload').addEventListener('click', function () { candLoad(); toast('새로 불러왔어요'); });
   candLoad();
+
+  /* ── 신청 현황: 신청 완료·결과 대기 목록 (사이트별), 체크 = 사용자가 표시 ───── */
+  var APP_URL = 'https://api.restful-api.dev/objects/ff808181a2289a8e01a236582d7b5156';
+  var app = null, appHidden = false;
+
+  function appRender() {
+    var sec = document.getElementById('appSec');
+    if (!app || !app.data) return;
+    var list = (app.data.items || []).slice();
+    if (!list.length) { sec.hidden = true; return; }
+    sec.hidden = false;
+    var n = 0, i;
+    for (i = 0; i < list.length; i++) if (list[i].checked) n++;
+    document.getElementById('appMeta').textContent = '전체 ' + list.length + ' · 체크 ' + n;
+    list.sort(function (a, b) {
+      var sa = String(a.site || ''), sb = String(b.site || '');
+      if (sa !== sb) return sa < sb ? -1 : 1;
+      var da = a.result_date || '9999', db = b.result_date || '9999';
+      return da < db ? -1 : (da > db ? 1 : 0);
+    });
+    var h = '', last = null;
+    for (i = 0; i < list.length; i++) {
+      var it = list[i];
+      if (appHidden && it.checked) continue;
+      if (it.site !== last) { h += '<div class="app-site">' + candEsc(it.site || '기타') + '</div>'; last = it.site; }
+      var sub = [it.product, it.result_date ? ('발표 ' + it.result_date) : '', it.applied_at ? ('신청 ' + it.applied_at) : ''].filter(function (x) { return x; }).join(' · ');
+      h += '<label class="cand-row' + (it.checked ? ' marked' : '') + '"><input type="checkbox" data-aid="' + candEsc(it.id) + '"' + (it.checked ? ' checked' : '') + '>' +
+        '<span><div class="ct">' + candEsc(it.name) + '</div><div class="cs">' + candEsc(sub) + '</div></span></label>';
+    }
+    document.getElementById('appList').innerHTML = h || '<div class="cand-empty">표시할 항목이 없어요</div>';
+    document.getElementById('appHide').textContent = appHidden ? '체크한 것 보이기' : '체크한 것 숨기기';
+  }
+
+  function appLoad() {
+    try {
+      fetch(APP_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+        app = j; appRender();
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function appSave(msg) {
+    var mine = {};
+    (app.data.items || []).forEach(function (x) { mine[x.id] = !!x.checked; });
+    fetch(APP_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (fresh) {
+      var d = fresh.data || {};
+      (d.items || []).forEach(function (x) { if (x.id in mine) x.checked = mine[x.id]; });
+      d.picksUpdatedAt = new Date().toISOString();
+      return fetch(APP_URL, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: fresh.name, data: d }) }).then(function (r) { return r.json(); });
+    }).then(function (saved) {
+      app = saved; appRender(); toast(msg || '저장했어요');
+    }).catch(function () { toast('저장 실패 · 네트워크 확인 후 다시 눌러 주세요'); appLoad(); });
+  }
+
+  document.getElementById('appList').addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || !t.getAttribute || !app) return;
+    var id = t.getAttribute('data-aid');
+    (app.data.items || []).forEach(function (x) { if (x.id === id) x.checked = !!t.checked; });
+    appSave('체크 저장됨');
+  });
+  document.getElementById('appHide').addEventListener('click', function () { appHidden = !appHidden; appRender(); });
+  document.getElementById('appNone').addEventListener('click', function () {
+    if (!app) return;
+    (app.data.items || []).forEach(function (x) { x.checked = false; });
+    appSave('전체 해제');
+  });
+  document.getElementById('appReload').addEventListener('click', function () { appLoad(); toast('새로 불러왔어요'); });
+  appLoad();
 
   /* ── 시작 ───────────────────────────────── */
   document.getElementById('today').textContent = todayLabel();
