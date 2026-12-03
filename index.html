@@ -12,6 +12,25 @@
 <meta name="apple-mobile-web-app-title" content="체험단 관리">
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
+<script>
+var CHECK10_BUILD = '20261203-1';
+(function () {
+  function chk() {
+    try {
+      fetch(location.pathname + '?_b=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+        var m = t.match(/var CHECK10_BUILD = '([^']+)'/);
+        if (m && m[1] !== CHECK10_BUILD) {
+          var k = 'c10reload', last = '';
+          try { last = sessionStorage.getItem(k) || ''; sessionStorage.setItem(k, m[1]); } catch (e) {}
+          if (last !== m[1]) location.replace(location.pathname + '?v=' + Date.now());
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  window.addEventListener('load', chk);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) chk(); });
+})();
+</script>
 <title>체험단 당첨 관리</title>
 <style>
   :root{
@@ -99,14 +118,6 @@
   .bdg{display:inline-block; font-size:11px; font-weight:600; padding:1px 7px; border-radius:999px; margin:3px 4px 0 0; background:var(--accent-soft); color:var(--accent); letter-spacing:-.01em;}
   .bdg.r{background:var(--hot-soft); color:var(--hot);}
   .bdg.n{background:var(--line-soft); color:var(--ink-2);}
-  .app-bar{display:flex; gap:6px; overflow-x:auto; padding:2px 0 8px; -webkit-overflow-scrolling:touch;}
-  .app-chip{flex:none; font:inherit; font-size:13px; font-weight:600; padding:7px 13px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--ink-2);}
-  .app-chip b{font-weight:700; margin-left:4px;}
-  .app-chip.on{background:var(--accent); border-color:var(--accent); color:#fff;}
-  .app-chip.today{border-color:var(--hot); color:var(--hot);}
-  .app-chip.today.on{background:var(--hot); color:#fff;}
-  .app-date{font-size:13px; font-weight:700; color:var(--accent); margin:12px 0 0; letter-spacing:-.01em;}
-  .app-date.t{color:var(--hot);}
   .app-site{font-size:12px; font-weight:700; color:var(--accent); margin:10px 0 0; letter-spacing:-.01em;}
   .cand-row.marked{opacity:.5;}
   .cand-row.marked .ct{text-decoration:line-through;}
@@ -527,7 +538,6 @@
 
   <section class="cand need-js" id="appSec" aria-label="신청 현황" hidden>
     <div class="cand-head"><h2>신청 현황 (결과 대기)</h2><small id="appMeta"></small><button type="button" class="cand-x" data-close="appSec">닫기</button></div>
-    <div class="app-bar" id="appBar"></div>
     <div id="appList"></div>
     <div class="cand-foot"><button type="button" id="appHide">체크한 것 숨기기</button><button type="button" id="appNone">전체 해제</button><button type="button" id="appReload">새로고침</button></div>
   </section>
@@ -2298,34 +2308,19 @@
 
   /* ── 신청 현황: 신청 완료·결과 대기 목록 (사이트별), 체크 = 사용자가 표시 ───── */
   var APP_URL = 'https://textdb.dev/api/data/check10-app-a6dde9050bc31890';
-  var app = null, appHidden = false, appView = 'site';
+  var app = null, appHidden = false;
 
   function appRender() {
     var sec = document.getElementById('appSec');
     if (!app || !app.data) return;
-    var list = (app.data.items || []).slice();
+    var list = (app.data.items || []).filter(function (x) { return String(x.status || '').indexOf('취소') < 0; });
     if (!list.length) { document.getElementById('tAppN').textContent = '0'; document.getElementById('appMeta').textContent = ''; document.getElementById('appList').innerHTML = '<div class="cand-empty">아직 신청 현황이 없어요</div>'; return; }
     sec.hidden = false;
     var n = 0, i;
     for (i = 0; i < list.length; i++) if (list[i].checked) n++;
     document.getElementById('appMeta').textContent = '전체 ' + list.length + ' · 체크 ' + n;
     document.getElementById('tAppN').textContent = String(list.length);
-    var today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
-    var tom = new Date(Date.now() + 33 * 3600 * 1000).toISOString().slice(0, 10);
-    var cT = 0, cM = 0;
-    for (i = 0; i < list.length; i++) { if (list[i].result_date === today) cT++; else if (list[i].result_date === tom) cM++; }
-    var bar = [['site', '사이트별', ''], ['date', '날짜별', ''], ['today', '오늘 발표', cT], ['tom', '내일 발표', cM]];
-    var bh = '';
-    for (i = 0; i < bar.length; i++) bh += '<button type="button" class="app-chip' + (bar[i][0] === 'today' ? ' today' : '') + (appView === bar[i][0] ? ' on' : '') + '" data-view="' + bar[i][0] + '">' + bar[i][1] + (bar[i][2] === '' ? '' : '<b>' + bar[i][2] + '</b>') + '</button>';
-    document.getElementById('appBar').innerHTML = bh;
-    if (appView === 'today') list = list.filter(function (x) { return x.result_date === today; });
-    if (appView === 'tom') list = list.filter(function (x) { return x.result_date === tom; });
-    var byDate = (appView === 'date');
     list.sort(function (a, b) {
-      if (byDate) {
-        var xa = a.result_date || '9999', xb = b.result_date || '9999';
-        if (xa !== xb) return xa < xb ? -1 : 1;
-      }
       var na = sweepKey(a.site), nb = sweepKey(b.site);
       if (na !== nb) return na - nb;
       var sa = String(a.site || ''), sb = String(b.site || '');
@@ -2333,28 +2328,12 @@
       var da = a.result_date || '9999', db = b.result_date || '9999';
       return da < db ? -1 : (da > db ? 1 : 0);
     });
-    function dLabel(d) {
-      if (!d) return '발표일 없음';
-      var w = ['일', '월', '화', '수', '목', '금', '토'][new Date(d + 'T00:00:00Z').getUTCDay()];
-      var base = Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)) + '(' + w + ')';
-      if (d === today) return '오늘 · ' + base;
-      if (d === tom) return '내일 · ' + base;
-      return (d < today ? '지난 발표 · ' : '') + base;
-    }
     var h = '', last = null;
-    if (!list.length && appView !== 'site' && appView !== 'date') h = '<div class="cand-empty">' + (appView === 'today' ? '오늘 발표 나는 건이 없어요' : '내일 발표 나는 건이 없어요') + '</div>';
     for (i = 0; i < list.length; i++) {
       var it = list[i];
       if (appHidden && it.checked) continue;
-      var gk = byDate ? (it.result_date || '') : it.site;
-      if (last === null || gk !== last) {
-        if (byDate) h += '<div class="app-date' + (it.result_date === today ? ' t' : '') + '">' + candEsc(dLabel(it.result_date)) + '</div>';
-        else if (appView === 'today' || appView === 'tom') { if (last === null) h += '<div class="app-date' + (appView === 'today' ? ' t' : '') + '">' + candEsc(dLabel(appView === 'today' ? today : tom)) + '</div>'; h += '<div class="app-site">' + candEsc(sweepLabel(it.site)) + '</div>'; }
-        else h += '<div class="app-site">' + candEsc(sweepLabel(it.site)) + '</div>';
-        last = gk;
-      }
-      var single = !byDate && (appView === 'today' || appView === 'tom');
-      var sub = [byDate ? sweepLabel(it.site) : '', it.product, (!byDate && !single && it.result_date) ? ('발표 ' + it.result_date) : '', it.applied_at ? ('신청 ' + it.applied_at) : ''].filter(function (x) { return x; }).join(' · ');
+      if (it.site !== last) { h += '<div class="app-site">' + candEsc(sweepLabel(it.site)) + '</div>'; last = it.site; }
+      var sub = [it.product, it.result_date ? ('발표 ' + it.result_date) : '', it.applied_at ? ('신청 ' + it.applied_at) : ''].filter(function (x) { return x; }).join(' · ');
       h += '<label class="cand-row' + (it.checked ? ' marked' : '') + '"><input type="checkbox" data-aid="' + candEsc(it.id) + '"' + (it.checked ? ' checked' : '') + '>' +
         '<span><div class="ct">' + candEsc(it.name) + '</div><div class="cs">' + candEsc(sub) + '</div>' + badges(it) + '</span></label>';
     }
@@ -2390,11 +2369,6 @@
     var id = t.getAttribute('data-aid');
     (app.data.items || []).forEach(function (x) { if (x.id === id) x.checked = !!t.checked; });
     appSave('체크 저장됨');
-  });
-  document.getElementById('appBar').addEventListener('click', function (e) {
-    var b = e.target && e.target.closest ? e.target.closest('[data-view]') : null;
-    if (!b) return;
-    appView = b.getAttribute('data-view'); appRender();
   });
   document.getElementById('appHide').addEventListener('click', function () { appHidden = !appHidden; appRender(); });
   document.getElementById('appNone').addEventListener('click', function () {
