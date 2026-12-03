@@ -308,6 +308,7 @@ var CHECK10_BUILD = '20261203-1';
     margin-bottom:14px;
   }
 
+  .memo a.mlink{color:#1B6B4A;text-decoration:underline;word-break:break-all;}
   /* ── 필수 키워드 ────────────────────── */
   .kw-head{
     display:flex; align-items:center; justify-content:space-between;
@@ -1619,6 +1620,15 @@ var CHECK10_BUILD = '20261203-1';
     });
   }
 
+  function linkifyMission(h) {
+    return h.replace(/https?:\/\/[^\s<]+/g, function (u) {
+      var tail = '';
+      var m = u.match(/[.,;:!?)\]]+$/);
+      if (m) { tail = m[0]; u = u.slice(0, u.length - tail.length); }
+      return '<a class="mlink" href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>' + tail;
+    });
+  }
+
   function pad2(n) { return n < 10 ? '0' + n : String(n); }
 
   function isHttp(u) { return /^https?:\/\//i.test(String(u || '')); }
@@ -1785,7 +1795,7 @@ var CHECK10_BUILD = '20261203-1';
     }
 
     html += '<div class="memo-label">미션</div>';
-    html += '<div class="memo">' + (it.mission ? esc(it.mission) : '<span class="muted">- 미입력</span>') + '</div>';
+    html += '<div class="memo">' + (it.mission ? linkifyMission(esc(it.mission)) : '<span class="muted">- 미입력</span>') + '</div>';
 
     html += '<div class="actions">';
     if (isHttp(it.link)) {
