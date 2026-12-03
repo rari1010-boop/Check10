@@ -2268,6 +2268,13 @@ var CHECK10_BUILD = '20261203-1';
     }
   ];
   /* 삭제 요청이 들어온 항목: 같은 제목의 저장 항목을 한 번 지웁니다. */
+  /* 초안 링크 보장: 폰 저장본의 미션이 달라 SEED_UPGRADES 가 안 맞은 경우에도, 링크가 없으면 맨 위에 한 줄만 붙입니다. 이미 있으면 건드리지 않습니다. */
+  var DRAFT_LINKS = [
+    { title: "[인천/송도] 월미당 송도점 방문 체험단", url: 'https://rari1010-boop.github.io/Check10/drafts/wolmidang.html' },
+    { title: "유기농 바른 한 끼 1BOX (14포)", url: 'https://rari1010-boop.github.io/Check10/drafts/narinmi.html' },
+    { title: "백령도식 간장게장 본점 | 알배기 간장게장", url: 'https://rari1010-boop.github.io/Check10/drafts/ganjang.html' }
+  ];
+
   var SEED_REMOVES = [
     { removeKey: 'remove-9-arte-1', title: '아르테컬러 비건 염모제 120ml + OXITIN 20vol 산화제 120ml' },
     { removeKey: 'remove-14-ug-1', title: '[인천 연수] 우가든 참숯소갈비 연수점' }
@@ -2430,6 +2437,18 @@ var CHECK10_BUILD = '20261203-1';
         items[j].done = true;
         if (dn.memo && String(items[j].memo || '').indexOf(dn.memo) < 0) items[j].memo = (items[j].memo ? items[j].memo + '\n' : '') + dn.memo;
         changed = true;
+      }
+    }
+
+    for (i = 0; i < DRAFT_LINKS.length; i++) {
+      var dl = DRAFT_LINKS[i];
+      var dkey2 = titleKey(dl.title);
+      for (j = 0; j < items.length; j++) {
+        if (titleKey(items[j].title) !== dkey2) continue;
+        if (String(items[j].mission).indexOf(dl.url) < 0) {
+          items[j].mission = '[초안 보기] 리뷰 초안(사진 포함, 읽기 전용): ' + dl.url + '\n' + items[j].mission;
+          changed = true;
+        }
       }
     }
 
