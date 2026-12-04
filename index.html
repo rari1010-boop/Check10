@@ -259,6 +259,8 @@ var CHECK10_BUILD = '20261203-1';
     letter-spacing:-.025em; line-height:1.36;
     word-break:keep-all; overflow-wrap:anywhere;
   }
+  .arr{display:inline-block; margin-left:7px; padding:1px 9px; border-radius:999px; border:1px solid var(--line); background:#fff; color:var(--ink-3); font-size:11.5px; font-weight:700; letter-spacing:-.01em; vertical-align:2px; white-space:nowrap; cursor:pointer;}
+  .arr.on{background:var(--accent-soft); border-color:var(--accent); color:var(--accent);}
   .sub{display:block; margin-top:5px; font-size:12.5px; color:var(--ink-3); letter-spacing:-.01em;}
   .chev{
     align-self:center; justify-self:center;
@@ -2750,6 +2752,55 @@ var CHECK10_BUILD = '20261203-1';
   var listEl = document.getElementById('list');
   var emptyEl = document.getElementById('empty');
 
+  /* ── 도착확인: 카드별 도착 여부를 따로 저장 (완료/체크/취소 값과 무관) ── */
+  var ARRIVE_URL = 'https://textdb.dev/api/data/check10-arrive-24cc3f1c422fd623';
+  var ARR_KEY = 'check10-arrived-v1';
+  var arrived = {};
+  try { arrived = JSON.parse(window.localStorage.getItem(ARR_KEY) || '{}') || {}; } catch (e) { arrived = {}; }
+  function arrSaveLocal() { try { window.localStorage.setItem(ARR_KEY, JSON.stringify(arrived)); } catch (e) {} }
+  function arrOn(it) { var a = arrived[titleKey(it.title)]; return !!(a && a.arrived); }
+  function arrHTML(it) {
+    var on = arrOn(it);
+    var a = arrived[titleKey(it.title)];
+    var d = on && a && a.date ? ' ' + esc(a.date.slice(5).replace('-', '/')) : '';
+    return '<span class="arr' + (on ? ' on' : '') + '" role="button" tabindex="0" data-act="arrive" aria-pressed="' + (on ? 'true' : 'false') + '">' + (on ? '도착확인 ✓' + d : '도착확인') + '</span>';
+  }
+  function arrPush() {
+    try {
+      fetch(ARRIVE_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+        var rem = (j && j.data && j.data.arrivals) || {};
+        var k;
+        for (k in arrived) { if (!rem[k] || (arrived[k].updatedAt || 0) >= (rem[k].updatedAt || 0)) rem[k] = arrived[k]; }
+        arrived = rem; arrSaveLocal();
+        return fetch(ARRIVE_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ name: 'check10-arrive', data: { arrivals: rem, updatedAt: Date.now(), v: 1 } }) });
+      }).then(function () { render(); }).catch(function () {});
+    } catch (e) {}
+  }
+  function arrLoad() {
+    try {
+      fetch(ARRIVE_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+        var rem = (j && j.data && j.data.arrivals) || {};
+        var k;
+        for (k in rem) { if (!arrived[k] || (rem[k].updatedAt || 0) > (arrived[k].updatedAt || 0)) arrived[k] = rem[k]; }
+        arrSaveLocal(); render();
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function arrToggle(id) {
+    var it = find(id);
+    if (!it) return;
+    var key = titleKey(it.title);
+    var now = new Date();
+    var ymd = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+    var on = arrOn(it);
+    arrived[key] = { title: it.title, arrived: !on, date: on ? '' : ymd, updatedAt: Date.now() };
+    arrSaveLocal();
+    openIds[id] = openIds[id];
+    render();
+    arrPush();
+    toast(on ? '도착확인을 해제했어요' : '도착으로 저장했어요');
+  }
+
   function cardHTML(it, idx) {
     var info = ddayInfo(it);
     var isOpen = !!openIds[it.id];
@@ -2764,7 +2815,7 @@ var CHECK10_BUILD = '20261203-1';
     if (it.platform) html += '<span class="tag">' + esc(it.platform) + '</span>';
     html += '<span class="dday ' + info.cls + '">' + info.label + '</span>';
     html += '</span>';
-    html += '<span class="title">' + esc(it.title) + '</span>';
+    html += '<span class="title">' + esc(it.title) + arrHTML(it) + '</span>';
     html += '<span class="sub">' + (it.due ? '마감 ' + esc(fmtDate(it.due)) : '마감일 미정') + '</span>';
     html += '</span>';
     html += '<span class="chev" aria-hidden="true">▾</span>';
@@ -2988,6 +3039,7 @@ var CHECK10_BUILD = '20261203-1';
     else if (act === 'done') { var it = find(id); if (it) setDone(id, !it.done); }
     else if (act === 'edit') { var it2 = find(id); if (it2) openSheet(it2); }
     else if (act === 'copy') copyKeywords(id);
+    else if (act === 'arrive') arrToggle(id);
     else if (act === 'delete') removeItem(id);
   });
 
@@ -3657,6 +3709,7 @@ var CHECK10_BUILD = '20261203-1';
 
   // 오늘이 마감인 항목이 있으면 살짝 알려 주기
   render();
+  arrLoad();
 
   var dueToday = [];
   for (var i = 0; i < items.length; i++) {
