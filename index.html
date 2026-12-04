@@ -4272,7 +4272,7 @@ var CHECK10_BUILD = '20261203-1';
       }
       var na = sweepKey(a.site), nb = sweepKey(b.site);
       if (na !== nb) return na - nb;
-      var sa = String(a.site || ''), sb = String(b.site || '');
+      var sa = String(a.site === '핫딜헌터' ? '응모' : (a.site || '')), sb = String(b.site === '핫딜헌터' ? '응모' : (b.site || ''));
       if (sa !== sb) return sa < sb ? -1 : 1;
       var da = a.result_date || '9999', db = b.result_date || '9999';
       return da < db ? -1 : (da > db ? 1 : 0);
@@ -4290,7 +4290,7 @@ var CHECK10_BUILD = '20261203-1';
     for (i = 0; i < list.length; i++) {
       var it = list[i];
       if (appHidden && it.checked && !cancelMode) continue;
-      var gk = byDate ? (it.result_date || '') : it.site;
+      var gk = byDate ? (it.result_date || '') : (it.site === '핫딜헌터' ? '응모' : it.site);
       if (last === null || gk !== last) {
         if (byDate) h += '<div class="app-date' + (it.result_date === today ? ' t' : '') + '">' + candEsc(dLabel(it.result_date)) + '</div>';
         else if (appView === 'today' || appView === 'tom') { if (last === null) h += '<div class="app-date' + (appView === 'today' ? ' t' : '') + '">' + candEsc(dLabel(appView === 'today' ? today : tom)) + '</div>'; h += '<div class="app-site">' + candEsc(sweepLabel(it.site)) + '</div>'; }
