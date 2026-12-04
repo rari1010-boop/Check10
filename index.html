@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261203-1';
+var CHECK10_BUILD = '20261205-1';
 (function () {
   function chk() {
     try {
@@ -118,6 +118,17 @@ var CHECK10_BUILD = '20261203-1';
   .bdg{display:inline-block; font-size:11px; font-weight:600; padding:1px 7px; border-radius:999px; margin:3px 4px 0 0; background:var(--accent-soft); color:var(--accent); letter-spacing:-.01em;}
   .bdg.r{background:var(--hot-soft); color:var(--hot);}
   .bdg.n{background:var(--line-soft); color:var(--ink-2);}
+
+  /* ── 초안 링크 ───────────────────────── */
+  .draftsec{background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow);
+    border:1px solid rgba(232,227,218,.6); padding:12px 14px 8px; margin-bottom:16px;}
+  .draftsec .cand-head{margin-bottom:2px;}
+  .draft-row{display:block; padding:11px 0; border-top:1px solid var(--line-soft);
+    text-decoration:none; color:inherit;}
+  .draft-row:active{opacity:.6;}
+  .draft-row .dt{display:block; font-size:14px; font-weight:600; letter-spacing:-.02em; line-height:1.35;}
+  .draft-row .dt::after{content:" ↗"; color:var(--accent); font-size:12px; font-weight:700;}
+  .draft-row .ds{display:block; font-size:11.5px; color:var(--ink-3); margin-top:2px; line-height:1.5;}
   .app-search{margin:0 0 8px;}
   .app-search input{width:100%; font:inherit; font-size:13px; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink); box-sizing:border-box; outline:none;}
   .app-search input:focus{border-color:var(--accent);}
@@ -545,6 +556,30 @@ var CHECK10_BUILD = '20261203-1';
     <button type="button" class="tile" id="tileApp"><span>신청 현황</span><b id="tAppN">-</b></button>
     <button type="button" class="tile" id="tileCand"><span>신청 후보</span><b id="tCandN">-</b></button>
   </div>
+
+  <section class="draftsec" aria-label="초안 링크">
+    <div class="cand-head"><h2>초안 링크</h2><small>사진 포함 · 읽기 전용</small></div>
+    <a class="draft-row" href="https://rari1010-boop.github.io/Check10/drafts/kimchi.html">
+      <span class="dt">다다한끼 묵은지 김치찜</span>
+      <span class="ds">사진 9 · 영상 2개 · 12/21 마감 · 사진 6장 더 필요</span>
+    </a>
+    <a class="draft-row" href="https://rari1010-boop.github.io/Check10/drafts/nuldam.html">
+      <span class="dt">널담 고단백 아메리칸쿠키 연말 에디션</span>
+      <span class="ds">사진 20 · 12/11 마감 · 동영상 1개 촬영 필요</span>
+    </a>
+    <a class="draft-row" href="https://rari1010-boop.github.io/Check10/drafts/berberine.html">
+      <span class="dt">필리데이 닥터 베르베린 트리포좀</span>
+      <span class="ds">사진 6 · 12/7 마감 · 사진 9장 더 필요 · 영상 재촬영</span>
+    </a>
+    <a class="draft-row" href="https://rari1010-boop.github.io/Check10/drafts/narinmi.html">
+      <span class="dt">나린미 유기농 바른 한 끼</span>
+      <span class="ds">사진 12 · 12/8 마감</span>
+    </a>
+    <a class="draft-row" href="https://rari1010-boop.github.io/Check10/drafts/ganjang.html">
+      <span class="dt">백령도식 간장게장 본점</span>
+      <span class="ds">사진 15 · 발행 · 보정본</span>
+    </a>
+  </section>
 
   <section class="cand need-js" id="candSec" aria-label="신청 후보" hidden>
     <div class="cand-head"><h2>신청 후보</h2><small id="candMeta"></small><button type="button" class="cand-x" data-close="candSec">닫기</button></div>
@@ -3047,7 +3082,10 @@ var CHECK10_BUILD = '20261203-1';
   /* 초안 링크 보장: 폰 저장본의 미션이 달라 SEED_UPGRADES 가 안 맞은 경우에도, 링크가 없으면 맨 위에 한 줄만 붙입니다. 이미 있으면 건드리지 않습니다. */
   var DRAFT_LINKS = [
     { title: "유기농 바른 한 끼 1BOX (14포)", url: 'https://rari1010-boop.github.io/Check10/drafts/narinmi.html' },
-    { title: "백령도식 간장게장 본점 | 알배기 간장게장", url: 'https://rari1010-boop.github.io/Check10/drafts/ganjang.html' }
+    { title: "백령도식 간장게장 본점 | 알배기 간장게장", url: 'https://rari1010-boop.github.io/Check10/drafts/ganjang.html' },
+    { title: "[구매형체험단]다다한끼 묵은지김치찜", url: 'https://rari1010-boop.github.io/Check10/drafts/kimchi.html', note: '사진 9/15 · 영상 3초 2개(15초 이상 필요) · 조리 전후 사진 반영' },
+    { title: "[널담] 고단백 저당 아메리칸쿠키 연말 에디션 6개입", url: 'https://rari1010-boop.github.io/Check10/drafts/nuldam.html', note: '사진 20/15 · 동영상 1개 추가 촬영 필요' },
+    { title: "[배송형] 필리데이 닥터 베르베린 트리포좀", url: 'https://rari1010-boop.github.io/Check10/drafts/berberine.html', note: '사진 6/15 → 9장 더 필요 · 섭취 영상 재촬영' }
   ];
 
   var SEED_REMOVES = [
@@ -3255,7 +3293,9 @@ var CHECK10_BUILD = '20261203-1';
       for (j = 0; j < items.length; j++) {
         if (titleKey(items[j].title) !== dkey2) continue;
         if (String(items[j].mission).indexOf(dl.url) < 0) {
-          items[j].mission = '[초안 보기] 리뷰 초안(사진 포함, 읽기 전용): ' + dl.url + '\n' + items[j].mission;
+          var head = '[초안 보기] 리뷰 초안(사진 포함, 읽기 전용): ' + dl.url + '\n';
+          if (dl.note) head += '[초안 상태] ' + dl.note + '\n';
+          items[j].mission = head + items[j].mission;
           changed = true;
         }
       }
