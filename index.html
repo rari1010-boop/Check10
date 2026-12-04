@@ -555,6 +555,7 @@ var CHECK10_BUILD = '20261205-1';
   <div class="tiles need-js">
     <button type="button" class="tile" id="tileApp"><span>신청 현황</span><b id="tAppN">-</b></button>
     <button type="button" class="tile" id="tileCand"><span>신청 후보</span><b id="tCandN">-</b></button>
+    <button type="button" class="tile" id="tileEung" style="grid-column:1 / -1"><span>응모 (체험단이 아닌 단순 응모)</span><b id="tEungN">-</b></button>
   </div>
 
   <section class="draftsec" aria-label="초안 링크">
@@ -3694,6 +3695,8 @@ var CHECK10_BUILD = '20261205-1';
     document.getElementById('sTotal').textContent = total;
     var hotBtn = document.querySelector('button[data-filter="hot"]');
     if (hotBtn) hotBtn.textContent = '응모 ' + hotOpen;
+    var eungN = document.getElementById('tEungN');
+    if (eungN) eungN.textContent = hotOpen;
     document.getElementById('sOpen').textContent = open;
     document.getElementById('sDone').textContent = done;
     document.getElementById('sSoon').textContent = soon;
@@ -3920,6 +3923,12 @@ var CHECK10_BUILD = '20261205-1';
     var btns = seg.querySelectorAll('button');
     for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i] === b);
     render();
+  });
+
+  document.getElementById('tileEung').addEventListener('click', function () {
+    var hb = document.querySelector('button[data-filter="hot"]');
+    if (hb) hb.click();
+    try { seg.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { seg.scrollIntoView(); }
   });
 
   document.getElementById('q').addEventListener('input', function (e) {
