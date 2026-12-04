@@ -130,8 +130,10 @@ var CHECK10_BUILD = '20261203-1';
   .app-date{font-size:13px; font-weight:700; color:var(--accent); margin:12px 0 0; letter-spacing:-.01em;}
   .app-date.t{color:var(--hot);}
   .app-site{font-size:12px; font-weight:700; color:var(--accent); margin:10px 0 0; letter-spacing:-.01em;}
-  .cand-row.marked{opacity:.5;}
-  .cand-row.marked .ct{text-decoration:line-through;}
+  .cand-row.marked{background:var(--accent-soft); border-radius:10px;}
+  #appCancelBar[hidden]{display:none;}
+  #appCancelBar{position:sticky; bottom:0; z-index:5; background:var(--bg); padding:8px 0 4px; margin-top:6px;}
+  #appCancelBar button{flex:1; font-size:14px; font-weight:700; padding:13px 10px; background:var(--accent); color:#fff; border-color:var(--accent); opacity:1;}
   .tiles{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;}
   .tile{font:inherit; text-align:left; background:var(--card); border:1px solid rgba(232,227,218,.6); border-radius:14px; box-shadow:var(--shadow); padding:11px 14px; display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--ink); cursor:pointer;}
   .tile span{font-size:14px; font-weight:700; letter-spacing:-.02em;}
@@ -3688,6 +3690,7 @@ var CHECK10_BUILD = '20261203-1';
     } catch (e) {}
   }
   function cancelBarUpdate() {
+    if (typeof cancelDisarm === 'function') cancelDisarm();
     var c = 0, k;
     for (k in cancelSel) if (cancelSel[k]) c++;
     document.getElementById('appCancelSend').textContent = '선택한 ' + c + '건 취소 요청 보내기';
@@ -3701,13 +3704,20 @@ var CHECK10_BUILD = '20261203-1';
     if (cancelMode) toast('취소할 항목을 골라 주세요 (기존 체크와는 별개예요)');
     appRender();
   });
+  var cancelArmed = false, cancelArmT = 0;
+  function cancelDisarm() { cancelArmed = false; if (cancelArmT) { clearTimeout(cancelArmT); cancelArmT = 0; } }
   document.getElementById('appCancelSend').addEventListener('click', function () {
     if (!app) return;
     var pick = (app.data.items || []).filter(function (x) { return cancelSel[x.id] && String(x.status || '').indexOf('취소') < 0 && !cancelReqs[x.id]; });
-    if (!pick.length) { toast('고른 항목이 없어요'); return; }
-    var names = pick.slice(0, 6).map(function (x) { return '· ' + x.name; }).join('\n');
-    var msg = '고른 ' + pick.length + '건을 취소 요청할까요?\n\n' + names + (pick.length > 6 ? '\n… 외 ' + (pick.length - 6) + '건' : '') + '\n\n요청만 기록돼요. 사이트에서 실제 취소는 확인 후 진행해요.';
-    if (!window.confirm(msg)) return;
+    if (!pick.length) { cancelDisarm(); toast('고른 항목이 없어요. 위에서 취소할 카드를 체크해 주세요'); return; }
+    if (!cancelArmed) {
+      cancelArmed = true;
+      document.getElementById('appCancelSend').textContent = '한 번 더 누르면 ' + pick.length + '건 취소 요청을 보내요';
+      toast('요청만 기록돼요 (사이트 취소는 확인 후). 한 번 더 눌러 보내세요');
+      cancelArmT = setTimeout(function () { cancelDisarm(); cancelBarUpdate(); }, 8000);
+      return;
+    }
+    cancelDisarm();
     fetch(CANCEL_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (fresh) {
       var d = fresh.data || {};
       var reqs = d.requests || [];
