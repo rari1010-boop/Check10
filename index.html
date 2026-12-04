@@ -2801,6 +2801,56 @@ var CHECK10_BUILD = '20261203-1';
     toast(on ? '도착확인을 해제했어요' : '도착으로 저장했어요');
   }
 
+  /* ── 구매확인: 구매가 필요한 카드(선구매·페이백·구매형)만. 도착확인과 같은 방식, 별도 저장 ── */
+  var BUY_URL = 'https://textdb.dev/api/data/check10-buy-9efa451a73a2b7e1';
+  var BUY_KEY = 'check10-bought-v1';
+  var bought = {};
+  try { bought = JSON.parse(window.localStorage.getItem(BUY_KEY) || '{}') || {}; } catch (e) { bought = {}; }
+  function buySaveLocal() { try { window.localStorage.setItem(BUY_KEY, JSON.stringify(bought)); } catch (e) {} }
+  function buyOn(it) { var a = bought[titleKey(it.title)]; return !!(a && a.bought); }
+  function buyNeeded(it) { return buyOn(it) || /선구매|페이백|구매형/.test(String(it.title) + ' ' + String(it.mission) + ' ' + String(it.keywords)); }
+  function buyHTML(it) {
+    if (!buyNeeded(it)) return '';
+    var on = buyOn(it);
+    var a = bought[titleKey(it.title)];
+    var d = on && a && a.date ? ' ' + esc(a.date.slice(5).replace('-', '/')) : '';
+    return '<span class="arr' + (on ? ' on' : '') + '" role="button" tabindex="0" data-act="buy" aria-pressed="' + (on ? 'true' : 'false') + '">' + (on ? '구매확인 ✓' + d : '구매확인') + '</span>';
+  }
+  function buyPush() {
+    try {
+      fetch(BUY_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+        var rem = (j && j.data && j.data.purchases) || {};
+        var k;
+        for (k in bought) { if (!rem[k] || (bought[k].updatedAt || 0) >= (rem[k].updatedAt || 0)) rem[k] = bought[k]; }
+        bought = rem; buySaveLocal();
+        return fetch(BUY_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ name: 'check10-buy', data: { purchases: rem, updatedAt: Date.now(), v: 1 } }) });
+      }).then(function () { render(); }).catch(function () {});
+    } catch (e) {}
+  }
+  function buyLoad() {
+    try {
+      fetch(BUY_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+        var rem = (j && j.data && j.data.purchases) || {};
+        var k;
+        for (k in rem) { if (!bought[k] || (rem[k].updatedAt || 0) > (bought[k].updatedAt || 0)) bought[k] = rem[k]; }
+        buySaveLocal(); render();
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function buyToggle(id) {
+    var it = find(id);
+    if (!it) return;
+    var key = titleKey(it.title);
+    var now = new Date();
+    var ymd = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+    var on = buyOn(it);
+    bought[key] = { title: it.title, bought: !on, date: on ? '' : ymd, updatedAt: Date.now() };
+    buySaveLocal();
+    render();
+    buyPush();
+    toast(on ? '구매확인을 해제했어요' : '구매 완료로 저장했어요');
+  }
+
   function cardHTML(it, idx) {
     var info = ddayInfo(it);
     var isOpen = !!openIds[it.id];
@@ -2815,7 +2865,7 @@ var CHECK10_BUILD = '20261203-1';
     if (it.platform) html += '<span class="tag">' + esc(it.platform) + '</span>';
     html += '<span class="dday ' + info.cls + '">' + info.label + '</span>';
     html += '</span>';
-    html += '<span class="title">' + esc(it.title) + arrHTML(it) + '</span>';
+    html += '<span class="title">' + esc(it.title) + arrHTML(it) + buyHTML(it) + '</span>';
     html += '<span class="sub">' + (it.due ? '마감 ' + esc(fmtDate(it.due)) : '마감일 미정') + '</span>';
     html += '</span>';
     html += '<span class="chev" aria-hidden="true">▾</span>';
@@ -3040,6 +3090,7 @@ var CHECK10_BUILD = '20261203-1';
     else if (act === 'edit') { var it2 = find(id); if (it2) openSheet(it2); }
     else if (act === 'copy') copyKeywords(id);
     else if (act === 'arrive') arrToggle(id);
+    else if (act === 'buy') buyToggle(id);
     else if (act === 'delete') removeItem(id);
   });
 
@@ -3710,6 +3761,7 @@ var CHECK10_BUILD = '20261203-1';
   // 오늘이 마감인 항목이 있으면 살짝 알려 주기
   render();
   arrLoad();
+  buyLoad();
 
   var dueToday = [];
   for (var i = 0; i < items.length; i++) {
