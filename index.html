@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261205-1';
+var CHECK10_BUILD = '20261205-2';
 (function () {
   function chk() {
     try {
@@ -145,7 +145,13 @@ var CHECK10_BUILD = '20261205-1';
   #appCancelBar[hidden]{display:none;}
   #appCancelBar{position:sticky; bottom:0; z-index:5; background:var(--bg); padding:8px 0 4px; margin-top:6px;}
   #appCancelBar button{flex:1; font-size:14px; font-weight:700; padding:13px 10px; background:var(--accent); color:#fff; border-color:var(--accent); opacity:1;}
-  .tiles{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;}
+  .tiles{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:12px;}
+  .tiles .tile{flex-direction:column; align-items:flex-start; justify-content:center; gap:3px; padding:10px 12px;}
+  .tiles .tile span{font-size:13px;}
+  .draftsec summary{cursor:pointer; list-style:none; font-size:14px; font-weight:700; letter-spacing:-.02em; padding:2px 0;}
+  .draftsec summary::-webkit-details-marker{display:none;}
+  .draftsec summary small{font-size:11px; font-weight:500; color:var(--ink-3); margin-left:6px;}
+  .draftsec[open] summary{margin-bottom:4px;}
   .tile{font:inherit; text-align:left; background:var(--card); border:1px solid rgba(232,227,218,.6); border-radius:14px; box-shadow:var(--shadow); padding:11px 14px; display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--ink); cursor:pointer;}
   .tile span{font-size:14px; font-weight:700; letter-spacing:-.02em;}
   .tile b{font-size:13px; font-weight:700; color:var(--accent); background:var(--accent-soft); border-radius:999px; padding:2px 10px;}
@@ -543,6 +549,7 @@ var CHECK10_BUILD = '20261205-1';
       <h1>체험단 당첨 관리</h1>
     </div>
     <p class="today" id="today">2026년 11월 29일 일요일 기준</p>
+    <p class="today" id="verTag" style="font-size:11px; opacity:.7; margin-top:2px;"></p>
   </header>
 
   <section class="stats" aria-label="요약">
@@ -555,11 +562,29 @@ var CHECK10_BUILD = '20261205-1';
   <div class="tiles need-js">
     <button type="button" class="tile" id="tileApp"><span>신청 현황</span><b id="tAppN">-</b></button>
     <button type="button" class="tile" id="tileCand"><span>신청 후보</span><b id="tCandN">-</b></button>
-    <button type="button" class="tile" id="tileEung" style="grid-column:1 / -1"><span>응모 (체험단이 아닌 단순 응모)</span><b id="tEungN">-</b></button>
+    <button type="button" class="tile" id="tileEung"><span>응모</span><b id="tEungN">-</b></button>
   </div>
 
-  <section class="draftsec" aria-label="초안 링크">
-    <div class="cand-head"><h2>초안 링크</h2><small>사진 포함 · 읽기 전용</small></div>
+
+  <section class="cand need-js" id="candSec" aria-label="신청 후보" hidden>
+    <div class="cand-head"><h2>신청 후보</h2><small id="candMeta"></small><button type="button" class="cand-x" data-close="candSec">닫기</button></div>
+    <div id="candList"></div>
+    <div class="cand-foot"><button type="button" id="candAll">전체 선택</button><button type="button" id="candNone">전체 해제</button><button type="button" id="candReload">새로고침</button></div>
+  </section>
+
+  <section class="cand need-js" id="appSec" aria-label="신청 현황" hidden>
+    <div class="cand-head"><h2>신청 현황 (결과 대기)</h2><small id="appMeta"></small><button type="button" class="cand-x" data-close="appSec">닫기</button></div>
+    <div class="app-search"><input id="appQ" type="search" inputmode="search" placeholder="신청 현황 검색 (이름·사이트·날짜)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="신청 현황 검색"></div>
+    <div class="app-bar" id="appBar"></div>
+    <div id="appList"></div>
+    <div class="cand-foot" id="appCancelBar" hidden><button type="button" id="appCancelSend">선택한 0건 취소 요청 보내기</button></div>
+    <div class="cand-foot"><button type="button" id="appCancel">취소요청하기</button><button type="button" id="appHide">체크한 것 숨기기</button><button type="button" id="appNone">전체 해제</button><button type="button" id="appReload">새로고침</button></div>
+  </section>
+
+  <p class="preview-note" id="previewNote">파일 미리보기용 화면이에요. 사파리나 크롬에서 열면 검색·추가·수정과 키워드 복사까지 할 수 있어요. 숫자와 마감까지 남은 날짜는 2026년 11월 29일 기준이에요.</p>
+
+  <details class="draftsec" aria-label="초안 링크">
+    <summary>초안 링크 5<small>사진 포함 · 읽기 전용 · 눌러서 펼치기</small></summary>
     <a class="draft-row" href="https://rari1010-boop.github.io/Check10/drafts/kimchi.html">
       <span class="dt">다다한끼 묵은지 김치찜</span>
       <span class="ds">사진 9 · 영상 2개 · 12/21 마감 · 사진 6장 더 필요</span>
@@ -580,24 +605,7 @@ var CHECK10_BUILD = '20261205-1';
       <span class="dt">백령도식 간장게장 본점</span>
       <span class="ds">사진 15 · 발행 · 보정본</span>
     </a>
-  </section>
-
-  <section class="cand need-js" id="candSec" aria-label="신청 후보" hidden>
-    <div class="cand-head"><h2>신청 후보</h2><small id="candMeta"></small><button type="button" class="cand-x" data-close="candSec">닫기</button></div>
-    <div id="candList"></div>
-    <div class="cand-foot"><button type="button" id="candAll">전체 선택</button><button type="button" id="candNone">전체 해제</button><button type="button" id="candReload">새로고침</button></div>
-  </section>
-
-  <section class="cand need-js" id="appSec" aria-label="신청 현황" hidden>
-    <div class="cand-head"><h2>신청 현황 (결과 대기)</h2><small id="appMeta"></small><button type="button" class="cand-x" data-close="appSec">닫기</button></div>
-    <div class="app-search"><input id="appQ" type="search" inputmode="search" placeholder="신청 현황 검색 (이름·사이트·날짜)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="신청 현황 검색"></div>
-    <div class="app-bar" id="appBar"></div>
-    <div id="appList"></div>
-    <div class="cand-foot" id="appCancelBar" hidden><button type="button" id="appCancelSend">선택한 0건 취소 요청 보내기</button></div>
-    <div class="cand-foot"><button type="button" id="appCancel">취소요청하기</button><button type="button" id="appHide">체크한 것 숨기기</button><button type="button" id="appNone">전체 해제</button><button type="button" id="appReload">새로고침</button></div>
-  </section>
-
-  <p class="preview-note" id="previewNote">파일 미리보기용 화면이에요. 사파리나 크롬에서 열면 검색·추가·수정과 키워드 복사까지 할 수 있어요. 숫자와 마감까지 남은 날짜는 2026년 11월 29일 기준이에요.</p>
+  </details>
 
   <div class="sticky need-js">
     <div class="searchrow">
@@ -4523,6 +4531,7 @@ var CHECK10_BUILD = '20261205-1';
 
   /* ── 시작 ───────────────────────────────── */
   document.getElementById('today').textContent = todayLabel();
+  document.getElementById('verTag').textContent = '버전 ' + CHECK10_BUILD;
   if (!storageOk) showStorageWarn();
 
   // 오늘이 마감인 항목이 있으면 살짝 알려 주기
