@@ -576,7 +576,7 @@ var CHECK10_BUILD = '20261203-1';
         <button type="button" data-filter="all" class="on">전체</button>
         <button type="button" data-filter="open">진행중</button>
         <button type="button" data-filter="done">완료</button>
-        <button type="button" data-filter="hot">핫딜헌터</button>
+        <button type="button" data-filter="hot">응모</button>
       </div>
       <select id="sort" aria-label="정렬">
         <option value="due">마감일순</option>
@@ -807,7 +807,7 @@ var CHECK10_BUILD = '20261203-1';
       </div>
       <div class="field">
         <label for="fPlatform">플랫폼 <span class="opt">(선택)</span></label>
-        <input id="fPlatform" type="text" placeholder="예: 판다랭크, 리뷰플레이스, 롯데ON" autocomplete="off">
+        <input id="fPlatform" type="text" placeholder="예: 판다랭크, 리뷰플레이스, 롯데ON (체험단이 아닌 단순 응모는 응모)" autocomplete="off">
       </div>
       <div class="field">
         <label for="fLink">링크 <span class="opt">(선택)</span></label>
@@ -2954,7 +2954,7 @@ var CHECK10_BUILD = '20261203-1';
     return a.id - b.id;
   }
 
-  function isHot(it) { return it.platform === '핫딜헌터'; }
+  function isHot(it) { return it.platform === '핫딜헌터' || it.platform === '응모'; }
 
   function renderStats() {
     var open = 0, done = 0, soon = 0, total = 0, hotOpen = 0;
@@ -2969,7 +2969,7 @@ var CHECK10_BUILD = '20261203-1';
     }
     document.getElementById('sTotal').textContent = total;
     var hotBtn = document.querySelector('button[data-filter="hot"]');
-    if (hotBtn) hotBtn.textContent = '핫딜헌터 ' + hotOpen;
+    if (hotBtn) hotBtn.textContent = '응모 ' + hotOpen;
     document.getElementById('sOpen').textContent = open;
     document.getElementById('sDone').textContent = done;
     document.getElementById('sSoon').textContent = soon;
@@ -3064,10 +3064,10 @@ var CHECK10_BUILD = '20261203-1';
 
   function openSheet(item) {
     editingId = item ? item.id : null;
-    document.getElementById('sheetTitle').textContent = item ? '체험단 수정' : '새 체험단 추가';
+    document.getElementById('sheetTitle').textContent = item ? (isHot(item) ? '응모 수정' : '체험단 수정') : (filter === 'hot' ? '새 응모 추가' : '새 체험단 추가');
     document.getElementById('saveBtn').textContent = item ? '수정 저장' : '저장';
     fTitle.value = item ? item.title : '';
-    fPlatform.value = item ? item.platform : '';
+    fPlatform.value = item ? item.platform : (filter === 'hot' ? '응모' : '');
     fLink.value = item ? item.link : '';
     fStart.value = item ? item.start : '';
     fDue.value = item ? item.due : '';
