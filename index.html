@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261205-5';
+var CHECK10_BUILD = '20261205-6';
 (function () {
   function chk() {
     try {
@@ -3674,7 +3674,7 @@ var CHECK10_BUILD = '20261205-5';
 
   /* 미디어 요건: 저장된 미션 원문에서 사진 장수·동영상 길이·필수 샷을 화면에서만 뽑아 보여줍니다. */
   function mediaReq(it) {
-    var m = String(it.mission || '');
+    var m = String(it.mission || '').replace(/^\[초안 보기\][^\n]*\n?/m, '').replace(/^\[초안 상태\][^\n]*\n?/m, '');
     var photo, video, shot;
     var best = null, pm, pmRe = /사진\s*(?:은\s*)?(?:반드시\s*)?(?:최소\s*)?(\d+)\s*(?:~\s*(\d+)\s*)?장\s*(이상|\+|↑)?/g;
     while ((pm = pmRe.exec(m))) {
