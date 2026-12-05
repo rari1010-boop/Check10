@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261205-3';
+var CHECK10_BUILD = '20261205-4';
 (function () {
   function chk() {
     try {
@@ -150,6 +150,8 @@ var CHECK10_BUILD = '20261205-3';
   .tiles .tile span{font-size:13px;}
   .draftsec summary{cursor:pointer; list-style:none; font-size:14px; font-weight:700; letter-spacing:-.02em; padding:2px 0;}
   .draftsec summary::-webkit-details-marker{display:none;}
+  .kv dd a.draftlink{color:var(--accent); font-weight:700; text-decoration:none; word-break:keep-all;}
+  .kv dd .dnote{display:block; margin-top:3px; font-size:12px; font-weight:500; color:var(--ink-2); letter-spacing:-.01em;}
   .draftsec summary small{font-size:11px; font-weight:500; color:var(--ink-3); margin-left:6px;}
   .draftsec[open] summary{margin-bottom:4px;}
   .tile{font:inherit; text-align:left; background:var(--card); border:1px solid rgba(232,227,218,.6); border-radius:14px; box-shadow:var(--shadow); padding:11px 14px; display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--ink); cursor:pointer;}
@@ -3651,6 +3653,23 @@ var CHECK10_BUILD = '20261205-3';
     return html;
   }
 
+  /* 초안: 저장된 미션을 건드리지 않고, 화면에서만 따로 칸으로 보여줍니다. */
+  function draftInfo(it) {
+    var m = String(it.mission || '');
+    var url = '', note = '';
+    var tk = titleKey(it.title);
+    for (var di = 0; di < DRAFT_LINKS.length; di++) {
+      if (titleKey(DRAFT_LINKS[di].title) === tk) { url = DRAFT_LINKS[di].url; note = DRAFT_LINKS[di].note || ''; break; }
+    }
+    if (!url) {
+      var mu = m.match(/\[초안 보기\][^\n]*?(https?:\/\/[^\s]+)/);
+      if (mu) url = mu[1];
+    }
+    if (!url) return null;
+    if (!note) { var mn = m.match(/\[초안 상태\]\s*([^\n]*)/); if (mn) note = mn[1]; }
+    return { url: url, note: note };
+  }
+
   function detailHTML(it) {
     var html = '';
 
@@ -3659,6 +3678,11 @@ var CHECK10_BUILD = '20261205-3';
             ' <span class="muted">· ' + esc(remainText(it)) + '</span></dd>';
     if (it.link) {
       html += '<dt>링크</dt><dd class="linkdd" title="' + esc(it.link) + '">' + esc(it.link) + '</dd>';
+    }
+    var dr = draftInfo(it);
+    if (dr) {
+      html += '<dt>초안</dt><dd><a class="draftlink" href="' + esc(dr.url) + '" target="_blank" rel="noopener noreferrer">초안 보기 ↗</a>' +
+              (dr.note ? '<span class="dnote">' + esc(dr.note) + '</span>' : '') + '</dd>';
     }
     html += '</dl>';
 
@@ -3677,7 +3701,7 @@ var CHECK10_BUILD = '20261205-3';
     }
 
     html += '<div class="memo-label">미션</div>';
-    html += '<div class="memo">' + (it.mission ? linkifyMission(esc(it.mission)) : '<span class="muted">- 미입력</span>') + '</div>';
+    html += '<div class="memo">' + (it.mission ? linkifyMission(esc(dr ? String(it.mission).replace(/^\[초안 보기\][^\n]*\n?/m, '').replace(/^\[초안 상태\][^\n]*\n?/m, '') : it.mission)) : '<span class="muted">- 미입력</span>') + '</div>';
 
     html += '<div class="actions">';
     if (isHttp(it.link)) {
