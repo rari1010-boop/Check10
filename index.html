@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261205-4';
+var CHECK10_BUILD = '20261205-5';
 (function () {
   function chk() {
     try {
@@ -152,6 +152,8 @@ var CHECK10_BUILD = '20261205-4';
   .draftsec summary::-webkit-details-marker{display:none;}
   .kv dd a.draftlink{color:var(--accent); font-weight:700; text-decoration:none; word-break:keep-all;}
   .kv dd .dnote{display:block; margin-top:3px; font-size:12px; font-weight:500; color:var(--ink-2); letter-spacing:-.01em;}
+  .kv dd .mreq{display:block; margin-top:3px; font-size:12px; font-weight:500; color:var(--ink-2); letter-spacing:-.01em;}
+  .kv dd .mreq b{color:var(--ink); font-weight:700;}
   .draftsec summary small{font-size:11px; font-weight:500; color:var(--ink-3); margin-left:6px;}
   .draftsec[open] summary{margin-bottom:4px;}
   .tile{font:inherit; text-align:left; background:var(--card); border:1px solid rgba(232,227,218,.6); border-radius:14px; box-shadow:var(--shadow); padding:11px 14px; display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--ink); cursor:pointer;}
@@ -3670,6 +3672,81 @@ var CHECK10_BUILD = '20261205-4';
     return { url: url, note: note };
   }
 
+  /* 미디어 요건: 저장된 미션 원문에서 사진 장수·동영상 길이·필수 샷을 화면에서만 뽑아 보여줍니다. */
+  function mediaReq(it) {
+    var m = String(it.mission || '');
+    var photo, video, shot;
+    var best = null, pm, pmRe = /사진\s*(?:은\s*)?(?:반드시\s*)?(?:최소\s*)?(\d+)\s*(?:~\s*(\d+)\s*)?장\s*(이상|\+|↑)?/g;
+    while ((pm = pmRe.exec(m))) {
+      var pn = parseInt(pm[1], 10);
+      if (!best || pn > best.n) best = { n: pn, n2: pm[2], suf: pm[3] };
+    }
+    if (!best) {
+      var gm, gmRe = /(\d+)\s*장\s*(이상|\+|↑)/g, gmax = 0;
+      while ((gm = gmRe.exec(m))) { var gn = parseInt(gm[1], 10); if (gn > gmax) gmax = gn; }
+      if (gmax) best = { n: gmax, n2: null, suf: '이상' };
+    }
+    if (best) {
+      photo = '사진 ' + best.n + (best.n2 ? '~' + best.n2 : '') + '장' + (best.suf ? ' 이상' : '');
+    } else if (/사진\s*장수[^.\n|]{0,20}없음/.test(m)) {
+      photo = '없음';
+    } else {
+      photo = '미기재';
+    }
+    var vm = m.match(/(?:동영상|영상)[^.\n|]{0,8}?(\d+)\s*(?:~\s*(\d+)\s*)?초\s*(이상|\+|↑)?/) ||
+             m.match(/(\d+)\s*(?:~\s*(\d+)\s*)?초\s*(이상|\+|↑)?[^.\n|]{0,6}?(?:동영상|영상)/);
+    if (vm) {
+      video = '동영상 ' + vm[1] + (vm[2] ? '~' + vm[2] : '') + '초' + (vm[3] ? ' 이상' : '');
+    } else {
+      var cm = m.match(/(?:움짤\s*(?:혹은|또는|\/)\s*)?(?:동영상|영상)(?:\s*(?:또는|혹은|\/)\s*움짤)?[^.\n|]{0,6}?(\d+)\s*개\s*(이상)?/);
+      if (cm) {
+        video = '동영상/움짤 ' + cm[1] + '개' + (cm[2] ? ' 이상' : '') + ' (길이 미기재)';
+      } else if (/동영상\s*없음|영상\s*없음/.test(m)) {
+        video = '동영상 없음';
+      } else if (/(?:동영상|영상|움짤)\s*\(?(?:을|를)?\s*(?:포함|첨부|필수)/.test(m) ||
+                 /(?:^|[\/\n|·])\s*(?:동영상|영상|움짤)\s*(?=[\/\n|·]|$)/m.test(m)) {
+        video = '동영상 필요 (길이 미기재)';
+      } else {
+        video = '미기재';
+      }
+    }
+    if (/(?:필수|지정)\s*(?:샷|컷)\s*없음/.test(m)) {
+      shot = '없음';
+    } else {
+      var GUARD = /글자수|키워드|텍스트|태그/;
+      var segs = m.split(/[|\n\/]/), found = [], si, mm;
+      var reA = /(사진|영상|동영상|움짤|샷|컷|장면|촬영)[^|\n\/]{0,30}?(필수|반드시)/g;
+      var reB = /(필수|반드시)[^|\n\/]{0,30}?(사진|영상|동영상|움짤|샷|컷|장면|촬영)/g;
+      for (si = 0; si < segs.length; si++) {
+        var seg = segs[si];
+        if (seg.indexOf('없음') !== -1) continue;
+        reA.lastIndex = 0; reB.lastIndex = 0;
+        while ((mm = reA.exec(seg))) {
+          if (GUARD.test(seg.slice(mm.index, reA.lastIndex))) continue;
+          found.push(seg.slice(mm.index, Math.min(seg.length, mm.index + 55)));
+        }
+        while ((mm = reB.exec(seg))) {
+          if (GUARD.test(seg.slice(mm.index, reB.lastIndex))) continue;
+          found.push(seg.slice(mm.index, Math.min(seg.length, mm.index + 55)));
+        }
+      }
+      var out = [];
+      for (si = 0; si < found.length; si++) {
+        var h = found[si].replace(/^[\s\-\*•·※★\[\]()⭐🚨✓✔\uFE0F]+/, '').replace(/[\s\-\*•·※★\[\]()⭐🚨✓✔\uFE0F]+$/, '');
+        var hi = h.indexOf('http');
+        if (hi > -1) h = h.slice(0, hi).replace(/[\s,·]+$/g, '');
+        if (!h) continue;
+        var dup = false;
+        for (var oi = 0; oi < out.length; oi++) {
+          if (out[oi].indexOf(h.slice(0, 15)) !== -1 || h.indexOf(out[oi].slice(0, 15)) !== -1) { dup = true; break; }
+        }
+        if (!dup) out.push(h);
+      }
+      shot = out.length ? '있음: ' + out.slice(0, 2).join(' / ') : '미기재';
+    }
+    return { photo: photo, video: video, shot: shot };
+  }
+
   function detailHTML(it) {
     var html = '';
 
@@ -3683,6 +3760,15 @@ var CHECK10_BUILD = '20261205-4';
     if (dr) {
       html += '<dt>초안</dt><dd><a class="draftlink" href="' + esc(dr.url) + '" target="_blank" rel="noopener noreferrer">초안 보기 ↗</a>' +
               (dr.note ? '<span class="dnote">' + esc(dr.note) + '</span>' : '') + '</dd>';
+    }
+    var mq = null;
+    var pf = String(it.platform || '');
+    if (pf !== '응모' && pf !== '핫딜헌터') mq = mediaReq(it);
+    if (mq) {
+      html += '<dt>미디어 요건</dt><dd>' +
+              '<span class="mreq"><b>사진</b> ' + esc(mq.photo) + '</span>' +
+              '<span class="mreq"><b>동영상</b> ' + esc(mq.video) + '</span>' +
+              '<span class="mreq"><b>필수 샷</b> ' + esc(mq.shot) + '</span></dd>';
     }
     html += '</dl>';
 
