@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261205-2';
+var CHECK10_BUILD = '20261205-3';
 (function () {
   function chk() {
     try {
@@ -3106,7 +3106,7 @@ var CHECK10_BUILD = '20261205-2';
     { title: "백령도식 간장게장 본점 | 알배기 간장게장", url: 'https://rari1010-boop.github.io/Check10/drafts/ganjang.html' },
     { title: "[구매형체험단]다다한끼 묵은지김치찜", url: 'https://rari1010-boop.github.io/Check10/drafts/kimchi.html', note: '사진 9/15 · 영상 3초 2개(15초 이상 필요) · 조리 전후 사진 반영' },
     { title: "[널담] 고단백 저당 아메리칸쿠키 연말 에디션 6개입", url: 'https://rari1010-boop.github.io/Check10/drafts/nuldam.html', note: '사진 20/15 · 동영상 1개 추가 촬영 필요' },
-    { title: "[배송형] 필리데이 닥터 베르베린 트리포좀", url: 'https://rari1010-boop.github.io/Check10/drafts/berberine.html', note: '사진 6/15 → 9장 더 필요 · 섭취 영상 재촬영' }
+    { title: "[배송형] 필리데이 닥터 베르베린 트리포좀", url: 'https://rari1010-boop.github.io/Check10/drafts/berberine.html', note: '사진 15/15 충족 · 영상 2개(12초·4.4초) 확인 · 얼굴 컷 톤 보정 완료' }
   ];
 
   var SEED_REMOVES = [
@@ -3319,6 +3319,21 @@ var CHECK10_BUILD = '20261205-2';
           items[j].mission = head + items[j].mission;
           changed = true;
         }
+      }
+    }
+
+    /* 초안 상태 줄은 초안이 갱신될 때마다 최신 안내로 바꿔 둡니다. */
+    for (i = 0; i < DRAFT_LINKS.length; i++) {
+      var dln = DRAFT_LINKS[i];
+      if (!dln.note) continue;
+      var nkey = titleKey(dln.title);
+      for (j = 0; j < items.length; j++) {
+        if (titleKey(items[j].title) !== nkey) continue;
+        var mcur = String(items[j].mission || '');
+        if (mcur.indexOf(dln.url) < 0) continue;
+        var mnew = mcur.replace(/\[초안 상태\][^\n]*/, '[초안 상태] ' + dln.note);
+        if (mnew !== mcur) { items[j].mission = mnew; changed = true; }
+        break;
       }
     }
 
