@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261206-08';
+var CHECK10_BUILD = '20261206-09';
 (function () {
   function chk() {
     try {
@@ -3398,6 +3398,24 @@ var CHECK10_BUILD = '20261206-08';
         if (mcur.indexOf(dln.url) < 0) continue;
         var mnew = mcur.replace(/\[초안 상태\][^\n]*/, '[초안 상태] ' + dln.note);
         if (mnew !== mcur) { items[j].mission = mnew; changed = true; }
+        break;
+      }
+    }
+
+    /* 월미당·나린미 글 발행 완료: 카드 맨 위에 발행 링크를 남기고, 오래된 상태 문구를 바로잡습니다. */
+    var PUBLISHED_DONE = [
+      { title: '[인천/송도] 월미당 송도점 방문 체험단', line: '[발행] 네이버 블로그 발행 완료 (2026-12-04): https://blog.naver.com/dkfrhtlvek21/224503542898', oldState: '[상태] 방문 완료 (12/3 13시, 사용자 전달) — 리뷰 작성·등록은 아직. 체험 후 3일 이내 등록 권장 → 12/6까지가 안전 (마감 12/7)', newState: '[상태] 방문 완료 (12/3 13시) · 리뷰 발행 완료 (12/4)' },
+      { title: '유기농 바른 한 끼 1BOX (14포)', line: '[발행] 네이버 블로그 발행 완료 (2026-12-04): https://blog.naver.com/dkfrhtlvek21/224504328385' }
+    ];
+    for (i = 0; i < PUBLISHED_DONE.length; i++) {
+      var pdo = PUBLISHED_DONE[i];
+      var pdok = titleKey(pdo.title);
+      for (j = 0; j < items.length; j++) {
+        if (titleKey(items[j].title) !== pdok) continue;
+        var pdm = String(items[j].mission || '');
+        if (pdo.oldState && pdm.indexOf(pdo.oldState) >= 0) pdm = pdm.split(pdo.oldState).join(pdo.newState);
+        if (pdm.indexOf(pdo.line) < 0) pdm = pdo.line + '\n' + pdm;
+        if (pdm !== items[j].mission) { items[j].mission = pdm; changed = true; }
         break;
       }
     }
