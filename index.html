@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261207-04';
+var CHECK10_BUILD = '20261207-05';
 (function () {
   function chk() {
     try {
@@ -3447,8 +3447,7 @@ var CHECK10_BUILD = '20261207-04';
     /* 월미당·나린미 글 발행 완료: 카드 맨 위에 발행 링크를 남기고, 오래된 상태 문구를 바로잡습니다. */
     var PUBLISHED_DONE = [
       { title: '[인천/송도] 월미당 송도점 방문 체험단', line: '[발행] 네이버 블로그 발행 완료 (2026-12-04): https://blog.naver.com/dkfrhtlvek21/224503542898', oldState: '[상태] 방문 완료 (12/3 13시, 사용자 전달) — 리뷰 작성·등록은 아직. 체험 후 3일 이내 등록 권장 → 12/6까지가 안전 (마감 12/7)', newState: '[상태] 방문 완료 (12/3 13시) · 리뷰 발행 완료 (12/4)' },
-      { title: '유기농 바른 한 끼 1BOX (14포)', line: '[발행] 네이버 블로그 발행 완료 (2026-12-04): https://blog.naver.com/dkfrhtlvek21/224504328385' },
-      { title: 'PEEPS Dual Time Vintage Keyring', line: '[발행] 네이버 블로그 발행 완료 (2026-12-06 21:53): https://blog.naver.com/dkfrhtlvek21/224506431772' }
+      { title: '유기농 바른 한 끼 1BOX (14포)', line: '[발행] 네이버 블로그 발행 완료 (2026-12-04): https://blog.naver.com/dkfrhtlvek21/224504328385' }
     ];
     for (i = 0; i < PUBLISHED_DONE.length; i++) {
       var pdo = PUBLISHED_DONE[i];
@@ -3463,19 +3462,11 @@ var CHECK10_BUILD = '20261207-04';
       }
     }
 
-    /* 핍스 키링 글 발행 완료: 저장본에 남은 초안 안내 줄도 함께 지웁니다. */
-    for (j = 0; j < items.length; j++) {
-      var pk = String(items[j].mission || '');
-      if (pk.indexOf('drafts/peeps') < 0) continue;
-      var pk2 = pk.replace(/^\[초안 보기\][^\n]*drafts\/peeps[^\n]*\n?/, '').replace(/^\[초안 상태\][^\n]*\n?/, '');
-      if (pk2 !== pk) { items[j].mission = pk2; changed = true; }
-    }
-
     /* 월미당 글 발행 완료: 삭제된 초안 링크 줄을 저장본에서 제거합니다. */
     for (j = 0; j < items.length; j++) {
       var wm = String(items[j].mission || '');
       if (wm.indexOf('drafts/wolmidang') < 0) continue;
-      var wm2 = wm.replace(/^\[초안 보기\][^\n]*drafts\/wolmidang[^\n]*\n?/, '');
+      var wm2 = wm.replace(/^\[초안 보기\][^\n]*drafts\/wolmidang[^\n]*\n?/m, '');
       if (wm2 !== wm) { items[j].mission = wm2; changed = true; }
     }
 
@@ -3490,7 +3481,8 @@ var CHECK10_BUILD = '20261207-04';
     /* 간장게장·베르베린 글 발행 완료: 저장본에 남은 초안 링크 줄을 지우고 발행 링크를 남깁니다. */
     var PUBLISHED_DRAFTS = [
       { path: 'drafts/ganjang', line: '[발행] 네이버 블로그 발행 완료 (2026-12-05): https://blog.naver.com/dkfrhtlvek21/224504954489' },
-      { path: 'drafts/berberine', line: '[발행] 네이버 블로그 발행 완료 (2026-12-05): https://blog.naver.com/dkfrhtlvek21/224504957687' }
+      { path: 'drafts/berberine', line: '[발행] 네이버 블로그 발행 완료 (2026-12-05): https://blog.naver.com/dkfrhtlvek21/224504957687' },
+      { path: 'drafts/peeps', line: '[발행] 네이버 블로그 발행 완료 (2026-12-06 21:53): https://blog.naver.com/dkfrhtlvek21/224506431772' }
     ];
     for (i = 0; i < PUBLISHED_DRAFTS.length; i++) {
       var pd = PUBLISHED_DRAFTS[i];
