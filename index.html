@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261208-01';
+var CHECK10_BUILD = '20261208-02';
 (function () {
   function chk() {
     try {
@@ -30,6 +30,18 @@ var CHECK10_BUILD = '20261208-01';
   window.addEventListener('load', chk);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) chk(); });
 })();
+
+/* 부팅 감시: 6초 안에 메인 스크립트가 렌더를 마치지 못하면(파일이 중간에 잘리거나 스크립트 오류)
+   한 번 자동 새로고침하고, 그래도 안 되면 안내 배너를 보여 줍니다. */
+window.__C10_BOOT = false;
+setTimeout(function () {
+  if (window.__C10_BOOT) return;
+  var k = 'c10bootretry', tried = '';
+  try { tried = sessionStorage.getItem(k) || ''; sessionStorage.setItem(k, '1'); } catch (e) {}
+  if (tried !== '1') { location.replace(location.pathname + '?v=' + Date.now()); return; }
+  var b = document.getElementById('bootWarn');
+  if (b) b.hidden = false;
+}, 6000);
 </script>
 <title>체험단 당첨 관리</title>
 <style>
@@ -559,10 +571,10 @@ var CHECK10_BUILD = '20261208-01';
   </header>
 
   <section class="stats" aria-label="요약">
-    <div class="stat"><b id="sTotal">6</b><span>전체</span></div>
-    <div class="stat"><b id="sOpen">6</b><span>진행중</span></div>
-    <div class="stat"><b id="sDone">0</b><span>완료</span></div>
-    <div class="stat urgent"><b id="sSoon">1</b><span>7일 내 마감</span></div>
+    <div class="stat"><b id="sTotal">–</b><span>전체</span></div>
+    <div class="stat"><b id="sOpen">–</b><span>진행중</span></div>
+    <div class="stat"><b id="sDone">–</b><span>완료</span></div>
+    <div class="stat urgent"><b id="sSoon">–</b><span>7일 내 마감</span></div>
   </section>
 
   <div class="tiles need-js">
@@ -639,6 +651,9 @@ var CHECK10_BUILD = '20261208-01';
   <div class="warn" id="storageWarn" hidden>
     이 브라우저에서는 자동 저장이 막혀 있어요. 새로고침하면 입력한 내용이 사라질 수 있으니,
     아래 <b>백업 내보내기</b>로 파일을 보관해 주세요.
+  </div>
+  <div class="warn" id="bootWarn" hidden>
+    화면을 불러오지 못했어요. 앱을 완전히 끄고 다시 열거나 페이지를 새로고침해 주세요. (자동으로 한 번 다시 시도했어요)
   </div>
 
   <main class="list" id="list" aria-live="polite">
@@ -2350,7 +2365,7 @@ var CHECK10_BUILD = '20261208-01';
      새로 추가된 기본 항목을 한 번만 반영하려고 항목별 표시를 남깁니다.
      v1(2026-11-29 13시 배포)에 들어 있던 1~5번은 다시 넣지 않습니다. */
   var SEED_APPLIED_KEY = 'trial-campaigns-seed-v1';
-  var SEED_KEYS = ['seed-1', 'seed-2', 'seed-3', 'seed-4', 'seed-5', 'seed-6', 'seed-7', 'seed-8', 'seed-10', 'seed-11', 'seed-12', 'seed-13', 'seed-15', 'seed-16', 'seed-17', 'seed-18', 'seed-21', 'seed-22', 'seed-23', 'seed-26', 'seed-27', 'seed-28', 'seed-29', 'seed-30', 'seed-hot-1', 'seed-hot-2', 'seed-hot-3', 'seed-hot-4', 'seed-hot-5', 'seed-hot-6', 'seed-hot-7', 'seed-hot-8', 'seed-hot-9', 'seed-hot-10', 'seed-hot-11', 'seed-hot-12', 'seed-hot-13', 'seed-hot-14', 'seed-hot-15', 'seed-hot-16', 'seed-hot-17', 'seed-hot-18', 'seed-hot-19', 'seed-hot-20', 'seed-hot-21', 'seed-hot-22', 'seed-hot-23', 'seed-hot-24', 'seed-hot-25', 'seed-hot-26', 'seed-hot-27', 'seed-hot-28', 'seed-hot-29', 'seed-hot-30', 'seed-hot-31', 'seed-hot-32', 'seed-hot-33', 'seed-hot-34', 'seed-hot-35', 'seed-hot-36', 'seed-hot-37', 'seed-hot-38', 'seed-hot-39', 'seed-hot-40', 'seed-hot-41', 'seed-hot-42', 'seed-hot-43', 'seed-hot-44', 'seed-hot-45', 'seed-hot-46', 'seed-hot-47', 'seed-hot-48', 'seed-hot-49', 'seed-hot-50', 'seed-hot-51', 'seed-hot-52', 'seed-hot-53', 'seed-hot-54', 'seed-hot-55', 'seed-hot-56', 'seed-hot-57', 'seed-hot-58', 'seed-hot-59', 'seed-hot-60', 'seed-hot-61', 'seed-hot-62', 'seed-hot-63', 'seed-hot-64', 'seed-hot-65', 'seed-hot-66', 'seed-hot-67', 'seed-hot-68', 'seed-hot-69', 'seed-stylec-vitk2', 'seed-reviewplace-chikaso', 'seed-cometoplay-cartem', 'seed-hawando-abalone', 'seed-eungmo-nyj', 'seed-eungmo-at2', 'seed-eungmo-elder', 'seed-eungmo-ispc', 'seed-eungmo-amb-178', 'seed-eungmo-amb-179', 'seed-eungmo-amb-180', 'seed-eungmo-amb-181', 'seed-eungmo-amb-182', 'seed-eungmo-amb-183', 'seed-eungmo-amb-184', 'seed-eungmo-amb-185', 'seed-eungmo-amb-186', 'seed-eungmo-amb-187', 'seed-eungmo-amb-188', 'seed-chewmview-hwakeon', 'seed-stylec-alphacd', 'seed-threads-1', 'seed-threads-2', 'seed-threads-3', 'seed-threads-4', 'seed-threads-5', 'seed-threads-6', 'seed-threads-7', 'seed-threads-8', 'seed-threads-9', 'seed-threads-10', 'seed-threads-11', 'seed-threads-12', 'seed-threads-13', 'seed-threads-14', 'seed-threads-15', 'seed-eungmo-ig-mongdang', 'seed-eungmo-ig-jaebangssi', 'seed-eungmo-ig-stocksign', 'seed-eungmo-ig-harim', 'seed-eungmo-ig-kkuankku', 'seed-eungmo-ig-romanticbrown', 'seed-eungmo-ig-eowaran', 'seed-eungmo-hotdeal-bundle-1206', 'seed-1206-pipc', 'seed-1206-samlip', 'seed-1206-onbid', 'seed-1206-cafenoli', "seed-1207-goyang", "seed-1207-saripool", "seed-1207-eosakimchi", "seed-1207-egg", "seed-1207-donga", "seed-1207-medijewelry", "seed-1207-youthpolicy", "seed-1207-multiculture", "seed-1207-suhyup", "seed-1207-scourt",, "seed-1208-viak", "seed-1208-pakepake", "seed-1208-kakaomakers", "seed-1208-livinggood", "seed-1208-hoxy", "seed-1208-zerospoon", "seed-1208-applespoon", "seed-1208-gorne", "seed-1208-pearclan", "seed-1208-milktouch", "seed-1208-korad", "seed-1208-silipat", "seed-1208-ssif", "seed-1208-knta", "seed-1208-mermer" "seed-1207-cartem-mini", "seed-1207-geumgyeol", "seed-1207-macadamia", "seed-1207-eunyoung"];
+  var SEED_KEYS = ['seed-1', 'seed-2', 'seed-3', 'seed-4', 'seed-5', 'seed-6', 'seed-7', 'seed-8', 'seed-10', 'seed-11', 'seed-12', 'seed-13', 'seed-15', 'seed-16', 'seed-17', 'seed-18', 'seed-21', 'seed-22', 'seed-23', 'seed-26', 'seed-27', 'seed-28', 'seed-29', 'seed-30', 'seed-hot-1', 'seed-hot-2', 'seed-hot-3', 'seed-hot-4', 'seed-hot-5', 'seed-hot-6', 'seed-hot-7', 'seed-hot-8', 'seed-hot-9', 'seed-hot-10', 'seed-hot-11', 'seed-hot-12', 'seed-hot-13', 'seed-hot-14', 'seed-hot-15', 'seed-hot-16', 'seed-hot-17', 'seed-hot-18', 'seed-hot-19', 'seed-hot-20', 'seed-hot-21', 'seed-hot-22', 'seed-hot-23', 'seed-hot-24', 'seed-hot-25', 'seed-hot-26', 'seed-hot-27', 'seed-hot-28', 'seed-hot-29', 'seed-hot-30', 'seed-hot-31', 'seed-hot-32', 'seed-hot-33', 'seed-hot-34', 'seed-hot-35', 'seed-hot-36', 'seed-hot-37', 'seed-hot-38', 'seed-hot-39', 'seed-hot-40', 'seed-hot-41', 'seed-hot-42', 'seed-hot-43', 'seed-hot-44', 'seed-hot-45', 'seed-hot-46', 'seed-hot-47', 'seed-hot-48', 'seed-hot-49', 'seed-hot-50', 'seed-hot-51', 'seed-hot-52', 'seed-hot-53', 'seed-hot-54', 'seed-hot-55', 'seed-hot-56', 'seed-hot-57', 'seed-hot-58', 'seed-hot-59', 'seed-hot-60', 'seed-hot-61', 'seed-hot-62', 'seed-hot-63', 'seed-hot-64', 'seed-hot-65', 'seed-hot-66', 'seed-hot-67', 'seed-hot-68', 'seed-hot-69', 'seed-stylec-vitk2', 'seed-reviewplace-chikaso', 'seed-cometoplay-cartem', 'seed-hawando-abalone', 'seed-eungmo-nyj', 'seed-eungmo-at2', 'seed-eungmo-elder', 'seed-eungmo-ispc', 'seed-eungmo-amb-178', 'seed-eungmo-amb-179', 'seed-eungmo-amb-180', 'seed-eungmo-amb-181', 'seed-eungmo-amb-182', 'seed-eungmo-amb-183', 'seed-eungmo-amb-184', 'seed-eungmo-amb-185', 'seed-eungmo-amb-186', 'seed-eungmo-amb-187', 'seed-eungmo-amb-188', 'seed-chewmview-hwakeon', 'seed-stylec-alphacd', 'seed-threads-1', 'seed-threads-2', 'seed-threads-3', 'seed-threads-4', 'seed-threads-5', 'seed-threads-6', 'seed-threads-7', 'seed-threads-8', 'seed-threads-9', 'seed-threads-10', 'seed-threads-11', 'seed-threads-12', 'seed-threads-13', 'seed-threads-14', 'seed-threads-15', 'seed-eungmo-ig-mongdang', 'seed-eungmo-ig-jaebangssi', 'seed-eungmo-ig-stocksign', 'seed-eungmo-ig-harim', 'seed-eungmo-ig-kkuankku', 'seed-eungmo-ig-romanticbrown', 'seed-eungmo-ig-eowaran', 'seed-eungmo-hotdeal-bundle-1206', 'seed-1206-pipc', 'seed-1206-samlip', 'seed-1206-onbid', 'seed-1206-cafenoli', "seed-1207-goyang", "seed-1207-saripool", "seed-1207-eosakimchi", "seed-1207-egg", "seed-1207-donga", "seed-1207-medijewelry", "seed-1207-youthpolicy", "seed-1207-multiculture", "seed-1207-suhyup", "seed-1207-scourt", "seed-1207-cartem-mini", "seed-1207-geumgyeol", "seed-1207-macadamia", "seed-1207-eunyoung", "seed-1208-viak", "seed-1208-pakepake", "seed-1208-kakaomakers", "seed-1208-livinggood", "seed-1208-hoxy", "seed-1208-zerospoon", "seed-1208-applespoon", "seed-1208-gorne", "seed-1208-pearclan", "seed-1208-milktouch", "seed-1208-korad", "seed-1208-silipat", "seed-1208-ssif", "seed-1208-knta", "seed-1208-mermer"];
   var SEED_BASELINE = ['seed-1', 'seed-2', 'seed-3', 'seed-4', 'seed-5'];
 
   /* v2(2026-11-29): seed-1 단팥빵 항목을 가이드 전문으로 보강합니다.
@@ -4838,6 +4853,8 @@ var CHECK10_BUILD = '20261208-01';
 
   // 오늘이 마감인 항목이 있으면 살짝 알려 주기
   render();
+  window.__C10_BOOT = true;
+  try { sessionStorage.removeItem('c10bootretry'); } catch (e) {}
   arrLoad();
   buyLoad();
 
