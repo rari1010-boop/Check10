@@ -37,3 +37,4 @@ git push
 - 검색엔진에 노출되지 않도록 `index.html`의 `<head>`에
   `<meta name="robots" content="noindex,nofollow">`를 넣어 두었습니다.
   필요 없으면 그 한 줄을 지우면 됩니다.
+
