@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261208-15';
+var CHECK10_BUILD = '20261208-16';
 (function () {
   function chk() {
     try {
@@ -3353,7 +3353,15 @@ setTimeout(function () {
     { removeKey: 'remove-1208-exp-19', title: '[응모] 웅진씽크빅 · 배민 1만원권·포토카드' },
     { removeKey: 'remove-1208-exp-20', title: '[응모] 창원관광 · CU 5,000원 모바일상품권' },
     { removeKey: 'remove-1208-exp-21', title: '[응모] 개인정보보호위원회 · 네이버페이 1만원' },
-    { removeKey: 'remove-1208-exp-22', title: '[응모] 카페노리 · 냉동생지 쌀 소금빵 세트' }
+    { removeKey: 'remove-1208-exp-22', title: '[응모] 카페노리 · 냉동생지 쌀 소금빵 세트' },
+    /* 2026-12-08 ♥ 표시 중 마감 지난 3건(12/06) 삭제. ♥ 5건(12/11·12/13·12/18·마감일 미정 2건)은 남깁니다. */
+    { removeKey: 'remove-1208-heart-01', title: '♥ [응모] 대한체육회 · 맥도날드 버거세트' },
+    { removeKey: 'remove-1208-heart-02', title: '♥ [응모] 서울다누림관광센터 · 신세계상품권 5만원' },
+    { removeKey: 'remove-1208-heart-03', title: '♥ [응모] 현대그린푸드 · 왕꿈틀이 기프티콘' },
+    /* 제목에 [응모] 없이 저장된 사본이 있어도 함께 지웁니다. */
+    { removeKey: 'remove-1208-heart-01b', title: '♥ 대한체육회 · 맥도날드 버거세트' },
+    { removeKey: 'remove-1208-heart-02b', title: '♥ 서울다누림관광센터 · 신세계상품권 5만원' },
+    { removeKey: 'remove-1208-heart-03b', title: '♥ 현대그린푸드 · 왕꿈틀이 기프티콘' }
   ];
 
   /* 제출·완료 확인된 항목: 기기마다 한 번만 완료 처리하고 메모를 남깁니다. */
