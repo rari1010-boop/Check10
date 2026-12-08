@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261208-20';
+var CHECK10_BUILD = '20261208-21';
 (function () {
   function chk() {
     try {
@@ -151,6 +151,8 @@ setTimeout(function () {
   .pb-amt{flex:0 0 auto; font-size:12.5px; font-weight:700; color:var(--accent); text-align:right; line-height:1.45; max-width:40%;}
   .pb-row.pb-done .pb-item{color:var(--ink-3); text-decoration:line-through;}
   .pb-row.pb-done .pb-amt{color:var(--ink-3);}
+  .hd-head{cursor:default;}
+  .hd-store .sub a{color:var(--accent); text-decoration:none; font-weight:600;}
   .app-search{margin:0 0 8px;}
   .app-search input{width:100%; font:inherit; font-size:13px; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink); box-sizing:border-box; outline:none;}
   .app-search input:focus{border-color:var(--accent);}
@@ -4271,6 +4273,8 @@ setTimeout(function () {
       var d = it.due ? daysLeft(it.due) : null;
       if (d !== null && d >= 0 && d <= 7) soon++;
     }
+    var shc = storeHotRows();
+    for (var si = 0; si < shc.length; si++) if (!shc[si].checked) hotOpen++;
     document.getElementById('sTotal').textContent = total;
     var hotBtn = document.querySelector('button[data-filter="hot"]');
     if (hotBtn) hotBtn.textContent = '응모 ' + hotOpen;
@@ -4297,14 +4301,32 @@ setTimeout(function () {
       }
       view.push(it);
     }
-    view.sort(cmp);
-
     var html = '';
-    for (var j = 0; j < view.length; j++) html += cardHTML(view[j], j);
+    var shown = 0;
+    if (filter === 'hot') {
+      var merged = [], j;
+      for (j = 0; j < view.length; j++) merged.push({ t: 'i', o: view[j], k: view[j].due || '9999' });
+      var sh2 = storeHotRows();
+      for (j = 0; j < sh2.length; j++) {
+        var sr = sh2[j];
+        if (q) {
+          var hay2 = (String(sr.name || '') + ' ' + String(sr.product || '')).toLowerCase();
+          if (hay2.indexOf(q) === -1) continue;
+        }
+        merged.push({ t: 's', o: sr, k: hdDueKey(sr) });
+      }
+      merged.sort(function (a, b) { return a.k < b.k ? -1 : (a.k > b.k ? 1 : 0); });
+      shown = merged.length;
+      for (j = 0; j < merged.length; j++) html += merged[j].t === 'i' ? cardHTML(merged[j].o, j) : hdCardHTML(merged[j].o);
+    } else {
+      view.sort(cmp);
+      shown = view.length;
+      for (var j = 0; j < view.length; j++) html += cardHTML(view[j], j);
+    }
     listEl.innerHTML = html;
 
-    emptyEl.hidden = view.length !== 0;
-    if (view.length === 0) {
+    emptyEl.hidden = shown !== 0;
+    if (shown === 0) {
       emptyEl.textContent = items.length === 0
         ? '아직 등록된 체험단이 없어요.\n오른쪽 위 [+ 추가]로 첫 캠페인을 등록해 보세요.'
         : (q || filter !== 'all')
@@ -4885,6 +4907,61 @@ setTimeout(function () {
   var CANCEL_URL = 'https://textdb.dev/api/data/check10-cancelreq-9d5d676aedf97aa6';
   var cancelReqs = {}, cancelMode = false, cancelSel = {};
 
+  /* 핫딜헌터 응모 행(신청 현황 store)을 응모 탭에도 보여줍니다. 기존 카드는 건드리지 않습니다. */
+  function hdNorm(t) { return String(t || '').replace(/\[[^\]]*\]/g, '').replace(/[^가-힣a-zA-Z0-9]/g, ''); }
+  function hdDueKey(r) {
+    var m = String(r.product || '').match(/마감\s*(\d{1,2})\/(\d{1,2})/);
+    if (!m) return '9999';
+    var now = new Date(Date.now() + 9 * 3600 * 1000);
+    var y = now.getUTCFullYear();
+    var mm = m[1].length < 2 ? '0' + m[1] : m[1];
+    var dd = m[2].length < 2 ? '0' + m[2] : m[2];
+    var d = y + '-' + mm + '-' + dd;
+    var t = now.toISOString().slice(0, 10);
+    if (d < t) {
+      var past = (new Date(t + 'T00:00:00Z') - new Date(d + 'T00:00:00Z')) / 86400000;
+      if (past > 180) d = (y + 1) + '-' + mm + '-' + dd;
+    }
+    return d;
+  }
+  function storeHotRows() {
+    if (!app || !app.data || !app.data.items) return [];
+    var rows = [], i, j;
+    for (i = 0; i < app.data.items.length; i++) {
+      var x = app.data.items[i];
+      if (x.site !== '핫딜헌터') continue;
+      if (String(x.status || '').indexOf('취소') >= 0) continue;
+      rows.push(x);
+    }
+    var out = [];
+    for (i = 0; i < rows.length; i++) {
+      var n = hdNorm(rows[i].name);
+      var dup = false;
+      for (j = 0; j < items.length; j++) {
+        if (!isHot(items[j])) continue;
+        var nt = hdNorm(items[j].title);
+        if (n && nt && (n.indexOf(nt) >= 0 || nt.indexOf(n) >= 0)) { dup = true; break; }
+      }
+      if (!dup) out.push(rows[i]);
+    }
+    return out;
+  }
+  function hdCardHTML(r) {
+    var star = String(r.name || '').indexOf('★') >= 0;
+    var prod = String(r.product || '');
+    var url = '';
+    var mu = prod.match(/(https?:\/\/\S+)/);
+    if (mu) { url = mu[1]; prod = prod.replace(/\s*\/\s*https?:\/\/\S+\s*$/, ''); }
+    var h = '<article class="card hd-store' + (r.checked ? ' done' : '') + '">';
+    h += '<div class="card-head hd-head">';
+    h += '<span class="main">';
+    h += '<span class="meta"><span class="tag">핫딜헌터</span>' + (star ? '<span class="dday hot">애매 · 확인 필요</span>' : '') + '</span>';
+    h += '<span class="title">' + esc(r.name) + '</span>';
+    h += '<span class="sub">' + esc(prod) + (url ? ' · <a href="' + esc(url) + '" target="_blank" rel="noopener">원 게시물 ↗</a>' : '') + '</span>';
+    h += '</span></div></article>';
+    return h;
+  }
+
   function appRender() {
     var sec = document.getElementById('appSec');
     if (!app || !app.data) return;
@@ -4962,7 +5039,7 @@ setTimeout(function () {
   function appLoad() {
     try {
       fetch(APP_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-        app = j; appRender();
+        app = j; appRender(); render();
       }).catch(function () {});
     } catch (e) {}
   }
