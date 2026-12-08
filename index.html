@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261208-10';
+var CHECK10_BUILD = '20261208-11';
 (function () {
   function chk() {
     try {
@@ -143,6 +143,14 @@ setTimeout(function () {
   .draft-row .dt{display:block; font-size:14px; font-weight:600; letter-spacing:-.02em; line-height:1.35;}
   .draft-row .dt::after{content:" ↗"; color:var(--accent); font-size:12px; font-weight:700;}
   .draft-row .ds{display:block; font-size:11.5px; color:var(--ink-3); margin-top:2px; line-height:1.5;}
+  .pb-row{display:flex; align-items:flex-start; gap:10px; padding:11px 0; border-top:1px solid var(--line-soft);}
+  .pb-row input{flex:0 0 auto; width:18px; height:18px; margin-top:2px; accent-color:var(--accent);}
+  .pb-main{flex:1; min-width:0; display:block;}
+  .pb-item{display:block; font-size:14px; font-weight:600; letter-spacing:-.02em; line-height:1.35;}
+  .pb-meta{display:block; font-size:11.5px; color:var(--ink-3); margin-top:2px; line-height:1.55;}
+  .pb-amt{flex:0 0 auto; font-size:12.5px; font-weight:700; color:var(--accent); text-align:right; line-height:1.45; max-width:40%;}
+  .pb-row.pb-done .pb-item{color:var(--ink-3); text-decoration:line-through;}
+  .pb-row.pb-done .pb-amt{color:var(--ink-3);}
   .app-search{margin:0 0 8px;}
   .app-search input{width:100%; font:inherit; font-size:13px; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink); box-sizing:border-box; outline:none;}
   .app-search input:focus{border-color:var(--accent);}
@@ -612,6 +620,106 @@ setTimeout(function () {
       <span class="ds">사진 16 · 영상 1개 · 리뷰 12/14~12/28 · 스폰서배너·위젯 자리 있음</span>
     </a>
   </details>
+
+  <details class="draftsec" id="paybackSec" aria-label="페이백 확인">
+    <summary>페이백 확인 8<small>포인트·환급 도착 추적 · 도착하면 체크</small></summary>
+    <div class="pb-row" data-pb="pb-mungyeong">
+      <input type="checkbox" aria-label="문경사과 페이백 도착 확인">
+      <span class="pb-main">
+        <span class="pb-item">제철듬뿍 문경 부사사과 선물세트</span>
+        <span class="pb-meta">메타체험단 · 리뷰 12/8 등록 완료 · 환급 금액 확인 필요</span>
+      </span>
+      <span class="pb-amt">환급 예정</span>
+    </div>
+    <div class="pb-row" data-pb="pb-fieldfruit">
+      <input type="checkbox" aria-label="들판열매 햇사과 페이백 도착 확인">
+      <span class="pb-main">
+        <span class="pb-item">들판열매 햇사과 부사 2kg</span>
+        <span class="pb-meta">메타체험단 · 리뷰 12/8 등록 완료</span>
+      </span>
+      <span class="pb-amt">14,500P + 포토리뷰 1,000P</span>
+    </div>
+    <div class="pb-row" data-pb="pb-saejogae">
+      <input type="checkbox" aria-label="한상수산 새조개 페이백 도착 확인">
+      <span class="pb-main">
+        <span class="pb-item">한상수산 여수 새조개 250g</span>
+        <span class="pb-meta">메타체험단 · 리뷰 미제출 (진행 여부 확인 중 · 등록 ~12/15)</span>
+      </span>
+      <span class="pb-amt">28,800P</span>
+    </div>
+    <div class="pb-row" data-pb="pb-chicaso">
+      <input type="checkbox" aria-label="치카소 양치소금 페이백 도착 확인">
+      <span class="pb-main">
+        <span class="pb-item">치카소 양치소금</span>
+        <span class="pb-meta">리뷰플레이스 · 리뷰 미제출 (구매 완료 12/6 · 등록 ~12/17)</span>
+      </span>
+      <span class="pb-amt">12,900P</span>
+    </div>
+    <div class="pb-row" data-pb="pb-jeonbok">
+      <input type="checkbox" aria-label="하루완도 전복 페이백 도착 확인">
+      <span class="pb-main">
+        <span class="pb-item">하루완도 완도 전복 1kg</span>
+        <span class="pb-meta">메타체험단 · 리뷰 미제출 (구매 전 · 등록 ~12/17, 결과 12/20)</span>
+      </span>
+      <span class="pb-amt">69,000P</span>
+    </div>
+    <div class="pb-row" data-pb="pb-cartem">
+      <input type="checkbox" aria-label="카템 충전기 페이백 도착 확인">
+      <span class="pb-main">
+        <span class="pb-item">카템 차량용 충전기 시거잭</span>
+        <span class="pb-meta">놀러와체험단 · 리뷰 미제출 (미구매 · 마감 12/19) · 계좌 환급</span>
+      </span>
+      <span class="pb-amt">구매금액 + 1,000원</span>
+    </div>
+    <div class="pb-row" data-pb="pb-joyberry">
+      <input type="checkbox" aria-label="조이베리 딸기 페이백 도착 확인">
+      <span class="pb-main">
+        <span class="pb-item">푸룻해유 조이베리 딸기 400g</span>
+        <span class="pb-meta">메타체험단 · 리뷰 미제출 (등록 12/14~12/28, 결과 12/29)</span>
+      </span>
+      <span class="pb-amt">10,200P (주문금액 50%)</span>
+    </div>
+    <div class="pb-row" data-pb="pb-jeyuk">
+      <input type="checkbox" aria-label="통대파 제육볶음 페이백 도착 확인">
+      <span class="pb-main">
+        <span class="pb-item">통대파 제육볶음 3팩</span>
+        <span class="pb-meta">올바른체험단 · 리뷰 미제출 (배송 후 7일 이내 작성)</span>
+      </span>
+      <span class="pb-amt">15,040원</span>
+    </div>
+  </details>
+  <script>
+  (function(){
+    var KEY='check10_payback_v1';
+    var sec=document.getElementById('paybackSec');
+    if(!sec) return;
+    var state={};
+    try{ state=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){}
+    var rows=sec.querySelectorAll('.pb-row');
+    function paint(row){
+      var id=row.getAttribute('data-pb');
+      var cb=row.querySelector('input');
+      var st=state[id];
+      cb.checked=!!st;
+      row.classList.toggle('pb-done',!!st);
+      var meta=row.querySelector('.pb-meta');
+      meta.textContent=meta.textContent.replace(/ · 도착 확인 .*$/,'');
+      if(st) meta.textContent+=' · 도착 확인 '+st;
+    }
+    for(var i=0;i<rows.length;i++){
+      (function(row){
+        paint(row);
+        row.querySelector('input').addEventListener('change',function(){
+          var id=row.getAttribute('data-pb');
+          if(this.checked){ var d=new Date(); state[id]=(d.getMonth()+1)+'/'+d.getDate(); }
+          else delete state[id];
+          try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){}
+          paint(row);
+        });
+      })(rows[i]);
+    }
+  })();
+  </script>
 
   <div class="sticky need-js">
     <div class="searchrow">
@@ -3263,6 +3371,8 @@ setTimeout(function () {
     { doneKey: 'done-dpeer-20261207', title: '디피어 노워시 트리트먼트', memo: '12/6 22:13 네이버 블로그 발행 · 스타일씨 후기 제출 완료(검수중, 12/22까지 승인) · https://blog.naver.com/dkfrhtlvek21/224506451897' },
     { doneKey: 'done-sun-ansernineteen-20261208', title: '앤서나인틴 유자생기톤업 선크림 핑크', memo: '12/8 제출 완료 확인 (사용자) · 발행 링크는 확인 전' },
     { doneKey: 'done-tonic-allpiece-20261208-2', title: '[올피스] 써드피스 스칼프 바이탈 토닉 100ml', memo: '12/8 제출 완료 확인 (사용자) · 12/7 12:15 네이버 블로그 발행 · https://blog.naver.com/dkfrhtlvek21/224507037896' },
+    { doneKey: 'done-meta-mungyeong-apple-20261208', title: '[제철듬뿍] 문경 부사사과 3kg 5kg 고당도 햇 아리수 감홍 사과 선물세트', memo: '12/8 발행+리뷰등록 (사용자)' },
+    { doneKey: 'done-meta-fieldfruit-apple-20261208', title: '[들판열매] 햇 사과 부사 후지 소과 2kg (15개)', memo: '12/8 발행+리뷰등록 (사용자)' },
     { doneKey: 'done-dualplan-pronutrition-20261208', title: '[블로그] 프로뉴트리션 듀얼플랜 다이어트 유산균!', memo: '12/8 제출 완료 확인 (사용자) · 발행 링크는 확인 전' }
   ];
 
