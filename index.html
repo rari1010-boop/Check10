@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261209-06';
+var CHECK10_BUILD = '20261209-07';
 (function () {
   function chk() {
     try {
@@ -128,6 +128,8 @@ setTimeout(function () {
   .cand-empty{font-size:12px; color:var(--ink-3); padding:8px 0;}
   .cand-foot{display:flex; gap:8px; margin-top:6px;}
   .cand-foot button{font:inherit; font-size:12px; padding:6px 10px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink-2);}
+  .cand-done{width:100%; font:inherit; font-size:14px; font-weight:700; padding:12px 10px; border-radius:12px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer;}
+  .cand-done.armed{background:var(--accent-2);}
 
   .bdg{display:inline-block; font-size:11px; font-weight:600; padding:1px 7px; border-radius:999px; margin:3px 4px 0 0; background:var(--accent-soft); color:var(--accent); letter-spacing:-.01em;}
   .bdg.r{background:var(--hot-soft); color:var(--hot);}
@@ -598,6 +600,7 @@ setTimeout(function () {
     <div class="cand-head"><h2>신청 후보</h2><small id="candMeta"></small><button type="button" class="cand-x" data-close="candSec">닫기</button></div>
     <div id="candList"></div>
     <div class="cand-foot"><button type="button" id="candAll">전체 선택</button><button type="button" id="candNone">전체 해제</button><button type="button" id="candReload">새로고침</button></div>
+    <div class="cand-foot"><button type="button" id="candDone" class="cand-done">선택완료 · 신청 시작 알리기</button></div>
   </section>
 
   <section class="cand need-js" id="appSec" aria-label="신청 현황" hidden>
@@ -4947,6 +4950,44 @@ setTimeout(function () {
   document.getElementById('candNone').addEventListener('click', function () { candSetAll(false); });
   document.getElementById('candReload').addEventListener('click', function () { candLoad(); toast('새로 불러왔어요'); });
   candLoad();
+
+  /* ── 선택완료: 누르면 신호 저장소에 기록 → 인스팅트가 확인하고 신청 시작 ───── */
+  var SIGNAL_URL = 'https://textdb.dev/api/data/check10-signal-6420318a477447e4';
+  var doneArmed = false, doneArmT = 0;
+  function doneDisarm() {
+    doneArmed = false;
+    if (doneArmT) { clearTimeout(doneArmT); doneArmT = 0; }
+    var b0 = document.getElementById('candDone');
+    b0.classList.remove('armed');
+    b0.textContent = '선택완료 · 신청 시작 알리기';
+  }
+  document.getElementById('candDone').addEventListener('click', function () {
+    var btn = this;
+    var checkedN = cand && cand.data && cand.data.items ? cand.data.items.filter(function (x) { return x.checked && x.status !== 'applied'; }).length : 0;
+    if (!doneArmed) {
+      doneArmed = true;
+      btn.classList.add('armed');
+      btn.textContent = '한 번 더 누르면 선택완료 알림을 보내요 (' + checkedN + '건 선택됨)';
+      doneArmT = setTimeout(doneDisarm, 8000);
+      return;
+    }
+    doneDisarm();
+    btn.disabled = true;
+    fetch(SIGNAL_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (fresh) {
+      var d = fresh.data || {};
+      var hist = d.history || [];
+      var now = new Date().toISOString();
+      hist.push({ at: now, checked: checkedN });
+      if (hist.length > 20) hist = hist.slice(-20);
+      d.history = hist;
+      d.latest = { at: now, checked: checkedN, handledAt: null };
+      d.updatedAt = now;
+      return fetch(SIGNAL_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ name: fresh.name || 'check10-signal', data: d }) }).then(function (r2) {
+        if (!r2.ok) throw new Error('save');
+        toast('선택완료를 알렸어요 · 곧 신청을 시작해요');
+      });
+    }).catch(function () { toast('알림 저장 실패 · 다시 눌러 주세요'); }).then(function () { btn.disabled = false; });
+  });
 
   /* ── 신청 현황: 신청 완료·결과 대기 목록 (사이트별), 체크 = 사용자가 표시 ───── */
   var APP_URL = 'https://textdb.dev/api/data/check10-app-a6dde9050bc31890';
