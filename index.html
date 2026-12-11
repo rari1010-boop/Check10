@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261211-04';
+var CHECK10_BUILD = '20261211-05';
 (function () {
   function chk() {
     try {
@@ -5535,6 +5535,77 @@ setTimeout(function () {
   window.addEventListener('popstate', function () { panelClose('appSec', true); panelClose('candSec', true); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { panelClose('appSec'); panelClose('candSec'); } });
 
+  /* ── 공용 홈 당첨 창구 ─────────────────────
+     GitHub push 권한이 없는 쪽(인스팅트 등)이 홈 당첨 목록(items)에 카드를 올릴 수 있도록
+     textdb.dev 공용 저장소(check10-home-wins)에 쌓인 카드를 열 때마다 읽어 병합합니다.
+     규칙: SEED_REMOVES 에 들어 있는 제목은 건너뛰고, 같은 제목(titleKey)이 이미 있으면
+     로컬에서 체크한 done 과 직접 고친 값은 그대로 두고 비어 있는 칸만 채웁니다.
+     공용 쪽에서 카드를 지워도 기기에 이미 들어온 카드는 남습니다(지우기는 SEED_REMOVES). */
+  var HOME_WINS_URL = 'https://textdb.dev/api/data/check10-home-wins-8f4a2b91c0d3e7a5';
+  function homeWinsRemoved(key) {
+    for (var i = 0; i < SEED_REMOVES.length; i++) {
+      if (titleKey(SEED_REMOVES[i].title) === key) return true;
+    }
+    return false;
+  }
+  function homeWinsMerge(list) {
+    var changed = false, added = 0, i, j, f;
+    for (i = 0; i < list.length; i++) {
+      var src = list[i];
+      if (!src || typeof src !== 'object') continue;
+      var title = trimStr(src.title);
+      if (!title) continue;
+      var key = titleKey(title);
+      if (homeWinsRemoved(key)) continue;
+      var exist = null;
+      for (j = 0; j < items.length; j++) {
+        if (titleKey(items[j].title) === key) { exist = items[j]; break; }
+      }
+      if (exist) {
+        var pairs = [
+          ['platform', trimStr(src.platform)],
+          ['link', trimStr(src.link)],
+          ['start', normDate(src.start)],
+          ['due', normDate(src.due)],
+          ['keywords', trimStr(src.keywords)],
+          ['mission', trimStr(src.mission)]
+        ];
+        for (f = 0; f < pairs.length; f++) {
+          if (!pairs[f][1]) continue;
+          if (exist[pairs[f][0]]) continue;
+          exist[pairs[f][0]] = pairs[f][1];
+          changed = true;
+        }
+        continue;
+      }
+      items.push({
+        id: nextId(),
+        title: title,
+        platform: trimStr(src.platform),
+        link: trimStr(src.link),
+        start: normDate(src.start),
+        due: normDate(src.due),
+        keywords: trimStr(src.keywords),
+        mission: trimStr(src.mission),
+        memo: '',
+        done: !!src.done,
+        createdAt: Date.now() + i
+      });
+      changed = true;
+      added++;
+    }
+    if (changed) { writeStore(); render(); }
+    return added;
+  }
+  function homeWinsLoad() {
+    try {
+      fetch(HOME_WINS_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+        var list = (j && j.data && isArr(j.data.items)) ? j.data.items : null;
+        if (list && list.length) homeWinsMerge(list);
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   /* ── 시작 ───────────────────────────────── */
   document.getElementById('today').textContent = todayLabel();
   document.getElementById('verTag').textContent = '버전 ' + CHECK10_BUILD;
@@ -5546,6 +5617,7 @@ setTimeout(function () {
   try { sessionStorage.removeItem('c10bootretry'); } catch (e) {}
   arrLoad();
   buyLoad();
+  homeWinsLoad();
 
   var dueToday = [];
   for (var i = 0; i < items.length; i++) {
