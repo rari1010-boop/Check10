@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261211-06';
+var CHECK10_BUILD = '20261211-07';
 (function () {
   function chk() {
     try {
@@ -3785,7 +3785,7 @@ setTimeout(function () {
       var legacyMemo = String(x.memo == null ? '' : x.memo);
       var mission = String(x.mission == null ? '' : x.mission);
       if (!mission) mission = legacyMemo;
-      out.push({
+      var normObj = {
         id: typeof x.id === 'number' && isFinite(x.id) ? x.id : (i + 1),
         title: String(x.title == null ? '' : x.title),
         platform: String(x.platform == null ? '' : x.platform),
@@ -3797,7 +3797,12 @@ setTimeout(function () {
         memo: legacyMemo,
         done: !!x.done,
         createdAt: typeof x.createdAt === 'number' && isFinite(x.createdAt) ? x.createdAt : (i + 1)
-      });
+      };
+      // 표준 필드 외에 데이터에 들어 있는 임의 필드(customNote, sourceId 등)도 그대로 살립니다.
+      for (var k in x) {
+        if (Object.prototype.hasOwnProperty.call(x, k) && !Object.prototype.hasOwnProperty.call(normObj, k)) normObj[k] = x[k];
+      }
+      out.push(normObj);
     }
     return out;
   }
@@ -5579,7 +5584,7 @@ setTimeout(function () {
         }
         continue;
       }
-      items.push({
+      var newCard = {
         id: nextId(),
         title: title,
         platform: trimStr(src.platform),
@@ -5591,7 +5596,12 @@ setTimeout(function () {
         memo: trimStr(src.memo),
         done: !!src.done,
         createdAt: Date.now() + i
-      });
+      };
+      // 공용 창구 카드에 표준 외 임의 필드가 있으면 함께 옮깁니다(id·createdAt·표준 11개는 위 값 유지).
+      for (var nk in src) {
+        if (Object.prototype.hasOwnProperty.call(src, nk) && !Object.prototype.hasOwnProperty.call(newCard, nk)) newCard[nk] = src[nk];
+      }
+      items.push(newCard);
       changed = true;
       added++;
     }
