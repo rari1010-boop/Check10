@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261211-16';
+var CHECK10_BUILD = '20261211-17';
 (function () {
   function chk() {
     try {
@@ -145,6 +145,17 @@ setTimeout(function () {
   .draft-row .dt{display:block; font-size:14px; font-weight:600; letter-spacing:-.02em; line-height:1.35;}
   .draft-row .dt::after{content:" ↗"; color:var(--accent); font-size:12px; font-weight:700;}
   .draft-row .ds{display:block; font-size:11.5px; color:var(--ink-3); margin-top:2px; line-height:1.5;}
+  /* 다른 AI(인스팅트 등)가 공용 창구에 올린 초안 줄 */
+  .draft-row.extd{width:100%; text-align:left; background:none; border:0; border-top:1px solid var(--line-soft); font:inherit; color:inherit; cursor:pointer;}
+  .draft-row.extd .dt::after{content:" · 열기"; color:var(--accent); font-size:12px; font-weight:700;}
+  .draft-foot{display:flex; gap:6px; padding-top:8px; border-top:1px solid var(--line-soft);}
+  .draft-foot button{font:inherit; font-size:12px; padding:6px 10px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink-2);}
+  .dv-sheet{max-height:94vh;}
+  .dv-meta{font-size:12px; color:var(--ink-2); background:var(--accent-soft); border-radius:10px; padding:8px 10px; line-height:1.5; margin-bottom:8px; white-space:pre-wrap; word-break:keep-all;}
+  .dv-meta.kw{background:var(--line-soft);}
+  .dv-meta:empty{display:none;}
+  .dv-body{font-size:15px; line-height:1.8; letter-spacing:-.01em; color:var(--ink); white-space:pre-wrap; word-break:keep-all; overflow-wrap:break-word; padding:2px 1px 10px;}
+  .dv-body:empty::before{content:"(본문이 비어 있어요)"; color:var(--ink-3);}
   .pb-row{display:flex; align-items:flex-start; gap:10px; padding:11px 0; border-top:1px solid var(--line-soft);}
   .pb-row input{flex:0 0 auto; width:18px; height:18px; margin-top:2px; accent-color:var(--accent);}
   .pb-main{flex:1; min-width:0; display:block;}
@@ -615,8 +626,8 @@ setTimeout(function () {
 
   <p class="preview-note" id="previewNote">파일 미리보기용 화면이에요. 사파리나 크롬에서 열면 검색·추가·수정과 키워드 복사까지 할 수 있어요. 숫자와 마감까지 남은 날짜는 2026년 11월 29일 기준이에요.</p>
 
-  <details class="draftsec" aria-label="초안 링크">
-    <summary>초안 링크 4<small>사진 포함 · 읽기 전용 · 눌러서 펼치기</small></summary>
+  <details class="draftsec" id="draftSec" aria-label="초안 링크">
+    <summary>초안 링크 <span id="draftCount">4</span><small>사진 포함 · 읽기 전용 · 눌러서 펼치기</small></summary>
     <a class="draft-row" href="https://rari1010-boop.github.io/Check10/drafts/celltoderm.html">
       <span class="dt">셀투덤 아쿠아 모이스처 크림 75ml (포블로그 페이백)</span>
       <span class="ds">사진 15장(원본 12 + 영상 스틸 3) + 영상 1개 · 본문 1,499자 · 리뷰 마감 12/16 · 협찬 배너 자리 있음 · 스마트스토어 구매평 초안</span>
@@ -633,6 +644,8 @@ setTimeout(function () {
       <span class="dt">치카소 양치소금 (리뷰플레이스 페이백)</span>
       <span class="ds">사진 15/15(원본 8 + 영상 스틸 7) · 영상 2개 · 리뷰 마감 12/17 · 공정위 배너 자리 있음 · 쿠팡 구매평 별도 2장</span>
     </a>
+    <div id="extDraftList"></div>
+    <div class="draft-foot"><button type="button" id="extDraftReload">공용 초안 새로고침</button></div>
   </details>
 
   <details class="draftsec" id="paybackSec" aria-label="페이백 확인">
@@ -1039,6 +1052,25 @@ setTimeout(function () {
     <div class="sheet-foot">
       <button type="button" class="btn ghost" data-tclose="1">취소</button>
       <button type="button" class="btn primary" id="importTextBtn">가져오기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 공용 초안 뷰어 (다른 AI가 공용 창구에 올린 초안) -->
+<div class="sheet-wrap" id="draftView" aria-hidden="true">
+  <div class="backdrop" data-dvclose="1"></div>
+  <div class="sheet dv-sheet" role="dialog" aria-modal="true" aria-labelledby="dvTitle">
+    <div class="sheet-head">
+      <h2 id="dvTitle">초안</h2>
+      <button type="button" class="x" data-dvclose="1" aria-label="닫기">✕</button>
+    </div>
+    <div class="dv-meta" id="dvNote"></div>
+    <div class="dv-meta kw" id="dvKeywords"></div>
+    <div class="dv-body" id="dvBody"></div>
+    <div class="sheet-foot">
+      <button type="button" class="btn ghost" id="dvCopyTitle">제목 복사</button>
+      <button type="button" class="btn ghost" id="dvCopyBody">본문 복사</button>
+      <button type="button" class="btn primary" data-dvclose="1">닫기</button>
     </div>
   </div>
 </div>
@@ -5633,6 +5665,177 @@ setTimeout(function () {
     } catch (e) {}
   }
 
+  /* ── 공용 초안 창구 ─────────────────────
+     GitHub push 권한이 없는 쪽(인스팅트 등)이 리뷰 초안을 textdb.dev 공용 창구에 쌓으면
+     Check10을 열 때마다 읽어 '초안 링크' 목록에 함께 보여 주고, 줄을 탭하면 초안 뷰어로 엽니다.
+     데이터: {"items":[{id,title,note,keywords,body,updatedAt}]}
+     (data.items 로 감싼 형태·문자열로 한 번 더 감싼 형태도 읽어 냅니다.)
+     바로 열기: https://rari1010-boop.github.io/Check10/?extDraft=<id> (또는 #extDraft=<id>) */
+  var EXT_DRAFTS_URL = 'https://textdb.dev/api/data/check10-ext-drafts-af4b9272e4a542b5';
+  var extDrafts = [];
+  var extDraftCur = null;
+  var extDraftModal = document.getElementById('draftView');
+
+  function extDraftsParse(raw) {
+    var j = raw;
+    if (typeof j === 'string') { try { j = JSON.parse(j); } catch (e) { return null; } }
+    if (!j || typeof j !== 'object') return null;
+    var src = j;
+    if (typeof src.data === 'string') { try { src = JSON.parse(src.data); } catch (e) { return null; } }
+    else if (src.data && typeof src.data === 'object' && !isArr(src.data)) src = src.data;
+    var list = isArr(src) ? src : (src && isArr(src.items) ? src.items : null);
+    if (!list) return null;
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var d = list[i];
+      if (!d || typeof d !== 'object') continue;
+      var body = typeof d.body === 'string' ? d.body : '';
+      var id = trimStr(d.id);
+      if (!id && !body) continue;
+      out.push({
+        id: id || ('ext-' + i),
+        title: trimStr(d.title) || '(제목 없음)',
+        note: trimStr(d.note),
+        keywords: trimStr(d.keywords),
+        body: body,
+        updatedAt: trimStr(d.updatedAt)
+      });
+    }
+    return out;
+  }
+
+  function extDraftFind(id) {
+    for (var i = 0; i < extDrafts.length; i++) if (extDrafts[i].id === id) return extDrafts[i];
+    return null;
+  }
+
+  function extDraftRow(d) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'draft-row extd';
+    b.setAttribute('data-extdraft', d.id);
+    var t = document.createElement('span');
+    t.className = 'dt';
+    t.textContent = d.title;
+    b.appendChild(t);
+    var parts = [];
+    if (d.note) parts.push(d.note);
+    if (d.keywords) parts.push('필수 키워드: ' + d.keywords.replace(/\s*\n\s*/g, ' · '));
+    if (d.updatedAt) parts.push(d.updatedAt + ' 등록');
+    var sub = document.createElement('span');
+    sub.className = 'ds';
+    sub.textContent = parts.join(' · ');
+    b.appendChild(sub);
+    return b;
+  }
+
+  function extDraftsRender() {
+    var box = document.getElementById('extDraftList');
+    var sec = document.getElementById('draftSec');
+    var cnt = document.getElementById('draftCount');
+    if (!box) return;
+    while (box.firstChild) box.removeChild(box.firstChild);
+    for (var i = 0; i < extDrafts.length; i++) box.appendChild(extDraftRow(extDrafts[i]));
+    if (cnt) {
+      var fixed = sec ? sec.querySelectorAll('a.draft-row').length : 0;
+      cnt.textContent = String(fixed + extDrafts.length);
+    }
+    if (sec && extDrafts.length) sec.open = true;
+  }
+
+  function extDraftShow(d) {
+    if (!d || !extDraftModal) return;
+    extDraftCur = d;
+    document.getElementById('dvTitle').textContent = d.title;
+    var meta = [];
+    if (d.note) meta.push(d.note);
+    if (d.updatedAt) meta.push('최근 수정 ' + d.updatedAt);
+    meta.push('id: ' + d.id);
+    document.getElementById('dvNote').textContent = meta.join(' · ');
+    var kw = document.getElementById('dvKeywords');
+    kw.textContent = d.keywords ? ('필수 키워드: ' + d.keywords) : '';
+    document.getElementById('dvBody').textContent = d.body || '';
+    extDraftModal.classList.add('open');
+    extDraftModal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('locked');
+    try { extDraftModal.querySelector('.dv-sheet').scrollTop = 0; } catch (e) {}
+  }
+
+  function extDraftOpen(id) {
+    var d = extDraftFind(id);
+    if (!d) { toast('공용 초안을 찾지 못했어요. 새로고침해 주세요'); return; }
+    extDraftShow(d);
+  }
+
+  function extDraftClose() {
+    if (!extDraftModal) return;
+    extDraftModal.classList.remove('open');
+    extDraftModal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('locked');
+    extDraftCur = null;
+  }
+
+  function extDraftParam() {
+    try {
+      var m = (location.search || '').match(/[?&]extDraft=([^&#]*)/);
+      if (m && m[1]) return decodeURIComponent(m[1].replace(/\+/g, ' '));
+      var m2 = (location.hash || '').match(/extDraft=([^&#]*)/);
+      if (m2 && m2[1]) return decodeURIComponent(m2[1].replace(/\+/g, ' '));
+    } catch (e) {}
+    return '';
+  }
+
+  function extDraftAutoOpen() {
+    var id = extDraftParam();
+    if (!id) return;
+    var d = extDraftFind(id);
+    if (d) extDraftShow(d);
+    else toast('공용 초안을 찾지 못했어요: ' + id);
+  }
+
+  function extDraftsLoad() {
+    try {
+      fetch(EXT_DRAFTS_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+        var list = extDraftsParse(t);
+        if (!list) return;
+        extDrafts = list;
+        extDraftsRender();
+        extDraftAutoOpen();
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  if (extDraftModal) {
+    extDraftModal.addEventListener('click', function (e) {
+      var el = e.target;
+      while (el && el !== extDraftModal && !(el.getAttribute && el.getAttribute('data-dvclose'))) el = el.parentNode;
+      if (el && el !== extDraftModal) extDraftClose();
+    });
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') extDraftClose(); });
+  (function () {
+    var list = document.getElementById('extDraftList');
+    if (!list) return;
+    list.addEventListener('click', function (e) {
+      var el = e.target;
+      while (el && el !== list && !(el.getAttribute && el.getAttribute('data-extdraft'))) el = el.parentNode;
+      if (!el || el === list) return;
+      extDraftOpen(el.getAttribute('data-extdraft'));
+    });
+  })();
+  (function () {
+    var rl = document.getElementById('extDraftReload');
+    if (rl) rl.addEventListener('click', function () { extDraftsLoad(); toast('공용 초안을 다시 불러왔어요'); });
+    var t = document.getElementById('dvCopyTitle');
+    if (t) t.addEventListener('click', function () { if (extDraftCur) copyText(extDraftCur.title, '제목을 복사했어요'); });
+    var b = document.getElementById('dvCopyBody');
+    if (b) b.addEventListener('click', function () {
+      if (!extDraftCur) return;
+      if (!extDraftCur.body) { toast('복사할 본문이 없어요'); return; }
+      copyText(extDraftCur.body, '본문을 복사했어요');
+    });
+  })();
+
   /* ── 시작 ───────────────────────────────── */
   document.getElementById('today').textContent = todayLabel();
   document.getElementById('verTag').textContent = '버전 ' + CHECK10_BUILD;
@@ -5645,6 +5848,7 @@ setTimeout(function () {
   arrLoad();
   buyLoad();
   homeWinsLoad();
+  extDraftsLoad();
 
   var dueToday = [];
   for (var i = 0; i < items.length; i++) {
