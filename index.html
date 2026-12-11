@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261211-05';
+var CHECK10_BUILD = '20261211-06';
 (function () {
   function chk() {
     try {
@@ -3776,7 +3776,7 @@ setTimeout(function () {
 
   /* 예전 버전은 조건을 memo 한 칸에만 적었어요.
      memo만 있는 데이터는 mission 으로 옮기고(내용 손실 없음), keywords 는 비어 있으면 빈 값으로 둡니다.
-     memo 키는 예전 파일·백업과 섞여도 깨지지 않도록 빈 문자열로만 남겨 둡니다. */
+     memo 키는 완료 메모 등이 쌓이는 칸이라 읽어 온 값을 그대로 살립니다(예전에 ''로 덮어써 저장본이 지워졌음). */
   function normalize(list) {
     var out = [];
     for (var i = 0; i < list.length; i++) {
@@ -3794,7 +3794,7 @@ setTimeout(function () {
         due: String(x.due == null ? '' : x.due),
         keywords: String(x.keywords == null ? '' : x.keywords),
         mission: mission,
-        memo: '',
+        memo: legacyMemo,
         done: !!x.done,
         createdAt: typeof x.createdAt === 'number' && isFinite(x.createdAt) ? x.createdAt : (i + 1)
       });
@@ -5568,7 +5568,8 @@ setTimeout(function () {
           ['start', normDate(src.start)],
           ['due', normDate(src.due)],
           ['keywords', trimStr(src.keywords)],
-          ['mission', trimStr(src.mission)]
+          ['mission', trimStr(src.mission)],
+          ['memo', trimStr(src.memo)]
         ];
         for (f = 0; f < pairs.length; f++) {
           if (!pairs[f][1]) continue;
@@ -5587,7 +5588,7 @@ setTimeout(function () {
         due: normDate(src.due),
         keywords: trimStr(src.keywords),
         mission: trimStr(src.mission),
-        memo: '',
+        memo: trimStr(src.memo),
         done: !!src.done,
         createdAt: Date.now() + i
       });
