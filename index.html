@@ -1271,6 +1271,7 @@ setTimeout(function () {
         }
       } else if (tries > 40) {
         clearInterval(timer);
+        box.textContent = '로그인 버튼을 불러오지 못했어요 · 새로고침';
       }
     }, 250);
   }
@@ -1298,7 +1299,7 @@ setTimeout(function () {
       paint();
       return fullSync(true);
     }).catch(function (error) {
-      S.needLogin = true;
+      S.needLogin = error.status === 401;
       S.gsiReady = false;
       var box = $('c10Gsi');
       if (box) box.innerHTML = '';
