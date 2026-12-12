@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261212-03';
+var CHECK10_BUILD = '20261213-01';
 (function () {
   function chk() {
     try {
@@ -238,14 +238,17 @@ setTimeout(function () {
 
   .filterrow{display:flex; gap:8px; margin-top:9px; align-items:center;}
   .seg{
-    flex:1; min-width:0;
+    flex:1 1 auto; min-width:0;
     display:flex; gap:2px; padding:3px;
     background:#EFEAE1; border-radius:12px;
+    overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none;
   }
+  .seg::-webkit-scrollbar{display:none;}
   .seg button{
-    flex:1; height:36px; border:none; border-radius:9px;
+    flex:1 0 auto; height:36px; border:none; border-radius:9px;
+    padding:0 6px; white-space:nowrap;
     background:transparent; color:var(--ink-2);
-    font-size:13.5px; font-weight:600; letter-spacing:-.02em;
+    font-size:13px; font-weight:600; letter-spacing:-.03em;
     cursor:pointer; transition:background .15s, color .15s, box-shadow .15s;
   }
   .seg button.on{
@@ -576,6 +579,33 @@ setTimeout(function () {
     h1{font-size:22px;}
     .stat b{font-size:23px;}
   }
+
+  /* ── 동기화 줄: 기기 저장 + Google 연결 상태 ── */
+  .syncbar{
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    margin:0 0 12px; padding:8px 10px;
+    border:1px solid var(--line); border-radius:12px;
+    background:var(--card); color:var(--ink-2);
+    font-size:12.5px; line-height:1.3;
+  }
+  .syncbar .sdot{width:8px; height:8px; border-radius:50%; background:var(--ink-3); flex:0 0 auto;}
+  .syncbar.on{background:var(--accent-soft); border-color:#CFE3DB;}
+  .syncbar.on .sdot{background:var(--accent);}
+  .syncbar.need{background:var(--hot-soft); border-color:#F3D3C4;}
+  .syncbar.need .sdot{background:var(--hot);}
+  .syncbar .stxt{flex:1 1 90px; min-width:0;}
+  .syncbar .stxt b{color:var(--ink); font-weight:600;}
+  .syncbar .swhen{color:var(--ink-3); font-size:11.5px; white-space:nowrap;}
+  .syncbar .sact{display:flex; align-items:center; gap:6px; margin-left:auto;}
+  .syncbar button{
+    font-family:inherit; font-size:12px; line-height:1;
+    padding:6px 10px; border-radius:999px;
+    border:1px solid var(--line); background:#fff; color:var(--ink-2); cursor:pointer;
+  }
+  .syncbar button:active{background:var(--line-soft);}
+  .syncbar button[hidden]{display:none;}
+  #c10Gsi{display:flex; align-items:center; min-height:28px;}
+  #c10Gsi[hidden]{display:none;}
   @media (prefers-reduced-motion: reduce){
     *{transition:none !important; animation:none !important;}
   }
@@ -592,6 +622,17 @@ setTimeout(function () {
     <p class="today" id="today">2026년 11월 29일 일요일 기준</p>
     <p class="today" id="verTag" style="font-size:11px; opacity:.7; margin-top:2px;"></p>
   </header>
+
+  <div class="syncbar" id="c10Sync" aria-live="polite">
+    <span class="sdot" aria-hidden="true"></span>
+    <span class="stxt" id="c10SyncText">기기에만 저장 중</span>
+    <span class="swhen" id="c10SyncWhen"></span>
+    <span class="sact">
+      <span id="c10Gsi"></span>
+      <button type="button" id="c10SyncNow" hidden>지금 동기화</button>
+      <button type="button" id="c10SyncOff" hidden>연결 해제</button>
+    </span>
+  </div>
 
   <section class="stats" aria-label="요약">
     <div class="stat"><b id="sTotal">–</b><span>전체</span></div>
@@ -774,6 +815,7 @@ setTimeout(function () {
         <button type="button" data-filter="open">진행중</button>
         <button type="button" data-filter="done">완료</button>
         <button type="button" data-filter="hot">응모</button>
+        <button type="button" data-filter="archived">보관</button>
       </div>
       <select id="sort" aria-label="정렬">
         <option value="due">마감일순</option>
@@ -1080,6 +1122,397 @@ setTimeout(function () {
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ── 릴레이 동기화 + Google 로그인 ─────────────────────────────────────
+     이 기기의 localStorage 가 기준입니다. 로그인하면 이 기기의 카드를 릴레이
+     (/api/check10)에 올리고, 폰·메타 뮤즈·크리가 고친 카드는 제목 기준으로
+     합쳐요. 로그인 전이나 토큰이 만료돼도 카드는 로컬 저장본으로 그대로
+     보이고, 줄만 "재로그인 필요"로 바뀝니다. 비밀값은 넣지 않습니다. -->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+(function () {
+  'use strict';
+
+  var RELAY_BASE = 'https://ai-office-replay.onrender.com';
+  var GOOGLE_CLIENT_ID = '315781576486-kodl7otmfu15qncm2qot1r4p34cr3fic.apps.googleusercontent.com';
+
+  var LS_TOKEN = 'c10-relay-token';
+  var LS_EMAIL = 'c10-relay-email';
+  var LS_EXP = 'c10-relay-exp';
+  var LS_LAST = 'c10-last-sync';
+  var LS_BASE = 'c10-relay-base';
+
+  /* 기기에서만 쓰는 디버그/로컬 테스트용 주소 바꿈 (웹 주소의 파라미터로는 못 바꿈) */
+  try {
+    var baseOverride = window.localStorage.getItem(LS_BASE);
+    if (baseOverride) RELAY_BASE = String(baseOverride).replace(/\/+$/, '');
+  } catch (e) {}
+
+  var bridge = null;
+  var S = {
+    token: '', email: '', exp: 0,
+    version: null, lastServer: '', lastSync: 0,
+    busy: false, pending: false, needLogin: false,
+    applying: false, timer: 0, msg: '', gsiReady: false
+  };
+  var lastSent = {};   /* 제목키 -> 마지막으로 올린 항목 JSON */
+
+  function $(id) { return document.getElementById(id); }
+  function titleKey(t) { return String(t || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+  function nowMs() { return Date.now(); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function readLS(key) { try { return window.localStorage.getItem(key) || ''; } catch (e) { return ''; } }
+  function writeLS(key, value) { try { window.localStorage.setItem(key, String(value)); } catch (e) {} }
+  function dropLS(key) { try { window.localStorage.removeItem(key); } catch (e) {} }
+
+  function fmtWhen(ms) {
+    if (!ms) return '';
+    var d = new Date(ms);
+    if (isNaN(d.getTime())) return '';
+    var now = new Date();
+    var hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate()) return hm;
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm;
+  }
+
+  function httpError(status, data, fallback) {
+    var detail = data && data.detail;
+    var message = fallback || (typeof detail === 'string' && detail ? detail : '요청을 처리하지 못했어요 (' + status + ')');
+    var error = new Error(message);
+    error.status = status;
+    error.body = data || {};
+    return error;
+  }
+
+  /* ---------------- 상태 줄 ---------------- */
+  function paint() {
+    var bar = $('c10Sync');
+    if (!bar) return;
+    var text = $('c10SyncText');
+    var when = $('c10SyncWhen');
+    var gsi = $('c10Gsi');
+    var nowBtn = $('c10SyncNow');
+    var offBtn = $('c10SyncOff');
+    var signedIn = !!S.token && !S.needLogin;
+
+    bar.className = 'syncbar' + (signedIn ? ' on' : (S.needLogin || S.msg ? ' need' : ''));
+    if (S.busy) {
+      text.innerHTML = '동기화하는 중…';
+    } else if (S.needLogin) {
+      text.innerHTML = '<b>재로그인 필요</b> · 카드는 그대로 보여요';
+    } else if (signedIn) {
+      text.innerHTML = '<b>폰·뮤즈와 연결됨</b>';
+    } else {
+      text.innerHTML = '기기에만 저장 중';
+    }
+    when.textContent = S.msg ? S.msg : (S.lastSync ? '마지막 ' + fmtWhen(S.lastSync) : '');
+    gsi.hidden = signedIn;
+    nowBtn.hidden = !signedIn;
+    offBtn.hidden = !signedIn;
+  }
+
+  function setMsg(message) { S.msg = message || ''; paint(); }
+
+  function handleError(error) {
+    if (!error) return;
+    if (error.status === 401) {
+      S.needLogin = true;
+      S.msg = '';
+      clearToken();
+      renderLoginButton();
+      paint();
+      return;
+    }
+    setMsg(error.message || '동기화하지 못했어요');
+  }
+
+  /* ---------------- 세션 ---------------- */
+  function saveToken() {
+    writeLS(LS_TOKEN, S.token);
+    writeLS(LS_EMAIL, S.email);
+    writeLS(LS_EXP, String(S.exp || 0));
+  }
+
+  function clearToken() {
+    S.token = '';
+    S.exp = 0;
+    S.version = null;
+    dropLS(LS_TOKEN);
+    dropLS(LS_EXP);
+    if (bridge) { try { bridge.render(); } catch (e) {} }
+  }
+
+  /* ---------------- Google 로그인 ---------------- */
+  function renderLoginButton() {
+    var box = $('c10Gsi');
+    if (!box || S.gsiReady) return;
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries += 1;
+      if (window.google && google.accounts && google.accounts.id) {
+        clearInterval(timer);
+        try {
+          google.accounts.id.initialize({
+            client_id: GOOGLE_CLIENT_ID,
+            callback: onCredential,
+            auto_select: false,
+            cancel_on_tap_outside: true
+          });
+          google.accounts.id.renderButton(box, {
+            theme: 'outline',
+            size: 'small',
+            shape: 'pill',
+            text: 'signin_with',
+            locale: 'ko'
+          });
+          S.gsiReady = true;
+        } catch (e) {
+          box.textContent = '';
+        }
+      } else if (tries > 40) {
+        clearInterval(timer);
+      }
+    }, 250);
+  }
+
+  function onCredential(response) {
+    if (!response || !response.credential) return;
+    setMsg('로그인 확인 중…');
+    fetch(RELAY_BASE + '/api/auth/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential: response.credential })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (res.status === 403) throw httpError(403, data, '이 구글 계정은 허용 목록에 없어요');
+        if (!res.ok) throw httpError(res.status, data, 'Google 로그인을 확인하지 못했어요');
+        return data;
+      });
+    }).then(function (data) {
+      S.token = data.session_token || '';
+      S.email = data.email || '';
+      S.exp = Number(data.expires_at || 0) * 1000;
+      S.needLogin = false;
+      S.msg = '';
+      saveToken();
+      paint();
+      return fullSync(true);
+    }).catch(function (error) {
+      S.needLogin = true;
+      S.gsiReady = false;
+      var box = $('c10Gsi');
+      if (box) box.innerHTML = '';
+      renderLoginButton();
+      handleError(error);
+      if (bridge) bridge.toast(error.message || '로그인하지 못했어요');
+    });
+  }
+
+  /* ---------------- API ---------------- */
+  function api(path, options) {
+    options = options || {};
+    var headers = {};
+    if (options.body) headers['Content-Type'] = 'application/json';
+    if (S.token) headers.Authorization = 'Bearer ' + S.token;
+    var controller = window.AbortController ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { try { controller.abort(); } catch (e) {} }, 25000) : 0;
+    return fetch(RELAY_BASE + path, {
+      method: options.method || 'GET',
+      headers: headers,
+      body: options.body ? JSON.stringify(options.body) : undefined,
+      cache: 'no-store',
+      signal: controller ? controller.signal : undefined
+    }).then(function (res) {
+      if (timer) clearTimeout(timer);
+      if (res.status === 401) {
+        throw httpError(401, { detail: 'unauthorized' }, '세션이 만료됐어요');
+      }
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) throw httpError(res.status, data);
+        return data;
+      });
+    }, function (error) {
+      if (timer) clearTimeout(timer);
+      throw new Error(error && error.name === 'AbortError' ? '서버 응답이 늦어요 (잠들었을 수 있어요)' : '연결하지 못했어요 (오프라인?)');
+    });
+  }
+
+  /* ---------------- 올리기/내려받기 ---------------- */
+  function collectChanges() {
+    var list = bridge.items();
+    var upsert = [];
+    var archive = [];
+    var seen = {};
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i];
+      var key = titleKey(item.title);
+      if (!key) continue;
+      seen[key] = true;
+      if (lastSent[key] !== JSON.stringify(item)) upsert.push(item);
+    }
+    for (var old in lastSent) {
+      if (Object.prototype.hasOwnProperty.call(lastSent, old) && !seen[old]) archive.push(old);
+    }
+    return { upsert: upsert, archive: archive, keys: seen };
+  }
+
+  function markSent(changes) {
+    for (var i = 0; i < changes.upsert.length; i++) {
+      var item = changes.upsert[i];
+      lastSent[titleKey(item.title)] = JSON.stringify(item);
+    }
+    for (var j = 0; j < changes.archive.length; j++) delete lastSent[changes.archive[j]];
+  }
+
+  function pushOnce(retried) {
+    var changes = collectChanges();
+    if (!changes.upsert.length && !changes.archive.length) return Promise.resolve(false);
+    var body = { upsert: changes.upsert, archive: changes.archive };
+    if (typeof S.version === 'number') body.expected_version = S.version;
+    return api('/api/check10', { method: 'POST', body: body }).then(function (data) {
+      S.version = data.version;
+      S.lastServer = data.updated_at || '';
+      markSent(changes);
+      S.lastSync = nowMs();
+      writeLS(LS_LAST, S.lastSync);
+      return true;
+    }).catch(function (error) {
+      if (error.status === 409 && !retried) {
+        if (error.body && typeof error.body.version === 'number') S.version = error.body.version;
+        return pull().then(function () { return pushOnce(true); });
+      }
+      throw error;
+    });
+  }
+
+  function pull() {
+    return api('/api/check10').then(function (data) {
+      S.version = data.version;
+      S.lastServer = data.last_sync_at || data.updated_at || '';
+      var changed = 0;
+      var list = data.items || [];
+      S.applying = true;
+      try {
+        for (var i = 0; i < list.length; i++) {
+          var remote = list[i];
+          if (!remote || !remote.title) continue;
+          if (bridge.mergeRemote(remote)) changed += 1;
+        }
+        if (changed) bridge.saveLocalOnly();
+      } finally {
+        S.applying = false;
+      }
+      if (changed) {
+        S.lastSync = nowMs();
+        writeLS(LS_LAST, S.lastSync);
+      }
+      return data;
+    });
+  }
+
+  function finishSync() {
+    S.busy = false;
+    var again = S.pending;
+    S.pending = false;
+    paint();
+    if (again && S.token) return fullSync(false);
+    return null;
+  }
+
+  function fullSync(announce) {
+    if (!S.token || !bridge) return Promise.resolve(null);
+    if (S.busy) { S.pending = true; return Promise.resolve(null); }
+    S.busy = true;
+    S.msg = '';
+    paint();
+    return pull().then(function () {
+      return pushOnce(false);
+    }).then(function () {
+      S.needLogin = false;
+      if (announce && bridge) bridge.toast('동기화했어요 · ' + bridge.count() + '건');
+    }).catch(function (error) {
+      handleError(error);
+    }).then(finishSync);
+  }
+
+  function pushLater() {
+    if (!S.token || !bridge || S.applying) return;
+    if (S.timer) clearTimeout(S.timer);
+    S.timer = setTimeout(function () {
+      S.timer = 0;
+      if (!S.token) return;
+      if (S.busy) { S.pending = true; return; }
+      S.busy = true;
+      paint();
+      pushOnce(false).then(function () {
+        S.needLogin = false;
+      }).catch(function (error) {
+        handleError(error);
+        if (bridge) bridge.toast('서버에 올리지 못했어요 · 기기에는 저장됐어요');
+      }).then(finishSync);
+    }, 1800);
+  }
+
+  /* ---------------- 이벤트 / 시작 ---------------- */
+  function signOut() {
+    S.needLogin = false;
+    S.msg = '';
+    clearToken();
+    S.lastSync = 0;
+    dropLS(LS_LAST);
+    if (window.google && google.accounts && google.accounts.id) {
+      try { google.accounts.id.disableAutoSelect(); } catch (e) {}
+    }
+    var box = $('c10Gsi');
+    if (box) box.innerHTML = '';
+    S.gsiReady = false;
+    renderLoginButton();
+    paint();
+    if (bridge) bridge.toast('연결을 끊었어요 · 이 기기에만 저장해요');
+  }
+
+  function bind() {
+    var nowBtn = $('c10SyncNow');
+    if (nowBtn) nowBtn.addEventListener('click', function () {
+      if (!S.token) { renderLoginButton(); return; }
+      if (S.busy) { S.pending = true; return; }
+      fullSync(true);
+    });
+    var offBtn = $('c10SyncOff');
+    if (offBtn) offBtn.addEventListener('click', function () {
+      if (window.confirm('이 기기와 릴레이 연결을 끊을까요?\n카드는 이 기기에 그대로 남아 있어요.')) signOut();
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState !== 'visible' || !S.token) return;
+      if (nowMs() - S.lastSync < 120000) return;
+      fullSync(false);
+    });
+  }
+
+  function init(b) {
+    bridge = b;
+    S.lastSync = Number(readLS(LS_LAST) || 0) || 0;
+    S.token = readLS(LS_TOKEN);
+    S.email = readLS(LS_EMAIL);
+    S.exp = Number(readLS(LS_EXP) || 0) || 0;
+    if (S.token && S.exp && S.exp < nowMs() + 30000) {
+      S.token = '';
+      S.needLogin = true;
+      dropLS(LS_TOKEN);
+    }
+    bind();
+    renderLoginButton();
+    paint();
+    if (S.token) fullSync(false);
+  }
+
+  window.__c10Sync = {
+    init: init,
+    onLocalSave: function () { pushLater(); },
+    syncNow: function () { return fullSync(true); }
+  };
+})();
+</script>
 
 <script>
 (function () {
@@ -3814,6 +4247,7 @@ setTimeout(function () {
   function writeStore() {
     try {
       window.localStorage.setItem(KEY, JSON.stringify(items));
+      try { if (window.__c10Sync) window.__c10Sync.onLocalSave(); } catch (eSync) {}
       return true;
     } catch (e) {
       storageOk = false;
@@ -4442,6 +4876,7 @@ setTimeout(function () {
     html += '<span class="meta">';
     if (it.platform) html += '<span class="tag">' + esc(it.platform) + '</span>';
     html += '<span class="dday ' + info.cls + '">' + info.label + '</span>';
+    if (it.archived) html += '<span class="dday none">보관함</span>';
     html += '</span>';
     html += '<span class="title">' + esc(it.title) + arrHTML(it) + buyHTML(it) + '</span>';
     html += '<span class="sub">' + (it.due ? '마감 ' + esc(fmtDate(it.due)) : '마감일 미정') + '</span>';
@@ -4599,7 +5034,11 @@ setTimeout(function () {
     html += '<button type="button" class="btn solid" data-act="done">' + (it.done ? '완료 취소' : '완료로 표시') + '</button>';
     html += '<button type="button" class="btn ghost" data-act="edit">수정</button>';
     html += '</div>';
-    html += '<button type="button" class="link-danger" data-act="delete">이 캠페인 삭제</button>';
+    if (it.archived) {
+      html += '<button type="button" class="btn ghost" data-act="restore">목록으로 복원</button>';
+    } else {
+      html += '<button type="button" class="link-danger" data-act="delete">보관함으로 옮기기</button>';
+    }
     html += '</div>';
 
     return html;
@@ -4630,6 +5069,7 @@ setTimeout(function () {
     var open = 0, done = 0, soon = 0, total = 0, hotOpen = 0;
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
+      if (it.archived) continue;
       if (isHot(it)) { if (!it.done) hotOpen++; continue; }
       total++;
       if (it.done) { done++; continue; }
@@ -4656,7 +5096,10 @@ setTimeout(function () {
     var view = [];
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
-      if (filter === 'hot') { if (!isHot(it)) continue; } else if (isHot(it)) continue;
+      if (it.archived) { if (filter !== 'archived') continue; }
+      else if (filter === 'archived') continue;
+      if (filter === 'hot') { if (!isHot(it)) continue; }
+      else if (filter !== 'archived' && isHot(it)) continue;
       if (filter === 'open' && it.done) continue;
       if (filter === 'done' && !it.done) continue;
       if (q) {
@@ -4723,6 +5166,7 @@ setTimeout(function () {
     var it = find(id);
     if (!it) return;
     it.done = !!val;
+    it.updatedAt = Date.now();
     writeStore();
     if (!it.done) openIds[id] = true;
     render();
@@ -4732,15 +5176,26 @@ setTimeout(function () {
   function removeItem(id) {
     var it = find(id);
     if (!it) return;
-    var ok = window.confirm('"' + it.title + '"\n이 캠페인을 목록에서 삭제할까요?');
+    var ok = window.confirm('"' + it.title + '"\n이 캠페인을 보관함으로 옮길까요?\n\n목록에서만 숨기고 [보관]에서 다시 꺼낼 수 있어요.');
     if (!ok) return;
-    for (var i = 0; i < items.length; i++) {
-      if (items[i].id === id) { items.splice(i, 1); break; }
-    }
+    it.archived = true;
+    it.archived_at = new Date().toISOString();
+    it.updatedAt = Date.now();
     delete openIds[id];
     writeStore();
     render();
-    toast('삭제했어요');
+    toast('보관함으로 옮겼어요 · [보관]에서 복원할 수 있어요');
+  }
+
+  function restoreItem(id) {
+    var it = find(id);
+    if (!it) return;
+    it.archived = false;
+    delete it.archived_at;
+    it.updatedAt = Date.now();
+    writeStore();
+    render();
+    toast('목록으로 되둘렸어요');
   }
 
   /* ── 시트 ───────────────────────────────── */
@@ -4798,6 +5253,7 @@ setTimeout(function () {
     else if (act === 'arrive') arrToggle(id);
     else if (act === 'buy') buyToggle(id);
     else if (act === 'delete') removeItem(id);
+    else if (act === 'restore') restoreItem(id);
   });
 
   document.getElementById('addBtn').addEventListener('click', function () { openSheet(null); });
@@ -4850,6 +5306,7 @@ setTimeout(function () {
         it.due = payload.due;
         it.keywords = payload.keywords;
         it.mission = payload.mission;
+        it.updatedAt = Date.now();
       }
     } else {
       targetId = nextId();
@@ -4864,7 +5321,8 @@ setTimeout(function () {
         mission: payload.mission,
         memo: '',
         done: false,
-        createdAt: Date.now()
+        createdAt: Date.now(),
+        updatedAt: Date.now()
       });
     }
 
@@ -5840,6 +6298,53 @@ setTimeout(function () {
       copyText(extDraftCur.body, '본문을 복사했어요');
     });
   })();
+
+  /* ── 릴레이 동기화 연결고리 ───────────────
+     위쪽 sync 스크립트가 이 함수들로 카드 목록에 접근합니다.
+     규칙: 이 기기의 카드가 기준이고, 서버 카드는 제목이 같으면 더 최근(updatedAt)
+     것만 반영합니다. 다른 기기에서 보관(숨김)한 카드는 다시 끌어오지 않습니다. */
+  function mergeRemote(remote) {
+    var key = titleKey(remote.title);
+    if (!key) return false;
+    var cur = null, i;
+    for (i = 0; i < items.length; i++) {
+      if (titleKey(items[i].title) === key) { cur = items[i]; break; }
+    }
+    var remoteAt = Number(remote.updatedAt) || 0;
+    if (!cur) {
+      if (remote.archived) return false;
+      var copy = normalize([remote])[0];
+      if (!copy) return false;
+      copy.id = nextId();
+      items.push(copy);
+      return true;
+    }
+    var localAt = Number(cur.updatedAt) || 0;
+    if (remoteAt <= localAt) {
+      if (remote.archived && !cur.archived) {
+        cur.archived = true;
+        cur.archived_at = remote.archived_at || '';
+        return true;
+      }
+      return false;
+    }
+    for (var f in remote) {
+      if (!Object.prototype.hasOwnProperty.call(remote, f)) continue;
+      if (f === 'id' || f === 'createdAt') continue;
+      cur[f] = remote[f];
+    }
+    return true;
+  }
+
+  var c10Bridge = {
+    items: function () { return items; },
+    count: function () { return items.length; },
+    render: render,
+    toast: toast,
+    mergeRemote: mergeRemote,
+    saveLocalOnly: function () { writeStore(); render(); }
+  };
+  try { if (window.__c10Sync) window.__c10Sync.init(c10Bridge); } catch (e) {}
 
   /* ── 시작 ───────────────────────────────── */
   document.getElementById('today').textContent = todayLabel();
