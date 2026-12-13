@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261214-01';
+var CHECK10_BUILD = '20261214-02';
 (function () {
   function chk() {
     try {
@@ -192,6 +192,8 @@ setTimeout(function () {
   .kv dd .mreq{display:block; margin-top:3px; font-size:12px; font-weight:500; color:var(--ink-2); letter-spacing:-.01em;}
   .kv dd .mreq b{color:var(--ink); font-weight:700;}
   .draftsec summary small{font-size:11px; font-weight:500; color:var(--ink-3); margin-left:6px;}
+  .draftsec summary .chev{display:inline-block; margin-left:2px; color:var(--accent); font-size:11px; transition:transform .15s;}
+  .draftsec[open] summary .chev{transform:rotate(180deg);}
   .draftsec[open] summary{margin-bottom:4px;}
   .tile{font:inherit; text-align:left; background:var(--card); border:1px solid rgba(232,227,218,.6); border-radius:14px; box-shadow:var(--shadow); padding:11px 14px; display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--ink); cursor:pointer;}
   .tile span{font-size:14px; font-weight:700; letter-spacing:-.02em;}
@@ -668,7 +670,7 @@ setTimeout(function () {
   <p class="preview-note" id="previewNote">파일 미리보기용 화면이에요. 사파리나 크롬에서 열면 검색·추가·수정과 키워드 복사까지 할 수 있어요. 숫자와 마감까지 남은 날짜는 2026년 11월 29일 기준이에요.</p>
 
   <details class="draftsec" id="draftSec" aria-label="초안 링크">
-    <summary>초안 링크 <span id="draftCount">6</span><small>사진 포함 · 읽기 전용 · 눌러서 펼치기</small></summary>
+    <summary>초안 <span id="draftCount">9</span>건 <span class="chev" aria-hidden="true">▾</span><small>사진 포함 · 읽기 전용 · 눌러서 펼치기</small></summary>
     <a class="draft-row" href="https://rari1010-boop.github.io/Check10/drafts/saejogae.html">
       <span class="dt">한상수산 여수새조개 250g (메타체험단 페이백)</span>
       <span class="ds">사진 16장 + 영상 2개(7.3초·13.4초) · 본문 1,035자(공백 제외)/1,375자(공백 포함) · 도입부터 과거형 해요체·추측 문장 빼고 새조개 1분 데치기 장면 살려 다시 씀 · 소금물 헹굼부터 새조개탕 완성까지 실제 순서 · 리뷰 마감 12/15 · 맨 위 대가성 문구 + 배너 자리 · 구매 링크 하단 · 스마트스토어 포토리뷰 초안(별점 5점)</span>
@@ -5965,7 +5967,9 @@ setTimeout(function () {
   function appLoad() {
     try {
       fetch(APP_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-        app = j; appRender(); render();
+        /* 저장소에 겉포장({name,data})이 빠진 채 들어와도 신청 현황이 비지 않도록 감싸 줍니다. */
+        app = (j && j.data) ? j : { name: 'check10-app-a6dde9050bc31890', data: (j && j.items) ? j : { items: [] } };
+        appRender(); render();
       }).catch(function () {});
     } catch (e) {}
   }
@@ -5974,10 +5978,10 @@ setTimeout(function () {
     var mine = {};
     (app.data.items || []).forEach(function (x) { mine[x.id] = !!x.checked; });
     fetch(APP_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (fresh) {
-      var d = fresh.data || {};
+      var d = (fresh && fresh.data) ? fresh.data : ((fresh && fresh.items) ? fresh : {});
       (d.items || []).forEach(function (x) { if (x.id in mine) x.checked = mine[x.id]; });
       d.picksUpdatedAt = new Date().toISOString();
-      var doc = { name: fresh.name, data: d };
+      var doc = { name: (fresh && fresh.name) || 'check10-app-a6dde9050bc31890', data: d };
       return fetch(APP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(doc) }).then(function (r) { if (!r.ok) throw new Error('save'); return doc; });
     }).then(function (saved) {
       app = saved; appRender(); toast(msg || '저장했어요');
@@ -6243,7 +6247,7 @@ setTimeout(function () {
       var fixed = sec ? sec.querySelectorAll('a.draft-row').length : 0;
       cnt.textContent = String(fixed + extDrafts.length);
     }
-    if (sec && extDrafts.length) sec.open = true;
+    /* 초안 목록은 기본 접힘 — 제목을 눌렀을 때만 펼칩니다(걍이님 요청 2026-12-14). */
   }
 
   function extDraftShow(d) {
@@ -6385,6 +6389,16 @@ setTimeout(function () {
     saveLocalOnly: function () { writeStore(); render(); }
   };
   try { if (window.__c10Sync) window.__c10Sync.init(c10Bridge); } catch (e) {}
+
+  /* 초안 목록 접힘/펼침 안내 문구 */
+  (function () {
+    var ds = document.getElementById('draftSec');
+    if (!ds) return;
+    var sm = ds.querySelector('summary small');
+    ds.addEventListener('toggle', function () {
+      if (sm) sm.textContent = ds.open ? '사진 포함 · 읽기 전용 · 눌러서 접기' : '사진 포함 · 읽기 전용 · 눌러서 펼치기';
+    });
+  })();
 
   /* ── 시작 ───────────────────────────────── */
   document.getElementById('today').textContent = todayLabel();
