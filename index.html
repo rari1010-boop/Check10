@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261215-01';
+var CHECK10_BUILD = '20261215-02';
 (function () {
   function chk() {
     try {
@@ -4468,6 +4468,31 @@ setTimeout(function () {
         if (mnew !== mcur) { items[j].mission = mnew; changed = true; }
         break;
       }
+    }
+
+    /* 이미 지워진 초안 파일(404)을 가리키는 [초안 보기]·[초안 상태] 줄을 저장본 미션에서 걷어냅니다 (2026-12-15). */
+    var DEAD_DRAFT_URLS = [
+      'https://rari1010-boop.github.io/Check10/drafts/saejogae.html',
+      'https://rari1010-boop.github.io/Check10/drafts/abalone.html',
+      'https://rari1010-boop.github.io/Check10/drafts/celltoderm.html'
+    ];
+    for (j = 0; j < items.length; j++) {
+      var dms = String(items[j].mission || '');
+      if (!dms) continue;
+      var dhit = false;
+      for (i = 0; i < DEAD_DRAFT_URLS.length; i++) { if (dms.indexOf(DEAD_DRAFT_URLS[i]) >= 0) { dhit = true; break; } }
+      if (!dhit) continue;
+      var dlines = dms.split('\n'), dkeep = [];
+      for (var dli = 0; dli < dlines.length; dli++) {
+        var dline = dlines[dli];
+        var ddead = false;
+        for (i = 0; i < DEAD_DRAFT_URLS.length; i++) { if (dline.indexOf(DEAD_DRAFT_URLS[i]) >= 0) { ddead = true; break; } }
+        if (ddead && dline.indexOf('[초안 보기]') === 0) continue;
+        if (dline.indexOf('[초안 상태]') === 0) continue;
+        dkeep.push(dline);
+      }
+      var dclean = dkeep.join('\n');
+      if (dclean !== dms) { items[j].mission = dclean; changed = true; }
     }
 
     /* 월미당·나린미 글 발행 완료: 카드 맨 위에 발행 링크를 남기고, 오래된 상태 문구를 바로잡습니다. */
