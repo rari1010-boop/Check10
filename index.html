@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261215-02';
+var CHECK10_BUILD = '20261215-03';
 (function () {
   function chk() {
     try {
@@ -5727,6 +5727,10 @@ setTimeout(function () {
 
   /* ── 신청 후보: 공유 저장소(JSON)를 읽고, 체크하면 바로 저장 ───── */
   var CAND_URL = 'https://textdb.dev/api/data/check10-cand-e78ef7b525eae274';
+  /* 후보가 1MB 한도에 차서 저장소를 나눠 씁니다. 메인(인스팅트가 계속 쓰는 곳)은 750KB 이하로 유지 */
+  var CAND_EXTRA_URLS = ['https://textdb.dev/api/data/check10-cand-2-b84c1f9e3a207d11'];
+  var CAND_BUDGET = 750 * 1024;
+  var CAND_SOFT_LIMIT = 800 * 1024;
   var cand = null;
   var candSort = 'default';
   try { var cs0 = localStorage.getItem('check10-cand-sort'); if (cs0 === 'due' || cs0 === 'new') candSort = cs0; } catch (e0) {}
@@ -5761,10 +5765,10 @@ setTimeout(function () {
   function sweepKey(site) { var n = sweepNo(site); return n ? n : 999; }
   function sweepLabel(site) { var n = sweepNo(site); return (n ? n + '번 · ' : '번호 없음 · ') + (site === '핫딜헌터' ? '응모' : (site || '기타')); }
 
-  /* 방문형은 송도 외 지역이면 후보 목록에서 숨김 (걍이님 지시 12/3) */
+  /* 방문형은 연수구 밖이면 후보 목록에서 숨김 (걍이님 지시 12/3 · 12/15 연수구 전체 허용) */
   function farVisit(x) {
     var t = [x.name, x.product, x.note, x.title].join(' ');
-    if (t.indexOf('송도') >= 0) return false;
+    if (/송도|연수|동춘|옥련|선학|청학/.test(t)) return false;
     if (/배송|택배|발송|구매형|구매 후|페이백|재택/.test(t)) return false;
     if (t.indexOf('방문') >= 0) return true;
     return /^\s*\[\s*(서울|경기|인천|부산|대구|대전|광주|울산|세종|강원|충북|충남|전북|전남|경북|경남|제주|[가-힣]{2,4}[구시군])/.test(String(x.name || ''));
@@ -5779,7 +5783,7 @@ setTimeout(function () {
     list = list.filter(function (x) { if (farVisit(x)) { hiddenFar++; return false; } return true; });
     var n = 0, i;
     for (i = 0; i < list.length; i++) if (list[i].checked) n++;
-    document.getElementById('candMeta').textContent = (d.date ? d.date + ' · ' : '') + '선택 ' + n + '/' + list.length + (hiddenFar ? ' · 송도 외 방문형 ' + hiddenFar + '건 숨김' : '');
+    document.getElementById('candMeta').textContent = (d.date ? d.date + ' · ' : '') + '선택 ' + n + '/' + list.length + (hiddenFar ? ' · 연수구 외 방문형 ' + hiddenFar + '건 숨김' : '');
     document.getElementById('tCandN').textContent = list.length ? (n + '/' + list.length) : '0';
     var h = '';
     if (!list.length) h = '<div class="cand-empty">아직 오늘 후보가 없어요</div>';
@@ -5797,24 +5801,114 @@ setTimeout(function () {
     document.getElementById('candList').innerHTML = h;
   }
 
+  function candUtf8(t) { try { return new TextEncoder().encode(t).length; } catch (e) { return t.length * 3; } }
+  function candNameOf(url) { var m = String(url).match(/\/data\/([^/?#]+)/); return m ? m[1] : 'check10-cand'; }
+  function candUrls() { return [CAND_URL].concat(CAND_EXTRA_URLS); }
+
+  function candFetch(url) {
+    return fetch(url + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.text();
+    }).then(function (raw) {
+      if (!raw) return null;
+      var j = JSON.parse(raw);
+      if (!j || typeof j !== 'object') return null;
+      if (!j.data) { if (!Array.isArray(j.items)) return null; j = { name: candNameOf(url), data: j }; }
+      if (!j.name) j.name = candNameOf(url);
+      return j;
+    }).catch(function () { return null; });
+  }
+
+  /* 메인 + 샤드 문서를 id 기준으로 합칩니다. 같은 id는 앞 저장소(메인) 것을 씁니다. */
+  function candMerge(docs) {
+    var main = docs[0], items = [], seen = {}, src = {}, i, k;
+    for (i = 0; i < docs.length; i++) {
+      var d = docs[i];
+      if (!d || !d.data) continue;
+      var arr = d.data.items || [];
+      for (k = 0; k < arr.length; k++) {
+        var it = arr[k];
+        if (!it || !it.id || seen[it.id]) continue;
+        seen[it.id] = 1; src[it.id] = i; items.push(it);
+      }
+    }
+    if (!main || !main.data) return null;
+    var data = {};
+    for (var key in main.data) if (Object.prototype.hasOwnProperty.call(main.data, key) && key !== 'items') data[key] = main.data[key];
+    data.items = items;
+    return { name: main.name, data: data, src: src };
+  }
+
+  /* 항목을 저장소별로 나눠 담습니다. 원래 저장소에 그대로 두고, 메인이 800KB를 넘으면 다시 나눕니다. */
+  function candSplit(items, src) {
+    var urls = candUrls(), buckets = [], i;
+    for (i = 0; i < urls.length; i++) buckets.push([]);
+    for (i = 0; i < items.length; i++) {
+      var it = items[i], b = (it.id in src) ? src[it.id] : 0;
+      if (b < 0 || b >= buckets.length) b = 0;
+      buckets[b].push(it);
+    }
+    var probe = { name: candNameOf(CAND_URL), data: { date: '2026-12-15', picksUpdatedAt: '0', items: buckets[0] } };
+    if (candUtf8(JSON.stringify(probe)) <= CAND_SOFT_LIMIT) return buckets;
+    /* 다시 나누기: 체크한 것·마감 가까운 것부터 메인, 넘치면 샤드로 */
+    var pool = items.slice().sort(function (a, b2) {
+      var ca = (a.checked || a.status === 'applied') ? 0 : 1, cb = (b2.checked || b2.status === 'applied') ? 0 : 1;
+      if (ca !== cb) return ca - cb;
+      var ka = dueKey(a.due), kb = dueKey(b2.due);
+      if (ka === 99999) ka = 0;   /* 마감일이 글자로만 적힌 건은 급한 것으로 봅니다 */
+      if (kb === 99999) kb = 0;
+      return ka - kb;
+    });
+    var weights = [];
+    for (i = 0; i < urls.length; i++) { buckets[i] = []; weights.push(1024); }
+    for (i = 0; i < pool.length; i++) {
+      var one = pool[i], sz = candUtf8(JSON.stringify(one)) + 1, put = urls.length - 1;
+      for (var b3 = 0; b3 < urls.length; b3++) { if (weights[b3] + sz <= CAND_BUDGET) { put = b3; break; } }
+      buckets[put].push(one); weights[put] += sz;
+    }
+    return buckets;
+  }
+
   function candLoad() {
-    try {
-      fetch(CAND_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-        cand = j; candRender();
-      }).catch(function () {});
-    } catch (e) {}
+    Promise.all(candUrls().map(candFetch)).then(function (docs) {
+      var merged = candMerge(docs);
+      if (!merged) return;
+      cand = merged; candRender();
+    }).catch(function () {});
   }
 
   function candSave(msg) {
     /* 저장 직전에 최신본을 다시 받아 체크 상태만 합칩니다 (에이전트가 후보를 추가했을 수 있어서) */
     var mine = {};
-    (cand.data.items || []).forEach(function (x) { mine[x.id] = x.checked; });
-    fetch(CAND_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (fresh) {
-      var d = fresh.data || {};
-      (d.items || []).forEach(function (x) { if (x.id in mine && x.status !== 'applied') x.checked = mine[x.id]; });
+    if (cand && cand.data) (cand.data.items || []).forEach(function (x) { mine[x.id] = x.checked; });
+    var urls = candUrls();
+    Promise.all(urls.map(candFetch)).then(function (docs) {
+      var merged = candMerge(docs);
+      if (!merged) throw new Error('load');
+      var d = merged.data, items = d.items || [];
+      items.forEach(function (x) { if (x.id in mine && x.status !== 'applied') x.checked = mine[x.id]; });
       d.picksUpdatedAt = new Date().toISOString();
-      var doc = { name: fresh.name, data: d };
-      return fetch(CAND_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(doc) }).then(function (r) { if (!r.ok) throw new Error('save'); return doc; });
+      var buckets = candSplit(items, merged.src || {});
+      var writes = [], mainPart = null;
+      for (var i = 0; i < urls.length; i++) {
+        var part = { name: (docs[i] && docs[i].name) || candNameOf(urls[i]), data: {} };
+        for (var key in d) if (Object.prototype.hasOwnProperty.call(d, key) && key !== 'items') part.data[key] = d[key];
+        if (i > 0) delete part.data.picksUpdatedAt;
+        part.data.items = buckets[i] || [];
+        if (i === 0) mainPart = part;
+        var body = JSON.stringify(part);
+        if (docs[i] && JSON.stringify(docs[i]) === body) continue;
+        writes.push(fetch(urls[i], { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: body }).then(function (r) {
+          if (!r.ok) throw new Error('save');
+        }));
+      }
+      return Promise.all(writes).then(function () {
+        var all = [], k2, nd = {};
+        for (var b = 0; b < buckets.length; b++) all = all.concat(buckets[b] || []);
+        for (k2 in mainPart.data) if (Object.prototype.hasOwnProperty.call(mainPart.data, k2) && k2 !== 'items') nd[k2] = mainPart.data[k2];
+        nd.items = all;
+        return { name: mainPart.name, data: nd };
+      });
     }).then(function (saved) {
       cand = saved; candRender(); toast(msg || '저장했어요');
     }).catch(function () { toast('저장 실패 · 네트워크 확인 후 다시 눌러 주세요'); candLoad(); });
