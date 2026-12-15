@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261215-03';
+var CHECK10_BUILD = '20261215-04';
 (function () {
   function chk() {
     try {
@@ -664,7 +664,7 @@ setTimeout(function () {
     <div class="app-bar" id="candSortBar" aria-label="후보 정렬"><button type="button" class="app-chip on" data-csort="default">사이트 순서</button><button type="button" class="app-chip" data-csort="due">마감 임박순</button><button type="button" class="app-chip" data-csort="new">최근 등록순</button></div>
     <div id="candList"></div>
     <div class="cand-foot"><button type="button" id="candAll">전체 선택</button><button type="button" id="candNone">전체 해제</button><button type="button" id="candReload">새로고침</button></div>
-    <div class="cand-foot"><button type="button" id="candDone" class="cand-done">선택완료 · 신청 시작 알리기</button></div>
+    <div class="cand-foot"><button type="button" id="candDone" class="cand-done">선택완료 · 선택 내용 알리기</button></div>
   </section>
 
   <section class="cand need-js" id="appSec" aria-label="신청 현황" hidden>
@@ -1541,6 +1541,7 @@ setTimeout(function () {
 })();
 </script>
 
+<script src="./check10-candidate-store.js"></script>
 <script>
 (function () {
   'use strict';
@@ -5727,11 +5728,23 @@ setTimeout(function () {
 
   /* ── 신청 후보: 공유 저장소(JSON)를 읽고, 체크하면 바로 저장 ───── */
   var CAND_URL = 'https://textdb.dev/api/data/check10-cand-e78ef7b525eae274';
-  /* 후보가 1MB 한도에 차서 저장소를 나눠 씁니다. 메인(인스팅트가 계속 쓰는 곳)은 750KB 이하로 유지 */
-  var CAND_EXTRA_URLS = ['https://textdb.dev/api/data/check10-cand-2-b84c1f9e3a207d11'];
-  var CAND_BUDGET = 750 * 1024;
-  var CAND_SOFT_LIMIT = 800 * 1024;
+  /* v2 저장소(후보 part·체크 문서) 키. 비어 있으면 legacy(CAND_URL)를 읽습니다. */
+  var CAND_V2_MANIFEST = 'check10-cand-v2-6055ca4c6ee24ea9ac637e647ad2de6a-manifest';
   var cand = null;
+  var candQueue = Promise.resolve(), candFailed = false;
+  function candQueued(work) {
+    var result = candQueue.then(work);
+    candQueue = result.catch(function () {});
+    return result;
+  }
+  async function candRead() {
+    if (CAND_V2_MANIFEST) return Check10CandidateStore.load(CAND_V2_MANIFEST);
+    var r = await fetch(CAND_URL + '?t=' + Date.now(), {cache:'no-store'});
+    if (!r.ok) throw Error('Candidate read: ' + r.status);
+    var j = await r.json();
+    if (!j || !j.data || !Array.isArray(j.data.items)) throw Error('Invalid candidates');
+    return j;
+  }
   var candSort = 'default';
   try { var cs0 = localStorage.getItem('check10-cand-sort'); if (cs0 === 'due' || cs0 === 'new') candSort = cs0; } catch (e0) {}
   function dueKey(s) {
@@ -5791,7 +5804,14 @@ setTimeout(function () {
     if (candSort === 'due') pairs.sort(function (a, b) { return (dueKey(a[0].due) - dueKey(b[0].due)) || (sweepKey(a[0].site) - sweepKey(b[0].site)) || (a[1] - b[1]); });
     else if (candSort === 'new') pairs.sort(function (a, b) { return b[1] - a[1]; });
     else pairs.sort(function (a, b) { return (sweepKey(a[0].site) - sweepKey(b[0].site)) || (a[1] - b[1]); });
-    list = pairs.map(function (p) { return p[0]; });
+    var pinIds = ["stylec-172682", "revu-1453426", "creplanet-01a23fdd-3aca-7380-8126-82727566efb5", "stylec-172083", "seoulouba-440185", "modan-3404", "popomon-352135", "blogdex-qFpanTt9ci"];
+    var pinned = [], rest = [];
+    pairs.forEach(function (p) {
+      var rank = pinIds.indexOf(String(p[0].id));
+      if (rank === -1 || pinned[rank]) rest.push(p[0]);
+      else pinned[rank] = p[0];
+    });
+    list = pinned.filter(function (it) { return !!it; }).concat(rest);
     for (i = 0; i < list.length; i++) {
       var it = list[i];
       var sub = [(sweepNo(it.site) ? sweepNo(it.site) + '번 ' : '') + it.site, it.product, it.due ? ('마감 ' + it.due) : ''].filter(function (x) { return x; }).join(' · ');
@@ -5801,130 +5821,48 @@ setTimeout(function () {
     document.getElementById('candList').innerHTML = h;
   }
 
-  function candUtf8(t) { try { return new TextEncoder().encode(t).length; } catch (e) { return t.length * 3; } }
-  function candNameOf(url) { var m = String(url).match(/\/data\/([^/?#]+)/); return m ? m[1] : 'check10-cand'; }
-  function candUrls() { return [CAND_URL].concat(CAND_EXTRA_URLS); }
-
-  function candFetch(url) {
-    return fetch(url + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
-      if (!r.ok) throw new Error('http ' + r.status);
-      return r.text();
-    }).then(function (raw) {
-      if (!raw) return null;
-      var j = JSON.parse(raw);
-      if (!j || typeof j !== 'object') return null;
-      if (!j.data) { if (!Array.isArray(j.items)) return null; j = { name: candNameOf(url), data: j }; }
-      if (!j.name) j.name = candNameOf(url);
-      return j;
-    }).catch(function () { return null; });
-  }
-
-  /* 메인 + 샤드 문서를 id 기준으로 합칩니다. 같은 id는 앞 저장소(메인) 것을 씁니다. */
-  function candMerge(docs) {
-    var main = docs[0], items = [], seen = {}, src = {}, i, k;
-    for (i = 0; i < docs.length; i++) {
-      var d = docs[i];
-      if (!d || !d.data) continue;
-      var arr = d.data.items || [];
-      for (k = 0; k < arr.length; k++) {
-        var it = arr[k];
-        if (!it || !it.id || seen[it.id]) continue;
-        seen[it.id] = 1; src[it.id] = i; items.push(it);
-      }
-    }
-    if (!main || !main.data) return null;
-    var data = {};
-    for (var key in main.data) if (Object.prototype.hasOwnProperty.call(main.data, key) && key !== 'items') data[key] = main.data[key];
-    data.items = items;
-    return { name: main.name, data: data, src: src };
-  }
-
-  /* 항목을 저장소별로 나눠 담습니다. 원래 저장소에 그대로 두고, 메인이 800KB를 넘으면 다시 나눕니다. */
-  function candSplit(items, src) {
-    var urls = candUrls(), buckets = [], i;
-    for (i = 0; i < urls.length; i++) buckets.push([]);
-    for (i = 0; i < items.length; i++) {
-      var it = items[i], b = (it.id in src) ? src[it.id] : 0;
-      if (b < 0 || b >= buckets.length) b = 0;
-      buckets[b].push(it);
-    }
-    var probe = { name: candNameOf(CAND_URL), data: { date: '2026-12-15', picksUpdatedAt: '0', items: buckets[0] } };
-    if (candUtf8(JSON.stringify(probe)) <= CAND_SOFT_LIMIT) return buckets;
-    /* 다시 나누기: 체크한 것·마감 가까운 것부터 메인, 넘치면 샤드로 */
-    var pool = items.slice().sort(function (a, b2) {
-      var ca = (a.checked || a.status === 'applied') ? 0 : 1, cb = (b2.checked || b2.status === 'applied') ? 0 : 1;
-      if (ca !== cb) return ca - cb;
-      var ka = dueKey(a.due), kb = dueKey(b2.due);
-      if (ka === 99999) ka = 0;   /* 마감일이 글자로만 적힌 건은 급한 것으로 봅니다 */
-      if (kb === 99999) kb = 0;
-      return ka - kb;
-    });
-    var weights = [];
-    for (i = 0; i < urls.length; i++) { buckets[i] = []; weights.push(1024); }
-    for (i = 0; i < pool.length; i++) {
-      var one = pool[i], sz = candUtf8(JSON.stringify(one)) + 1, put = urls.length - 1;
-      for (var b3 = 0; b3 < urls.length; b3++) { if (weights[b3] + sz <= CAND_BUDGET) { put = b3; break; } }
-      buckets[put].push(one); weights[put] += sz;
-    }
-    return buckets;
-  }
-
   function candLoad() {
-    Promise.all(candUrls().map(candFetch)).then(function (docs) {
-      var merged = candMerge(docs);
-      if (!merged) return;
-      cand = merged; candRender();
-    }).catch(function () {});
+    return candQueued(async function () {
+      cand = await candRead();
+      candFailed = false;
+      candRender();
+    }).catch(function () { candFailed = true; toast('후보를 불러오지 못했어요 · 새로고침해 주세요'); });
   }
 
-  function candSave(msg) {
-    /* 저장 직전에 최신본을 다시 받아 체크 상태만 합칩니다 (에이전트가 후보를 추가했을 수 있어서) */
-    var mine = {};
-    if (cand && cand.data) (cand.data.items || []).forEach(function (x) { mine[x.id] = x.checked; });
-    var urls = candUrls();
-    Promise.all(urls.map(candFetch)).then(function (docs) {
-      var merged = candMerge(docs);
-      if (!merged) throw new Error('load');
-      var d = merged.data, items = d.items || [];
-      items.forEach(function (x) { if (x.id in mine && x.status !== 'applied') x.checked = mine[x.id]; });
-      d.picksUpdatedAt = new Date().toISOString();
-      var buckets = candSplit(items, merged.src || {});
-      var writes = [], mainPart = null;
-      for (var i = 0; i < urls.length; i++) {
-        var part = { name: (docs[i] && docs[i].name) || candNameOf(urls[i]), data: {} };
-        for (var key in d) if (Object.prototype.hasOwnProperty.call(d, key) && key !== 'items') part.data[key] = d[key];
-        if (i > 0) delete part.data.picksUpdatedAt;
-        part.data.items = buckets[i] || [];
-        if (i === 0) mainPart = part;
-        var body = JSON.stringify(part);
-        if (docs[i] && JSON.stringify(docs[i]) === body) continue;
-        writes.push(fetch(urls[i], { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: body }).then(function (r) {
-          if (!r.ok) throw new Error('save');
-        }));
+  function candSave(delta, msg) {
+    return candQueued(async function () {
+      if (CAND_V2_MANIFEST) {
+        var have = await Check10CandidateStore.saveDelta(CAND_V2_MANIFEST, delta);
+        cand.data.items.forEach(function(x) { x.checked = have.has(x.id); });
+      } else {
+        var fresh = await candRead(), d = fresh.data;
+        d.items.forEach(function (x) {
+          if (Object.prototype.hasOwnProperty.call(delta, x.id) && x.status !== 'applied') x.checked = delta[x.id];
+        });
+        d.picksUpdatedAt = new Date().toISOString();
+        var r = await fetch(CAND_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(fresh)});
+        if (!r.ok) throw Error('Candidate write: ' + r.status);
+        cand = fresh;
       }
-      return Promise.all(writes).then(function () {
-        var all = [], k2, nd = {};
-        for (var b = 0; b < buckets.length; b++) all = all.concat(buckets[b] || []);
-        for (k2 in mainPart.data) if (Object.prototype.hasOwnProperty.call(mainPart.data, k2) && k2 !== 'items') nd[k2] = mainPart.data[k2];
-        nd.items = all;
-        return { name: mainPart.name, data: nd };
-      });
-    }).then(function (saved) {
-      cand = saved; candRender(); toast(msg || '저장했어요');
-    }).catch(function () { toast('저장 실패 · 네트워크 확인 후 다시 눌러 주세요'); candLoad(); });
+      /* 앞선 저장이 실패했다면 다시 읽기 전에는 알림을 보내지 않습니다 */
+      candRender(); toast(msg);
+    }).catch(function () { candFailed = true; toast('선택 저장 실패 · 다시 불러와 확인해 주세요'); });
   }
 
   document.getElementById('candList').addEventListener('change', function (e) {
     var t = e.target;
     if (!t || !t.getAttribute || !cand) return;
     var id = t.getAttribute('data-cid');
-    (cand.data.items || []).forEach(function (x) { if (x.id === id) x.checked = !!t.checked; });
-    candSave('선택 저장됨');
+    if (!id || !cand.data.items.some(function(x) { return x.id === id && x.status !== 'applied'; })) return;
+    var delta = Object.create(null);
+    delta[id] = !!t.checked;
+    candSave(delta, '선택 저장됨');
   });
   function candSetAll(v) {
     if (!cand) return;
-    (cand.data.items || []).forEach(function (x) { if (x.status !== 'applied') x.checked = v; });
-    candSave(v ? '전체 선택' : '전체 해제');
+    var delta = Object.create(null);
+    cand.data.items.forEach(function (x) { if (!farVisit(x) && x.status !== 'applied') delta[x.id] = v; });
+    candSave(delta, v ? '전체 선택' : '전체 해제');
   }
   document.getElementById('candAll').addEventListener('click', function () { candSetAll(true); });
   document.getElementById('candNone').addEventListener('click', function () { candSetAll(false); });
@@ -5945,7 +5883,7 @@ setTimeout(function () {
   })();
   candLoad();
 
-  /* ── 선택완료: 누르면 신호 저장소에 기록 → 인스팅트가 확인하고 신청 시작 ───── */
+  /* ── 선택완료: 신호는 선택 알림만 보내며 신청하지 않음 ───── */
   var SIGNAL_URL = 'https://textdb.dev/api/data/check10-signal-6420318a477447e4';
   var doneArmed = false, doneArmT = 0;
   function doneDisarm() {
@@ -5953,7 +5891,7 @@ setTimeout(function () {
     if (doneArmT) { clearTimeout(doneArmT); doneArmT = 0; }
     var b0 = document.getElementById('candDone');
     b0.classList.remove('armed');
-    b0.textContent = '선택완료 · 신청 시작 알리기';
+    b0.textContent = '선택완료 · 선택 내용 알리기';
   }
   document.getElementById('candDone').addEventListener('click', function () {
     var btn = this;
@@ -5967,7 +5905,15 @@ setTimeout(function () {
     }
     doneDisarm();
     btn.disabled = true;
-    fetch(SIGNAL_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (fresh) {
+    candQueued(async function () {
+      if (candFailed || !cand) throw Error('Unconfirmed choices');
+      /* 저장된 선택이 반영되도록 다시 읽어서 같은 전체 후보 기준으로 셉니다 */
+      cand = await candRead();
+      candRender();
+      checkedN = cand.data.items.filter(function(x) { return x.checked && x.status !== 'applied'; }).length;
+      var r = await fetch(SIGNAL_URL + '?t=' + Date.now(), {cache:'no-store'});
+      if (!r.ok) throw Error('Signal read: ' + r.status);
+      var fresh = await r.json();
       var d = fresh.data || {};
       var hist = d.history || [];
       var now = new Date().toISOString();
@@ -5976,11 +5922,11 @@ setTimeout(function () {
       d.history = hist;
       d.latest = { at: now, checked: checkedN, handledAt: null };
       d.updatedAt = now;
-      return fetch(SIGNAL_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ name: fresh.name || 'check10-signal', data: d }) }).then(function (r2) {
+      return fetch(SIGNAL_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: fresh.name || 'check10-signal', data: d }) }).then(function (r2) {
         if (!r2.ok) throw new Error('save');
-        toast('선택완료를 알렸어요 · 곧 신청을 시작해요');
+        toast('선택완료를 알렸어요 · 신청은 별도 요청 후 진행해요');
       });
-    }).catch(function () { toast('알림 저장 실패 · 다시 눌러 주세요'); }).then(function () { btn.disabled = false; });
+    }).catch(function () { toast('선택을 확인하지 못했어요 · 다시 불러온 뒤 알림을 보내 주세요'); }).then(function () { btn.disabled = false; });
   });
 
   /* ── 신청 현황: 신청 완료·결과 대기 목록 (사이트별), 체크 = 사용자가 표시 ───── */
