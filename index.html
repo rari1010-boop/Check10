@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261216-01';
+var CHECK10_BUILD = '20261217-01';
 (function () {
   function chk() {
     try {
@@ -159,6 +159,12 @@ setTimeout(function () {
   .draft-row.extd .dt::after{content:" · 열기"; color:var(--accent); font-size:12px; font-weight:700;}
   .draft-foot{display:flex; gap:6px; padding-top:8px; border-top:1px solid var(--line-soft);}
   .draft-foot button{font:inherit; font-size:12px; padding:6px 10px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink-2);}
+  /* 초안 줄 직접 지우기 (2026-12-17) */
+  .draft-item{display:flex; align-items:flex-start; gap:6px; border-top:1px solid var(--line-soft);}
+  .draft-item.gone{display:none;}
+  .draft-item .draft-row{flex:1 1 auto; min-width:0; border-top:0;}
+  .draft-del{flex:0 0 auto; align-self:center; font:inherit; font-size:11.5px; font-weight:700; padding:6px 9px; margin:0; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink-3); cursor:pointer; -webkit-appearance:none; white-space:nowrap;}
+  .draft-del.armed{background:var(--hot-soft); border-color:var(--hot); color:var(--hot);}
   .dv-sheet{max-height:94vh;}
   .dv-meta{font-size:12px; color:var(--ink-2); background:var(--accent-soft); border-radius:10px; padding:8px 10px; line-height:1.5; margin-bottom:8px; white-space:pre-wrap; word-break:keep-all;}
   .dv-meta.kw{background:var(--line-soft);}
@@ -6329,6 +6335,9 @@ setTimeout(function () {
   }
 
   function extDraftRow(d) {
+    var wrap = document.createElement('div');
+    wrap.className = 'draft-item';
+    wrap.setAttribute('data-dkey', 'e:' + d.id);
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'draft-row extd';
@@ -6345,20 +6354,17 @@ setTimeout(function () {
     sub.className = 'ds';
     sub.textContent = parts.join(' · ');
     b.appendChild(sub);
-    return b;
+    wrap.appendChild(b);
+    wrap.appendChild(draftDelButton('e:' + d.id));
+    return wrap;
   }
 
   function extDraftsRender() {
     var box = document.getElementById('extDraftList');
-    var sec = document.getElementById('draftSec');
-    var cnt = document.getElementById('draftCount');
     if (!box) return;
     while (box.firstChild) box.removeChild(box.firstChild);
     for (var i = 0; i < extDrafts.length; i++) box.appendChild(extDraftRow(extDrafts[i]));
-    if (cnt) {
-      var fixed = sec ? sec.querySelectorAll('a.draft-row').length : 0;
-      cnt.textContent = String(fixed + extDrafts.length);
-    }
+    draftApplyHidden();
     /* 초안 목록은 기본 접힘 — 제목을 눌렀을 때만 펼칩니다(걍이님 요청 2026-12-14). */
   }
 
@@ -6423,6 +6429,159 @@ setTimeout(function () {
       }).catch(function () {});
     } catch (e) {}
   }
+
+  /* ── 초안 목록에서 직접 지우기 ─────────────────
+     · 정적 초안: 저장소의 초안 파일은 그대로 두고 '지운 목록'에만 올립니다.
+       지운 상태는 전용 textdb 저장소(check10-drafts-hidden)와 localStorage에 함께 남겨
+       아이폰·PC 어느 기기에서 열어도 다시 뜨지 않습니다.
+     · 공용 초안(다른 AI가 올린 것): 공용 창구(check10-ext-drafts)에서 실제로 빼 버립니다. */
+  var DRAFT_HIDE_URL = 'https://textdb.dev/api/data/check10-drafts-hidden-f3a9c2e1b8047d65';
+  var DRAFT_HIDE_KEY = 'check10-drafts-hidden-v1';
+  var draftHidden = {};
+  try { draftHidden = JSON.parse(window.localStorage.getItem(DRAFT_HIDE_KEY) || '{}') || {}; } catch (e) { draftHidden = {}; }
+  var draftArmKey = '', draftArmT = 0;
+
+  function draftHideSaveLocal() { try { window.localStorage.setItem(DRAFT_HIDE_KEY, JSON.stringify(draftHidden)); } catch (e) {} }
+
+  function draftHideParse(raw) {
+    var j = raw;
+    if (typeof j === 'string') { try { j = JSON.parse(j); } catch (e) { return null; } }
+    if (!j || typeof j !== 'object') return null;
+    var src = j;
+    if (typeof src.data === 'string') { try { src = JSON.parse(src.data); } catch (e) { return null; } }
+    else if (src.data && typeof src.data === 'object' && !isArr(src.data)) src = src.data;
+    if (src && src.items && isArr(src.items)) return null;
+    var hid = (src && src.hidden && typeof src.hidden === 'object') ? src.hidden : src;
+    if (!hid || typeof hid !== 'object' || isArr(hid)) return null;
+    return hid;
+  }
+
+  function draftHideLoad() {
+    try {
+      fetch(DRAFT_HIDE_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+        var rem = draftHideParse(t);
+        if (!rem) return;
+        var k, changed = false;
+        for (k in rem) { if (!draftHidden[k]) { draftHidden[k] = rem[k] || { at: 0 }; changed = true; } }
+        if (changed) { draftHideSaveLocal(); draftApplyHidden(); }
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function draftHidePush() {
+    try {
+      fetch(DRAFT_HIDE_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+        var rem = draftHideParse(t) || {};
+        var k;
+        for (k in draftHidden) { if (!rem[k] || (Number(draftHidden[k] && draftHidden[k].at) || 0) >= (Number(rem[k] && rem[k].at) || 0)) rem[k] = draftHidden[k]; }
+        draftHidden = rem; draftHideSaveLocal();
+        return fetch(DRAFT_HIDE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'check10-drafts-hidden', data: { hidden: rem, updatedAt: Date.now(), v: 1 } }) });
+      }).then(function () { draftApplyHidden(); }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function draftStaticKey(a) {
+    var h = a.getAttribute('href') || '';
+    var m = h.match(/\/([^\/?#]+\.html)(?:[?#]|$)/);
+    return 'd:' + (m ? m[1] : h);
+  }
+
+  function draftDelButton(key) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'draft-del';
+    b.setAttribute('data-dkey', key);
+    b.setAttribute('aria-label', '이 초안 지우기');
+    b.textContent = '지우기';
+    return b;
+  }
+
+  /* 정적 초안 줄(<a>)을 지우기 버튼과 한 칸에 묶습니다. */
+  function draftWrapStatic() {
+    var rows = document.querySelectorAll('#draftSec > a.draft-row'), i;
+    for (i = 0; i < rows.length; i++) {
+      var a = rows[i];
+      var wrap = document.createElement('div');
+      wrap.className = 'draft-item';
+      wrap.setAttribute('data-dkey', draftStaticKey(a));
+      a.parentNode.insertBefore(wrap, a);
+      wrap.appendChild(a);
+      wrap.appendChild(draftDelButton(wrap.getAttribute('data-dkey')));
+    }
+  }
+
+  function draftCountUpdate() {
+    var n = document.querySelectorAll('#draftSec .draft-item:not(.gone)').length;
+    var cnt = document.getElementById('draftCount');
+    if (cnt) cnt.textContent = String(n);
+  }
+
+  function draftApplyHidden() {
+    var its = document.querySelectorAll('#draftSec .draft-item'), i;
+    for (i = 0; i < its.length; i++) {
+      var k = its[i].getAttribute('data-dkey');
+      if (k && draftHidden[k]) its[i].classList.add('gone');
+      else its[i].classList.remove('gone');
+    }
+    draftCountUpdate();
+  }
+
+  function draftDisarm() {
+    draftArmKey = '';
+    if (draftArmT) { clearTimeout(draftArmT); draftArmT = 0; }
+    var bs = document.querySelectorAll('#draftSec .draft-del.armed'), i;
+    for (i = 0; i < bs.length; i++) { bs[i].classList.remove('armed'); bs[i].textContent = '지우기'; }
+  }
+
+  /* 공용 초안은 공용 창구에서 실제로 뺍니다. */
+  function draftExtRemove(id) {
+    try {
+      fetch(EXT_DRAFTS_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: extDrafts }) }).then(function (r) {
+        if (!r.ok) toast('공용 창구에는 못 지웠어요 · 이 기기에서는 숨겨 뒀어요');
+      }).catch(function () { toast('공용 창구에는 못 지웠어요 · 이 기기에서는 숨겨 뒀어요'); });
+    } catch (e) {}
+  }
+
+  function draftDelete(key) {
+    draftDisarm();
+    draftHidden[key] = { at: Date.now() };
+    draftHideSaveLocal();
+    if (key.indexOf('e:') === 0) {
+      var id = key.slice(2), keep = [], i;
+      for (i = 0; i < extDrafts.length; i++) if (extDrafts[i].id !== id) keep.push(extDrafts[i]);
+      extDrafts = keep;
+      extDraftsRender();
+      draftExtRemove(id);
+      toast('공용 초안을 지웠어요');
+    } else {
+      draftApplyHidden();
+      toast('초안을 목록에서 지웠어요');
+    }
+    draftHidePush();
+  }
+
+  (function () {
+    var sec = document.getElementById('draftSec');
+    if (!sec) return;
+    sec.addEventListener('click', function (e) {
+      var el = e.target;
+      while (el && el !== sec && !(el.classList && el.classList.contains('draft-del'))) el = el.parentNode;
+      if (!el || el === sec) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var key = el.getAttribute('data-dkey') || '';
+      if (!key) return;
+      if (draftArmKey !== key) {
+        draftDisarm();
+        draftArmKey = key;
+        el.classList.add('armed');
+        el.textContent = '한 번 더 누르면 지워요';
+        draftArmT = setTimeout(draftDisarm, 6000);
+        return;
+      }
+      draftDelete(key);
+    });
+  })();
 
   if (extDraftModal) {
     extDraftModal.addEventListener('click', function (e) {
@@ -6524,7 +6683,10 @@ setTimeout(function () {
   arrLoad();
   buyLoad();
   homeWinsLoad();
+  draftWrapStatic();
+  draftApplyHidden();
   extDraftsLoad();
+  draftHideLoad();
 
   var dueToday = [];
   for (var i = 0; i < items.length; i++) {
