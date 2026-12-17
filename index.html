@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261217-01';
+var CHECK10_BUILD = '20261217-02';
 (function () {
   function chk() {
     try {
@@ -4344,6 +4344,26 @@ setTimeout(function () {
     return out;
   }
 
+  /* Restore the exact Mokpo jjondigi win on installs that missed its mismatched seed marker. */
+  function isMokpoJjondigi(it) {
+    var link = String((it && it.link) || '').trim();
+    var title = String((it && it.title) || '').replace(/\s+/g, '');
+    return /^https:\/\/(?:www\.)?cloudreview\.co\.kr\/app\/standalone\/(?:guide|campaign)\/6b1031e94acc6(?:[/?#]|$)/i.test(link) ||
+      (String((it && it.platform) || '').replace(/\s+/g, '') === '클라우드리뷰' && /목포쫀[디드]기/.test(title));
+  }
+  function restoreMokpoJjondigi() {
+    var src = null, idx, field;
+    for (idx = 0; idx < items.length; idx++) if (isMokpoJjondigi(items[idx])) return false;
+    for (idx = 0; idx < seed.length; idx++) if (isMokpoJjondigi(seed[idx])) { src = seed[idx]; break; }
+    if (!src) return false;
+    var restored = {};
+    for (field in src) if (Object.prototype.hasOwnProperty.call(src, field)) restored[field] = src[field];
+    restored.id = nextId();
+    restored.createdAt = Date.now();
+    items.push(normalize([restored])[0]);
+    return true;
+  }
+
   function applySeedUpdates() {
     var applied = {};
     var i, j;
@@ -4358,6 +4378,7 @@ setTimeout(function () {
 
     var changed = false;
     for (i = 0; i < seed.length; i++) {
+      if (isMokpoJjondigi(seed[i])) continue;
       var k = SEED_KEYS[i];
       if (!k || applied[k]) continue;
       var key = titleKey(seed[i].title);
@@ -4669,6 +4690,10 @@ setTimeout(function () {
       changed = true;
     }
 
+    if (!applied['restore-mokpo-jjondigi-20261217']) {
+      if (restoreMokpoJjondigi()) changed = true;
+      applied['restore-mokpo-jjondigi-20261217'] = true;
+    }
     try {
       window.localStorage.setItem(SEED_APPLIED_KEY, JSON.stringify(Object.keys(applied)));
     } catch (e) { /* 막혀 있으면 다음 실행에서 다시 시도 */ }
