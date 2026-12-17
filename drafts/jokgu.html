@@ -25,6 +25,10 @@ p{margin:0 0 20px}
 .link{font-size:14.5px;line-height:1.9;color:#333;margin:26px 0 6px;word-break:break-all}
 .link a{color:var(--accent);text-decoration:none}
 .tags{font-size:14px;color:var(--accent);line-height:1.9;margin:18px 0 0}
+@media (max-width:520px){
+ .shots.g3{grid-template-columns:1fr 1fr}
+ .shots.g3 img:first-child{grid-column:1 / -1}
+}
 @media (max-width:400px){
  .shots{gap:6px}
  .shots img{border-radius:8px}
