@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261217-04';
+var CHECK10_BUILD = '20261217-05';
 (function () {
   function chk() {
     try {
@@ -772,7 +772,7 @@ setTimeout(function () {
       <input type="checkbox" aria-label="치카소 양치소금 페이백 도착 확인">
       <span class="pb-main">
         <span class="pb-item">치카소 양치소금</span>
-        <span class="pb-meta">리뷰플레이스 · 리뷰 미제출 (구매 완료 12/6 · 등록 ~12/17)</span>
+        <span class="pb-meta">리뷰플레이스 · 리뷰 등록 완료 (마감 12/17) · 12/21까지 적립 예상 (캠페인 12/18 종료 + 공식 안내 3일 이내) · 아직 미적립</span>
       </span>
       <span class="pb-amt">12,900P</span>
     </div>
@@ -4395,6 +4395,22 @@ setTimeout(function () {
     return true;
   }
 
+  function archiveScreenshotMatchedSaladPlate() {
+    var found = null;
+    for (var i = 0; i < items.length; i++) {
+      var item = items[i];
+      if (String(item.title || '').trim() !== '도디하우스 샐러드 접시' || item.platform !== '클라우드리뷰' || item.due !== '2026-12-20') continue;
+      if (found) return 0;
+      found = item;
+    }
+    if (!found) return 0;
+    if (found.archived) return 1;
+    found.archived = true;
+    found.archived_at = new Date().toISOString();
+    found.updatedAt = Date.now();
+    return 2;
+  }
+
   function applySeedUpdates() {
     var applied = {};
     var i, j;
@@ -4719,6 +4735,12 @@ setTimeout(function () {
       if (bm.indexOf('dkfrhtvekl21') < 0) continue;
       items[j].mission = bm.split('dkfrhtvekl21').join('dkfrhtlvek21');
       changed = true;
+    }
+
+    if (!applied['dodihouse-salad-plate-archive-20261217']) {
+      var archiveResult = archiveScreenshotMatchedSaladPlate();
+      if (archiveResult) applied['dodihouse-salad-plate-archive-20261217'] = true;
+      if (archiveResult === 2) changed = true;
     }
 
     if (!applied['keunjip-gomtang-period-20261217']) {
