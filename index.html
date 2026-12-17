@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261217-08';
+var CHECK10_BUILD = '20261217-09';
 (function () {
   function chk() {
     try {
@@ -686,9 +686,9 @@ setTimeout(function () {
 
   <details class="draftsec" id="draftSec" aria-label="초안 링크">
     <summary>초안 <span id="draftCount">11</span>건 <span class="chev" aria-hidden="true">▾</span><small>사진 포함 · 읽기 전용 · 눌러서 펼치기</small></summary>
-    <a class="draft-row" id="ganggangsullaePrivateDraft" href="https://files.instinct.com/8z9wfgcc1fht" target="_blank" rel="noopener noreferrer">
+    <a class="draft-row" id="ganggangsullaePrivateDraft" href="hambak-review.html" target="_blank" rel="noopener noreferrer">
       <span class="dt">강강술래 함박스테이크·떡갈비</span>
-      <span class="ds">12/18 마감 · 본인만 열 수 있는 비공개 초안</span>
+      <span class="ds">12/18 마감 · 로그인 없이 열리는 검토용 초안</span>
     </a>
     <a class="draft-row" href="https://rari1010-boop.github.io/Check10/drafts/liu365.html">
       <span class="dt">리우365st</span>
@@ -5076,7 +5076,7 @@ setTimeout(function () {
     if (it.platform === '판다랭크' && titleKey(it.title) === titleKey('[강강술래] 함박스테이크+떡갈비') &&
         /^https:\/\/pandarank\.net\/(?:reward\/)?campaign\/6b0e280c71dcc3f2668fcb60(?:[/?#]|$)/i.test(String(it.link || '').trim())) {
       var privateDraft = document.getElementById('ganggangsullaePrivateDraft');
-      if (privateDraft) return { url: privateDraft.href, note: '본인만 열 수 있는 비공개 초안' };
+      if (privateDraft) return { url: privateDraft.href, note: '로그인 없이 열리는 검토용 초안' };
     }
     var m = String(it.mission || '');
     var url = '', note = '';
