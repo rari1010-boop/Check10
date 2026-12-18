@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261218-01';
+var CHECK10_BUILD = '20261219-01';
 (function () {
   function chk() {
     try {
@@ -671,6 +671,11 @@ setTimeout(function () {
     <div id="candList"></div>
     <div class="cand-foot"><button type="button" id="candAll">전체 선택</button><button type="button" id="candNone">전체 해제</button><button type="button" id="candReload">새로고침</button></div>
     <div class="cand-foot"><button type="button" id="candDone" class="cand-done">선택완료 · 선택 내용 알리기</button></div>
+    <div id="candDonePanel" hidden>
+      <p id="candDoneDetail"></p>
+      <div class="cand-foot"><button type="button" id="candDoneConfirm">알림 보내기</button><button type="button" id="candDoneCancel">취소</button></div>
+    </div>
+    <p id="candDoneStatus" role="status" aria-live="polite" style="font-size:12px; overflow-wrap:anywhere"></p>
   </section>
 
   <section class="cand need-js" id="appSec" aria-label="신청 현황" hidden>
@@ -5977,6 +5982,7 @@ setTimeout(function () {
       if (CAND_V2_MANIFEST) {
         var have = await Check10CandidateStore.saveDelta(CAND_V2_MANIFEST, delta);
         cand.data.items.forEach(function(x) { x.checked = have.has(x.id); });
+        candFailed = false;
       } else {
         var fresh = await candRead(), d = fresh.data;
         d.items.forEach(function (x) {
@@ -6026,50 +6032,97 @@ setTimeout(function () {
   })();
   candLoad();
 
-  /* ── 선택완료: 신호는 선택 알림만 보내며 신청하지 않음 ───── */
+  /* 선택완료 알림만 전송합니다. 신청/체크 데이터는 변경하지 않습니다. */
   var SIGNAL_URL = 'https://textdb.dev/api/data/check10-signal-6420318a477447e4';
-  var doneArmed = false, doneArmT = 0;
-  function doneDisarm() {
-    doneArmed = false;
-    if (doneArmT) { clearTimeout(doneArmT); doneArmT = 0; }
-    var b0 = document.getElementById('candDone');
-    b0.classList.remove('armed');
-    b0.textContent = '선택완료 · 선택 내용 알리기';
+  var choiceSendKey = 'check10-choice-notice-sent-v1';
+  var choicePendingKey = 'check10-choice-notice-pending-v1';
+  var choicePreview = null, choiceBusy = false, choicePending = choiceLocalGet(choicePendingKey);
+  var choiceButton = document.getElementById('candDone');
+  var choiceConfirm = document.getElementById('candDoneConfirm');
+  var choiceCancel = document.getElementById('candDoneCancel');
+  var choicePanel = document.getElementById('candDonePanel');
+  var choiceDetail = document.getElementById('candDoneDetail');
+  var choiceStatus = document.getElementById('candDoneStatus');
+  function choiceLocalGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function choiceLocalSet(k,v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k,JSON.stringify(v)); } catch (e) {} }
+  function choiceTime(at) {
+    return new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date(at));
   }
-  document.getElementById('candDone').addEventListener('click', function () {
-    var btn = this;
-    var checkedN = cand && cand.data && cand.data.items ? cand.data.items.filter(function (x) { return x.checked && x.status !== 'applied'; }).length : 0;
-    if (!doneArmed) {
-      doneArmed = true;
-      btn.classList.add('armed');
-      btn.textContent = '한 번 더 누르면 선택완료 알림을 보내요 (' + checkedN + '건 선택됨)';
-      doneArmT = setTimeout(doneDisarm, 8000);
-      return;
-    }
-    doneDisarm();
-    btn.disabled = true;
-    candQueued(async function () {
-      if (candFailed || !cand) throw Error('Unconfirmed choices');
-      /* 저장된 선택이 반영되도록 다시 읽어서 같은 전체 후보 기준으로 셉니다 */
-      cand = await candRead();
-      candRender();
-      checkedN = cand.data.items.filter(function(x) { return x.checked && x.status !== 'applied'; }).length;
-      var r = await fetch(SIGNAL_URL + '?t=' + Date.now(), {cache:'no-store'});
-      if (!r.ok) throw Error('Signal read: ' + r.status);
-      var fresh = await r.json();
-      var d = fresh.data || {};
-      var hist = d.history || [];
-      var now = new Date().toISOString();
-      hist.push({ at: now, checked: checkedN });
-      if (hist.length > 20) hist = hist.slice(-20);
-      d.history = hist;
-      d.latest = { at: now, checked: checkedN, handledAt: null };
-      d.updatedAt = now;
-      return fetch(SIGNAL_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: fresh.name || 'check10-signal', data: d }) }).then(function (r2) {
-        if (!r2.ok) throw new Error('save');
-        toast('선택완료를 알렸어요 · 신청은 별도 요청 후 진행해요');
-      });
-    }).catch(function () { toast('선택을 확인하지 못했어요 · 다시 불러온 뒤 알림을 보내 주세요'); }).then(function () { btn.disabled = false; });
+  function choiceNotice(text) { choiceStatus.textContent = text; }
+  function choiceSetBusy(v) { choiceBusy=v; choiceButton.disabled=v; choiceConfirm.disabled=v; choiceCancel.disabled=v; }
+  function choiceHide() { choicePanel.hidden=true; choicePreview=null; }
+  function choiceShow(ids) {
+    choicePreview=ids;
+    choiceDetail.textContent='체크한 '+ids.length+'건의 선택 알림을 보낼까요? 알림만 보내며 신청하지 않아요.';
+    choicePanel.hidden=false;
+  }
+  async function choiceReadSaved() {
+    var fresh;
+    try { fresh=await candRead(); } catch (e) { throw Error('저장된 선택을 확인하지 못했어요. 연결 상태를 확인한 뒤 다시 열어 주세요.'); }
+    cand=fresh; candFailed=false; candRender();
+    return fresh.data.items.filter(function(x){return x.checked && x.status!=='applied';}).map(function(x){return x.id;}).sort();
+  }
+  async function choiceReadSignal() {
+    var response,d;
+    try {
+      response=await fetch(SIGNAL_URL+'?t='+Date.now(),{cache:'no-store'});
+      if (!response.ok) throw Error('read '+response.status);
+      d=await response.json();
+      if (!d || !d.data || !Array.isArray(d.data.history)) throw Error('invalid data');
+    } catch (e) { throw Error('알림 기록을 확인하지 못했어요. 연결 상태를 확인한 뒤 다시 시도해 주세요.'); }
+    return d;
+  }
+  function choiceRecorded(doc,event) {
+    var d=doc.data;
+    return [d.latest].concat(d.history).some(function(r){return r && r.at===event.at && r.checked===event.checked;});
+  }
+  function choiceSuccess(event) {
+    choicePending=null; choiceLocalSet(choicePendingKey,null); choiceLocalSet(choiceSendKey,event);
+    choiceHide(); choiceNotice('선택 알림 전송 완료 · '+choiceTime(event.at)+' · '+event.checked+'건. 신청은 별도 요청이 필요해요.');
+  }
+  var choicePrior=choiceLocalGet(choiceSendKey);
+  if (choicePrior && Number.isFinite(Date.parse(choicePrior.at)) && Number.isSafeInteger(choicePrior.checked)) {
+    choiceNotice('최근 선택 알림 · '+choiceTime(choicePrior.at)+' · '+choicePrior.checked+'건.');
+  }
+  choiceButton.addEventListener('click',function(){
+    if(choiceBusy)return;
+    choiceSetBusy(true); choiceHide(); choiceNotice('저장된 선택을 확인하고 있어요.');
+    candQueued(async function(){
+      if (choicePending) {
+        var previous=await choiceReadSignal();
+        if(choiceRecorded(previous,choicePending)){choiceSuccess(choicePending);return;}
+      }
+      var ids=await choiceReadSaved();
+      if(!ids.length){choiceNotice('저장된 선택이 없어요. 후보를 체크한 뒤 다시 눌러 주세요.');return;}
+      choiceShow(ids);choiceNotice('저장된 선택 '+ids.length+'건을 확인했어요.');
+    }).catch(function(e){choiceNotice(e.message);}).then(function(){choiceSetBusy(false);});
+  });
+  choiceCancel.addEventListener('click',function(){if(!choiceBusy){choiceHide();choiceNotice('알림을 보내지 않았어요.');}});
+  choiceConfirm.addEventListener('click',function(){
+    if(choiceBusy || !choicePreview)return;
+    choiceSetBusy(true); choiceNotice('저장된 선택을 다시 확인하고 있어요.');
+    candQueued(async function(){
+      var ids=await choiceReadSaved();
+      if(JSON.stringify(ids)!==JSON.stringify(choicePreview)){
+        if(ids.length)choiceShow(ids);else choiceHide();
+        choiceNotice('저장된 선택이 '+ids.length+'건으로 바뀌었어요. 다시 확인해 주세요.'); return;
+      }
+      var fresh=await choiceReadSignal();
+      if(choicePending && choiceRecorded(fresh,choicePending)){choiceSuccess(choicePending);return;}
+      var event={at:new Date().toISOString(),checked:ids.length};
+      var d=fresh.data;
+      d.history=d.history.concat([event]).slice(-20);
+      d.latest={at:event.at,checked:event.checked,handledAt:null}; d.updatedAt=event.at;
+      choicePending=event; choiceLocalSet(choicePendingKey,event);
+      var sent;
+      try { sent=await fetch(SIGNAL_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:fresh.name || 'check10-signal',data:d})}); }
+      catch(e){choiceHide();throw Error('알림 전송 응답을 받지 못했어요. 선택완료를 다시 누르면 기존 전송부터 확인해요.');}
+      if(!sent.ok){choiceHide();throw Error('알림 서버에서 전송을 받아들이지 않았어요 ('+sent.status+'). 선택은 그대로예요.');}
+      var confirmed;
+      try { confirmed=await choiceReadSignal(); } catch(e){choiceHide();throw Error('알림 저장을 확인하지 못했어요. 선택완료를 다시 누르면 기존 전송부터 확인해요.');}
+      if(!choiceRecorded(confirmed,event)){choiceHide();throw Error('알림 기록이 아직 확인되지 않아요. 선택완료를 다시 누르면 기존 전송부터 확인해요.');}
+      choiceSuccess(event);
+    }).catch(function(e){choiceNotice(e.message);}).then(function(){choiceSetBusy(false);});
   });
 
   /* ── 신청 현황: 신청 완료·결과 대기 목록 (사이트별), 체크 = 사용자가 표시 ───── */
