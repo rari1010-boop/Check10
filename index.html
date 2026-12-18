@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261217-09';
+var CHECK10_BUILD = '20261218-01';
 (function () {
   function chk() {
     try {
@@ -780,7 +780,7 @@ setTimeout(function () {
       <input type="checkbox" aria-label="셀투덤 크림 페이백 도착 확인">
       <span class="pb-main">
         <span class="pb-item">셀투덤 아쿠아 모이스처 크림 75ml</span>
-        <span class="pb-meta">포블로그 · 초안 완성 (12/11) · 발행 대기 (구매 완료 12/4 · 마감 12/16) · 계좌 환급</span>
+        <span class="pb-meta">포블로그 · 12/11 발행 완료 · 40,500원 계좌 환급 대기 (구매 완료 12/4)</span>
       </span>
       <span class="pb-amt">40,500원</span>
     </div>
@@ -804,7 +804,7 @@ setTimeout(function () {
       <input type="checkbox" aria-label="카템 충전기 페이백 도착 확인">
       <span class="pb-main">
         <span class="pb-item">카템 차량용 충전기 시거잭</span>
-        <span class="pb-meta">놀러와체험단 · 리뷰 마감 12/19 · 계좌 환급</span>
+        <span class="pb-meta">놀러와체험단 · 12/14 발행 완료 · 13,800원 계좌 환급 (12/17 입금)</span>
       </span>
       <span class="pb-amt">13,800원</span>
     </div>
@@ -4189,6 +4189,15 @@ setTimeout(function () {
 
   /* 제출·완료 확인된 항목: 기기마다 한 번만 완료 처리하고 메모를 남깁니다. */
   var SEED_DONES = [
+    /* 2026-12-18: 블로그 RSS 발행 확인된 8건 완료 처리 (사용자 지시) */
+    { doneKey: 'done-cartem-cometoplay-20261218', title: '[카템] 슈퍼미니 초고속 차량용 듀얼 충전기 시거잭 PD PPS 30W', memo: '12/14 블로그 발행 확인 (12/18 RSS) · 12/17 페이백 13,800원 입금 확인' },
+    { doneKey: 'done-tsuyu-20261218', title: '[부산 사상구] 식품회사 위로 액상육수 체험단', memo: '12/13 블로그 발행 확인 (12/18 RSS) · 모두의체험단' },
+    { doneKey: 'done-emnt-stylec-20261218', title: '[블로그] 에몬트 스칼프 인퓨전 앰플 160ml (제공형)', memo: '12/11 블로그 발행 확인 (12/18 RSS) · 스타일씨 마감 12/13' },
+    { doneKey: 'done-belief-lotteon-20261218', title: '[빌리프] 슈퍼나이츠 멀티 비타민 마스크 75ml', memo: '11/30 블로그 발행 확인 (12/18 RSS) · 롯데ON 마감 12/14' },
+    { doneKey: 'done-macadamia-20261218', title: '[리뷰연장X] 호주 견과류 마카다미아 110g (마카다미아스오스트레일리아)', memo: '12/10 블로그 발행 확인 (12/18 RSS) · 클라우드리뷰 마감 12/14' },
+    { doneKey: 'done-cobell-chvu-20261218', title: '인피니티 코벨 다이어트양말(여성 퍼플,남성 네이비 랜덤)', memo: '12/14 블로그 발행 확인 (12/18 RSS) · 체험뷰 마감 12/15' },
+    { doneKey: 'done-celltoderm-4blog-20261218', title: '[제품/배송] 셀투덤 아쿠아 모이스처 크림 75ml', memo: '12/11 블로그 발행 확인 (12/18 RSS) · 포블로그 마감 12/16 · 40,500원 계좌 환급 대기' },
+    { doneKey: 'done-liu365-reviewnote-20261218', title: '리우365st', memo: '12/17 블로그 발행 확인 (12/18 RSS) · 리뷰노트 마감 12/17' },
     { doneKey: "done-ganggang-pandarank-20261217", title: "[강강술래] 함박스테이크+떡갈비", memo: "12/17 19:14 판다랭크 리뷰 URL 등록 확인 · 검수 결과 미확인" },
     { doneKey: 'done-jeyuk-20261214', title: '통대파 제육볶음 블로그 체험단 (옵션 3개)', memo: '12/14 올바른체험단 리뷰 제출 완료 (사용자 확인) · 승인 후 페이백 15,040원 입금 확인' },
     { doneKey: 'done-meta-abalone-20261214', title: "[하루완도] 하루완도 특특대 완도 전복 1kg 활전복 회 7-8미 스토어 리뷰에 협찬 문구 넣지 말아주세요!", memo: '12/14 메타체험단 제출 완료 · 검수중 · 검수 통과 후 페이백 69,000P 적립 확인' },
@@ -4288,8 +4297,7 @@ setTimeout(function () {
   /* 잘못 완료 처리된 카드를 진행중으로 되돌립니다 (기기당 1회). */
   var SEED_UNDONES = [
     /* removed 12/10: undone-dualplan-pronutrition-20261210 — 리뷰플레이스 제출 완료로 재완료 처리 (DONES 가 UNDONES 보다 먼저 실행되므로 남겨두면 미적용 기기의 완료가 다시 풀림) */
-    /* 2026-12-10 마카다미아: 완료 처리 취소 (사용자 정정) — 블로그 발행·구매평 작성은 완료, 클라우드리뷰 캠페인 제출 미확인 */
-    { undoneKey: 'undone-macadamia-20261210', title: '[리뷰연장X] 호주 견과류 마카다미아 110g (마카다미아스오스트레일리아)', memo: '12/10 완료 처리 취소: 블로그 발행·G마켓 구매평 작성 완료, 클라우드리뷰 캠페인 제출 확인 전 (사용자 정정)' },
+    /* removed 12/18: undone-macadamia-20261210 — 12/10 미확인으로 되돌렸던 마카다미아를 블로그 발행 확인으로 다시 완료 처리(SEED_DONES done-macadamia-20261218). DONES 가 UNDONES 보다 먼저 실행되므로 남겨두면 미적용 기기의 완료가 다시 풀림 */
   ];
 
   /* ── 저장소 ─────────────────────────────── */
