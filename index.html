@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261219-02';
+var CHECK10_BUILD = '20261219-03';
 (function () {
   function chk() {
     try {
@@ -4210,6 +4210,7 @@ setTimeout(function () {
 
   /* 제출·완료 확인된 항목: 기기마다 한 번만 완료 처리하고 메모를 남깁니다. */
   var SEED_DONES = [
+    {"doneKey": "done-stylec-173129-20261219", "title": "DJ&A 버섯과자 (머쉬룸 오리지널+칠리)", "link": "https://www.stylec.co.kr/trials/173129", "memo": "12/19 00:04 스타일씨 리뷰 제출 완료 · 검수중 · 1/7까지 결과 카카오톡 안내 예정"},
     /* 2026-12-18: 블로그 RSS 발행 확인된 8건 완료 처리 (사용자 지시) */
     { doneKey: 'done-cartem-cometoplay-20261218', title: '[카템] 슈퍼미니 초고속 차량용 듀얼 충전기 시거잭 PD PPS 30W', memo: '12/14 블로그 발행 확인 (12/18 RSS) · 12/17 페이백 13,800원 입금 확인' },
     { doneKey: 'done-tsuyu-20261218', title: '[부산 사상구] 식품회사 위로 액상육수 체험단', memo: '12/13 블로그 발행 확인 (12/18 RSS) · 모두의체험단' },
@@ -4548,6 +4549,7 @@ setTimeout(function () {
       var dkey = titleKey(dn.title);
       for (j = 0; j < items.length; j++) {
         if (titleKey(items[j].title) !== dkey) continue;
+        if (dn.link && trimStr(items[j].link) !== dn.link) continue;
         items[j].done = true;
         if (dn.memo && String(items[j].memo || '').indexOf(dn.memo) < 0) items[j].memo = (items[j].memo ? items[j].memo + '\n' : '') + dn.memo;
         changed = true;
