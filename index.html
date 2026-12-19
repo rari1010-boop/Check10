@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261219-01';
+var CHECK10_BUILD = '20261219-02';
 (function () {
   function chk() {
     try {
@@ -129,6 +129,8 @@ setTimeout(function () {
   .cand-head small{font-size:11px; color:var(--ink-3);}
   .cand-row{display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-top:1px solid var(--line-soft); cursor:pointer;}
   .cand-row input{width:22px; height:22px; margin:1px 0 0; flex:none; accent-color:var(--accent);}
+  .cand-row .cand-img{display:block; width:58px; height:58px; flex:none; border-radius:9px; object-fit:cover; background:var(--accent-soft);}
+  .cand-row .cand-info{min-width:0; flex:1; overflow-wrap:anywhere;}
   .cand-row .ct{font-size:14px; font-weight:600; letter-spacing:-.02em; line-height:1.35;}
   .cand-row .cs{font-size:12px; color:var(--ink-2); margin-top:2px;}
   .cand-row .cc{font-size:12px; color:var(--ink-2); margin-top:4px; background:var(--accent-soft); border-radius:8px; padding:4px 8px; line-height:1.45;}
@@ -5935,6 +5937,19 @@ setTimeout(function () {
     return /^\s*\[\s*(서울|경기|인천|부산|대구|대전|광주|울산|세종|강원|충북|충남|전북|전남|경북|경남|제주|[가-힣]{2,4}[구시군])/.test(String(x.name || ''));
   }
 
+  function candImage(it) {
+    var sources = [it.photo,it.img,it.image,it.image_url];
+    for (var i = 0; i < sources.length; i++) {
+      var source = sources[i];
+      if (typeof source !== 'string' || !/^https:\/\//i.test(source.trim())) continue;
+      try {
+        var u = new URL(source.trim());
+        if (u.protocol === 'https:' && !u.username && !u.password) return u.href;
+      } catch (e) {}
+    }
+    return '';
+  }
+
   function candRender() {
     var sec = document.getElementById('candSec');
     if (!cand || !cand.data) return;
@@ -5961,10 +5976,11 @@ setTimeout(function () {
     });
     list = pinned.filter(function (it) { return !!it; }).concat(rest);
     for (i = 0; i < list.length; i++) {
-      var it = list[i];
+      var it = list[i], image = candImage(it);
       var sub = [(sweepNo(it.site) ? sweepNo(it.site) + '번 ' : '') + it.site, it.product, it.due ? ('마감 ' + it.due) : ''].filter(function (x) { return x; }).join(' · ');
       h += '<label class="cand-row' + (it.status === 'applied' ? ' applied' : '') + '"><input type="checkbox" data-cid="' + candEsc(it.id) + '"' + (it.checked ? ' checked' : '') + (it.status === 'applied' ? ' disabled' : '') + '>' +
-        '<span><div class="ct">' + candEsc(it.name) + (it.status === 'applied' ? ' (신청함)' : '') + '</div><div class="cs">' + candEsc(sub) + '</div>' + (it.cond ? '<div class="cc"><b>조건</b> ' + candEsc(it.cond) + '</div>' : '') + badges(it) + '</span></label>';
+        (image ? '<img class="cand-img" src="' + candEsc(image) + '" alt="" width="58" height="58" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') +
+        '<span class="cand-info"><div class="ct">' + candEsc(it.name) + (it.status === 'applied' ? ' (신청함)' : '') + '</div><div class="cs">' + candEsc(sub) + '</div>' + (it.cond ? '<div class="cc"><b>조건</b> ' + candEsc(it.cond) + '</div>' : '') + badges(it) + '</span></label>';
     }
     document.getElementById('candList').innerHTML = h;
   }
@@ -5998,6 +6014,9 @@ setTimeout(function () {
     }).catch(function () { candFailed = true; toast('선택 저장 실패 · 다시 불러와 확인해 주세요'); });
   }
 
+  document.getElementById('candList').addEventListener('error', function (e) {
+    if (e.target && e.target.matches && e.target.matches('img.cand-img')) e.target.remove();
+  }, true);
   document.getElementById('candList').addEventListener('change', function (e) {
     var t = e.target;
     if (!t || !t.getAttribute || !cand) return;
