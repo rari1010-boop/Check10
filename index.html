@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261219-07';
+var CHECK10_BUILD = '20261219-08';
 (function () {
   function chk() {
     try {
@@ -6181,6 +6181,19 @@ setTimeout(function () {
     }
     return d;
   }
+  function hdIsEnteredInstagram(r) {
+    if (r.site !== '인스타그램' && r.site !== '인스타 이벤트') return false;
+    if (/체험단|릴스 리뷰|리뷰 미션/.test(String(r.kind || '')) || /체험단 모집|체험단 신청/.test(String(r.name || ''))) return false;
+    var status = String(r.status || '').trim();
+    var note = String(r.product || '').trim();
+    if (/미완|미응모|확인 필요|미제출|미발송|보류|취소|스킵/.test(status + ' ' + note + ' ' + String(r.note || ''))) return false;
+    return /^(응모완료|결과대기)$/.test(status) || /^(참여완료|응모완료|응모 완료)(?:[ (·:/]|$)/.test(note);
+  }
+  function hdInstagramPost(r) {
+    var text = [r.link, r.url, r.product, r.mission].filter(Boolean).join(' ');
+    var m = text.match(/https?:\/\/(?:www\.|m\.)?instagram\.com\/(?:[A-Za-z0-9_.]+\/)?(?:p|reels?|tv)\/([A-Za-z0-9_-]+)(?:[/?#\s]|$)/i);
+    return m ? m[1] : '';
+  }
   function storeHotRows() {
     if (!app || !app.data || !app.data.items) return [];
     var rows = [], i, j;
@@ -6201,6 +6214,23 @@ setTimeout(function () {
       }
       if (!dup) out.push(rows[i]);
     }
+    var external = out.concat(items.filter(function (r) { return !r.archived && isHot(r); }));
+    var named = Object.create(null), linked = Object.create(null);
+    function remember(r) {
+      var n = hdNorm(r.name || r.title).replace(/^응모/, '');
+      var k = hdInstagramPost(r);
+      if (n) (named[n] || (named[n] = [])).push(k);
+      if (k) linked[k] = true;
+    }
+    external.forEach(remember);
+    app.data.items.forEach(function (r) {
+      if (!hdIsEnteredInstagram(r)) return;
+      var n = hdNorm(r.name).replace(/^응모/, ''), k = hdInstagramPost(r);
+      if (k && linked[k]) return;
+      if (n && named[n] && (named[n].indexOf(k) >= 0 || !k || named[n].indexOf('') >= 0)) return;
+      out.push(r);
+      remember(r);
+    });
     return out;
   }
   function hdCardHTML(r) {
@@ -6209,11 +6239,17 @@ setTimeout(function () {
     var url = '';
     var mu = prod.match(/(https?:\/\/\S+)/);
     if (mu) { url = mu[1]; prod = prod.replace(/\s*\/\s*https?:\/\/\S+\s*$/, ''); }
+    var instagram = hdIsEnteredInstagram(r);
+    var original = String(r.link || r.url || '');
+    if (instagram && /^https:\/\/(?:www\.|m\.)?instagram\.com\/(?:[A-Za-z0-9_.]+\/)?(?:p|reels?|tv)\/[A-Za-z0-9_-]+(?:[/?#]|$)/i.test(original)) url = original;
     var h = '<article class="card hd-store' + (r.checked ? ' done' : '') + '">';
     h += '<div class="card-head hd-head">';
     h += '<span class="main">';
-    h += '<span class="meta"><span class="tag">핫딜헌터</span>' + (star ? '<span class="dday hot">애매 · 확인 필요</span>' : '') + '</span>';
+    h += '<span class="meta"><span class="tag">' + (instagram ? esc(r.site) : '핫딜헌터') + '</span>' + (star ? '<span class="dday hot">애매 · 확인 필요</span>' : '') + '</span>';
     h += '<span class="title">' + esc(r.name) + '</span>';
+    if (instagram && (r.status || r.result_date)) {
+      h += '<span class="sub">' + esc([r.status, r.result_date ? '발표 ' + r.result_date : ''].filter(Boolean).join(' · ')) + '</span>';
+    }
     h += '<span class="sub">' + esc(prod) + (url ? ' · <a href="' + esc(url) + '" target="_blank" rel="noopener">원 게시물 ↗</a>' : '') + '</span>';
     h += '</span></div></article>';
     return h;
@@ -6222,7 +6258,7 @@ setTimeout(function () {
   function appRender() {
     var sec = document.getElementById('appSec');
     if (!app || !app.data) return;
-    var list = (app.data.items || []).filter(function (x) { return String(x.status || '').indexOf('취소') < 0; });
+    var list = (app.data.items || []).filter(function (x) { return String(x.status || '').indexOf('취소') < 0 && !hdIsEnteredInstagram(x); });
     if (!list.length) { document.getElementById('tAppN').textContent = '0'; document.getElementById('appMeta').textContent = ''; document.getElementById('appList').innerHTML = '<div class="cand-empty">아직 신청 현황이 없어요</div>'; return; }
     sec.hidden = false;
     var n = 0, i;
