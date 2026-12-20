@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261220-06';
+var CHECK10_BUILD = '20261221-01';
 (function () {
   function chk() {
     try {
@@ -130,6 +130,10 @@ setTimeout(function () {
   .cand-row{display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-top:1px solid var(--line-soft); cursor:pointer;}
   .cand-row input{width:22px; height:22px; margin:1px 0 0; flex:none; accent-color:var(--accent);}
   .cand-row .cand-img{display:block; width:58px; height:58px; flex:none; border-radius:9px; object-fit:cover; background:var(--accent-soft);}
+  .candidate-private-memo{margin:0 0 10px 27px;padding:1px 0 5px;color:var(--muted);font-size:12px;}
+  .candidate-private-memo summary{display:list-item;width:fit-content;cursor:pointer;padding:5px 4px;line-height:1.4;color:var(--ink);}
+  .candidate-private-memo textarea{box-sizing:border-box;display:block;width:100%;min-height:72px;margin:4px 0 3px;padding:9px 10px;border:1px solid var(--line,#e7e2db);border-radius:9px;background:var(--card,#fff);color:var(--ink,#222);font:inherit;font-size:16px;resize:vertical;}
+  .candidate-private-memo .candidate-memo-status{display:block;min-height:1.35em;font-size:11px;}
   .cand-row .cand-info{min-width:0; flex:1; overflow-wrap:anywhere;}
   .cand-row .ct{font-size:14px; font-weight:600; letter-spacing:-.02em; line-height:1.35;}
   .cand-row .cs{font-size:12px; color:var(--ink-2); margin-top:2px;}
@@ -5981,6 +5985,36 @@ setTimeout(function () {
     return '';
   }
 
+  // Private notes are deliberately excluded from shared rows, sync and exports.
+  var CARD_PRIVATE_MEMO_PREFIX = 'check10-private-card-memo-v1:';
+  function privateCardMemoHTML(it) {
+    var id = String(it.source_candidate_id || it.id || '');
+    if (!/^[A-Za-z0-9_.:-]{1,200}$/.test(id)) return '';
+    var key = CARD_PRIVATE_MEMO_PREFIX + id, value = '';
+    try { value = window.localStorage.getItem(key) || ''; } catch (err) {}
+    return '<details class="candidate-private-memo" data-private-memo="' + candEsc(key) + '">' +
+      '<summary>' + (value ? '내 메모 있음' : '내 메모') + '</summary>' +
+      '<textarea aria-label="이 카드의 내 메모" maxlength="2000" rows="3" placeholder="이 기기에만 저장돼요">\n' + candEsc(value) + '</textarea>' +
+      '<small class="candidate-memo-status" aria-live="polite">이 기기에만 저장돼요. 다른 기기와 공유되지 않아요.</small></details>';
+  }
+  document.addEventListener('input', function (event) {
+    var field = event.target;
+    if (!field || field.tagName !== 'TEXTAREA' || !field.closest) return;
+    var box = field.closest('.candidate-private-memo');
+    if (!box) return;
+    var key = box.getAttribute('data-private-memo');
+    if (!key || key.indexOf(CARD_PRIVATE_MEMO_PREFIX) !== 0) return;
+    var message = box.querySelector('.candidate-memo-status');
+    var text = field.value.slice(0, 2000);
+    try {
+      if (text) window.localStorage.setItem(key, text);
+      else window.localStorage.removeItem(key);
+      box.querySelector('summary').textContent = text ? '내 메모 있음' : '내 메모';
+      message.textContent = text ? '이 기기에 저장했어요.' : '메모를 지웠어요.';
+    } catch (err) {
+      message.textContent = '이 기기에 저장하지 못했어요. 앱을 닫기 전에 메모를 복사해 주세요.';
+    }
+  });
   function candRender() {
     var sec = document.getElementById('candSec');
     if (!cand || !cand.data) return;
@@ -6011,7 +6045,7 @@ setTimeout(function () {
       var sub = [(sweepNo(it.site) ? sweepNo(it.site) + '번 ' : '') + it.site, it.product, it.due ? ('마감 ' + it.due) : ''].filter(function (x) { return x; }).join(' · ');
       h += '<label class="cand-row' + (it.status === 'applied' ? ' applied' : '') + '"><input type="checkbox" data-cid="' + candEsc(it.id) + '"' + (it.checked ? ' checked' : '') + (it.status === 'applied' ? ' disabled' : '') + '>' +
         (image ? '<img class="cand-img" src="' + candEsc(image) + '" alt="" width="58" height="58" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') +
-        '<span class="cand-info"><div class="ct">' + candEsc(it.name) + (it.status === 'applied' ? ' (신청함)' : '') + '</div><div class="cs">' + candEsc(sub) + '</div>' + (it.cond ? '<div class="cc"><b>조건</b> ' + candEsc(it.cond) + '</div>' : '') + badges(it) + '</span></label>';
+        '<span class="cand-info"><div class="ct">' + candEsc(it.name) + (it.status === 'applied' ? ' (신청함)' : '') + '</div><div class="cs">' + candEsc(sub) + '</div>' + (it.cond ? '<div class="cc"><b>조건</b> ' + candEsc(it.cond) + '</div>' : '') + badges(it) + '</span></label>' + privateCardMemoHTML(it);
     }
     document.getElementById('candList').innerHTML = h;
   }
@@ -6340,7 +6374,7 @@ setTimeout(function () {
         continue;
       }
       h += '<label class="cand-row' + (it.checked ? ' marked' : '') + '"><input type="checkbox" data-aid="' + candEsc(it.id) + '"' + (it.checked ? ' checked' : '') + '>' +
-        '<span><div class="ct">' + candEsc(it.name) + '</div><div class="cs">' + candEsc(sub) + '</div>' + badges(it) + '</span></label>';
+        '<span><div class="ct">' + candEsc(it.name) + '</div><div class="cs">' + candEsc(sub) + '</div>' + badges(it) + '</span></label>' + privateCardMemoHTML(it);
     }
     document.getElementById('appList').innerHTML = h || '<div class="cand-empty">' + (q ? '검색 결과가 없어요' : '표시할 항목이 없어요') + '</div>';
     document.getElementById('appHide').textContent = appHidden ? '체크한 것 보이기' : '체크한 것 숨기기';
@@ -6376,6 +6410,7 @@ setTimeout(function () {
     var rid = t.getAttribute('data-rid');
     if (rid) { if (t.checked) cancelSel[rid] = true; else delete cancelSel[rid]; cancelBarUpdate(); appRender(); return; }
     var id = t.getAttribute('data-aid');
+    if (!id) return;
     (app.data.items || []).forEach(function (x) { if (x.id === id) x.checked = !!t.checked; });
     appSave('체크 저장됨');
   });
