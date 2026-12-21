@@ -831,7 +831,7 @@ setTimeout(function () {
       <input type="checkbox" aria-label="치카소 양치소금 페이백 도착 확인">
       <span class="pb-main">
         <span class="pb-item">치카소 양치소금</span>
-        <span class="pb-meta">리뷰플레이스 · 리뷰 등록 완료 (마감 12/17) · 12/21까지 적립 예상 (캠페인 12/18 종료 + 공식 안내 3일 이내) · 아직 미적립</span>
+        <span class="pb-meta">리뷰플레이스 · 리뷰 등록 완료 (마감 12/17) · 12/21 적립 확인</span>
       </span>
       <span class="pb-amt">12,900P</span>
     </div>
@@ -881,7 +881,7 @@ setTimeout(function () {
       var cb=row.querySelector('input');
       var st=state[id];
       if((id==='pb-jjondigi'||id==='pb-cartem')&&!Object.prototype.hasOwnProperty.call(state,id)) st='12/17';
-      if(id==='pb-stylec-170845'&&!Object.prototype.hasOwnProperty.call(state,id)) st='12/21';
+      if((id==='pb-stylec-170845'||id==='pb-chicaso')&&!Object.prototype.hasOwnProperty.call(state,id)) st='12/21';
       cb.checked=!!st;
       row.classList.toggle('pb-done',!!st);
       var meta=row.querySelector('.pb-meta');
@@ -894,7 +894,7 @@ setTimeout(function () {
         row.querySelector('input').addEventListener('change',function(){
           var id=row.getAttribute('data-pb');
           if(this.checked){ var d=new Date(); state[id]=(d.getMonth()+1)+'/'+d.getDate(); }
-          else if(id==='pb-jjondigi'||id==='pb-cartem'||id==='pb-stylec-170845') state[id]=false;
+          else if(id==='pb-jjondigi'||id==='pb-cartem'||id==='pb-stylec-170845'||id==='pb-chicaso') state[id]=false;
           else delete state[id];
           try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){}
           paint(row);
