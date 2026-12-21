@@ -4163,6 +4163,7 @@ setTimeout(function () {
   ];
 
   var SEED_REMOVES = [
+    { removeKey: 'remove-allbarm-8440-20261221', title: '[구매형] 맥세이프 핸드폰거치대', exactLink: 'https://allbarm.com/detail.php?number=8440&category=890' },
     /* 2026-12-21 걍이님 확인: 스와갓인디아레스토랑 송도점 취소됨 → 홈 당첨 목록·누적 집계에서 제외 */
     { removeKey: 'remove-swagat-cancel-20261221', title: '스와갓인디아레스토랑 송도점' },
     /* 2026-12-09 14:02 걍이님이 클라우드리뷰 장단이콩 캠페인을 직접 취소함 (사이트 조치 완료, 추가 취소 불필요) */
@@ -4588,7 +4589,7 @@ setTimeout(function () {
       applied[r.removeKey] = true;
       var rkey = titleKey(r.title);
       for (j = items.length - 1; j >= 0; j--) {
-        if (titleKey(items[j].title) === rkey) { items.splice(j, 1); changed = true; }
+        if (r.exactLink ? trimStr(items[j].link) === r.exactLink : titleKey(items[j].title) === rkey) { items.splice(j, 1); changed = true; }
       }
     }
 
@@ -6613,9 +6614,10 @@ setTimeout(function () {
      로컬에서 체크한 done 과 직접 고친 값은 그대로 두고 비어 있는 칸만 채웁니다.
      공용 쪽에서 카드를 지워도 기기에 이미 들어온 카드는 남습니다(지우기는 SEED_REMOVES). */
   var HOME_WINS_URL = 'https://textdb.dev/api/data/check10-home-wins-8f4a2b91c0d3e7a5';
-  function homeWinsRemoved(key) {
+  function homeWinsRemoved(key, link, exactOnly) {
     for (var i = 0; i < SEED_REMOVES.length; i++) {
-      if (titleKey(SEED_REMOVES[i].title) === key) return true;
+      var entry = SEED_REMOVES[i];
+      if (entry.exactLink ? trimStr(link) === entry.exactLink : !exactOnly && titleKey(entry.title) === key) return true;
     }
     return false;
   }
@@ -6627,7 +6629,7 @@ setTimeout(function () {
       var title = trimStr(src.title);
       if (!title) continue;
       var key = titleKey(title);
-      if (homeWinsRemoved(key)) continue;
+      if (homeWinsRemoved(key, src.link)) continue;
       var exist = null;
       for (j = 0; j < items.length; j++) {
         if (titleKey(items[j].title) === key) { exist = items[j]; break; }
@@ -7013,6 +7015,7 @@ setTimeout(function () {
      것만 반영합니다. 다른 기기에서 보관(숨김)한 카드는 다시 끌어오지 않습니다. */
   function mergeRemote(remote) {
     var key = titleKey(remote.title);
+    if (homeWinsRemoved(key, remote.link, true)) return false;
     if (!key) return false;
     var cur = null, i;
     for (i = 0; i < items.length; i++) {
