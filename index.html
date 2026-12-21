@@ -4848,6 +4848,17 @@ setTimeout(function () {
       applied['keunjip-gomtang-period-20261224'] = true;
     }
 
+    if (!applied['keunjip-gomtang-start-20261218']) {
+      var gomtang = items.filter(function(item) {
+        return item.platform === '클라우드리뷰' && /^https:\/\/(?:www\.)?cloudreview\.co\.kr\/app\/standalone\/(?:campaign|guide)\/6b172dabbc450(?:[/?#]|$)/i.test(String(item.link || '').trim());
+      });
+      if (gomtang.length === 1 && gomtang[0].start === '2026-12-17' && gomtang[0].due === '2026-12-24') {
+        gomtang[0].start = '2026-12-18';
+        changed = true;
+      }
+      applied['keunjip-gomtang-start-20261218'] = true;
+    }
+
     if (!applied['mokpo-jjondigi-complete-20261217']) {
       if (restoreMokpoJjondigi()) changed = true;
       applied['mokpo-jjondigi-complete-20261217'] = true;
