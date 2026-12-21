@@ -4859,6 +4859,22 @@ setTimeout(function () {
       applied['keunjip-gomtang-start-20261218'] = true;
     }
 
+    if (!applied['zerohome-261936-window-20261221']) {
+      var zeroHome = items.filter(function(item) {
+        var link = String(item.link || '').trim();
+        return item.platform === '클라우드리뷰' && /^https:\/\/(?:www\.)?cloudreview\.co\.kr\/(?:campaign\/detail\/261936|app\/standalone\/(?:campaign|guide)\/6b20ba1b82c7e)(?:[/?#]|$)/i.test(link);
+      });
+      if (zeroHome.length === 1 && zeroHome[0].start === '2026-12-19' && zeroHome[0].due === '2026-12-28') {
+        zeroHome[0].start = '2026-12-21';
+        zeroHome[0].due = '2026-12-30';
+        var guidance = String(zeroHome[0].mission || '');
+        var oldWindow = '리뷰기간 12/19~12/28. 네이버 블로그만, 별도 구매평 없음. 게시물 6개월 유지.';
+        if (guidance.indexOf(oldWindow) >= 0) zeroHome[0].mission = guidance.replace(oldWindow, '리뷰기간 12/21~12/30. 네이버 블로그만, 별도 구매평 없음. 게시물 6개월 유지.');
+        changed = true;
+      }
+      applied['zerohome-261936-window-20261221'] = true;
+    }
+
     if (!applied['mokpo-jjondigi-complete-20261217']) {
       if (restoreMokpoJjondigi()) changed = true;
       applied['mokpo-jjondigi-complete-20261217'] = true;
