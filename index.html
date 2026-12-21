@@ -4473,6 +4473,20 @@ setTimeout(function () {
     return true;
   }
 
+  function refreshExactGomtangDueDec24() {
+    var match = items.filter(function(item) {
+      return item.platform === '클라우드리뷰' && /^https:\/\/(?:www\.)?cloudreview\.co\.kr\/app\/standalone\/(?:campaign|guide)\/6b172dabbc450(?:[/?#]|$)/i.test(String(item.link || '').trim());
+    });
+    if (match.length !== 1 || match[0].due !== '2026-12-23') return false;
+    var target = match[0];
+    target.due = '2026-12-24';
+    var mission = String(target.mission || '');
+    if (mission.indexOf('[일정] 12/10 선정 확정, 무료배송. 공식 리뷰기간 12/17~12/23 (12/17 확인).') >= 0) {
+      target.mission = mission.replace('[일정] 12/10 선정 확정, 무료배송. 공식 리뷰기간 12/17~12/23 (12/17 확인).', '[일정] 12/10 선정 확정, 무료배송. 공식 리뷰기간 12/18~12/24 (12/21 확인).');
+    }
+    return true;
+  }
+
   function archiveScreenshotMatchedSaladPlate() {
     var found = null;
     for (var i = 0; i < items.length; i++) {
@@ -4827,6 +4841,11 @@ setTimeout(function () {
     if (!applied['keunjip-gomtang-period-20261217']) {
       if (refreshExactGomtangReviewPeriod()) changed = true;
       applied['keunjip-gomtang-period-20261217'] = true;
+    }
+
+    if (!applied['keunjip-gomtang-period-20261224']) {
+      if (refreshExactGomtangDueDec24()) changed = true;
+      applied['keunjip-gomtang-period-20261224'] = true;
     }
 
     if (!applied['mokpo-jjondigi-complete-20261217']) {
