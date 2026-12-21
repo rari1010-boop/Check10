@@ -4875,6 +4875,20 @@ setTimeout(function () {
       applied['zerohome-261936-window-20261221'] = true;
     }
 
+    if (!applied['kimchi-263494-window-20261221']) {
+      var kimchi263494 = items.filter(function(item) {
+        return item.platform === '클라우드리뷰' && /^https:\/\/(?:www\.)?cloudreview\.co\.kr\/(?:campaign\/detail\/263494|app\/standalone\/(?:campaign|guide)\/6b20b926c9a61)(?:[/?#]|$)/i.test(String(item.link || '').trim());
+      });
+      if (kimchi263494.length === 1 && kimchi263494[0].start === '2026-12-19' && kimchi263494[0].due === '2026-12-25') {
+        kimchi263494[0].start = '2026-12-21';
+        kimchi263494[0].due = '2026-12-27';
+        var oldKimchiMission = String(kimchi263494[0].mission || '');
+        if (oldKimchiMission.indexOf('[12/19~12/25]') >= 0) kimchi263494[0].mission = oldKimchiMission.replace('[12/19~12/25]', '[12/21~12/27]');
+        changed = true;
+      }
+      applied['kimchi-263494-window-20261221'] = true;
+    }
+
     if (!applied['mokpo-jjondigi-complete-20261217']) {
       if (restoreMokpoJjondigi()) changed = true;
       applied['mokpo-jjondigi-complete-20261217'] = true;
