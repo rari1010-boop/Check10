@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261222-03';
+var CHECK10_BUILD = '20261222-04';
 (function () {
   function chk() {
     try {
@@ -6699,7 +6699,12 @@ setTimeout(function () {
     if (b) panelClose(b);
   });
   window.addEventListener('popstate', function () { panelClose('appSec', true); panelClose('candSec', true); panelClose('morningSec', true); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { panelClose('appSec'); panelClose('candSec'); panelClose('morningSec'); } });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var mi = document.getElementById('morningImgView');
+    if (mi && mi.classList.contains('open')) return; /* 이미지 크게 보기 창만 닫히게 */
+    panelClose('appSec'); panelClose('candSec'); panelClose('morningSec');
+  });
 
   /* ── 공용 홈 당첨 창구 ─────────────────────
      GitHub push 권한이 없는 쪽(인스팅트 등)이 홈 당첨 목록(items)에 카드를 올릴 수 있도록
