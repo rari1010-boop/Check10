@@ -738,10 +738,13 @@ setTimeout(function () {
     <div class="app-bar" id="candSortBar" aria-label="후보 정렬"><button type="button" class="app-chip on" data-csort="default">사이트 순서</button><button type="button" class="app-chip" data-csort="due">마감 임박순</button><button type="button" class="app-chip" data-csort="new">최근 등록순</button></div>
     <div id="candList"></div>
     <div class="cand-foot"><button type="button" id="candAll">전체 선택</button><button type="button" id="candNone">전체 해제</button><button type="button" id="candReload">새로고침</button></div>
-    <div class="cand-foot"><button type="button" id="candDone" class="cand-done">선택완료 · 선택 내용 알리기</button></div>
+    <div class="cand-foot"><button type="button" id="candDone" class="cand-done">선택한 후보 신청 요청</button></div>
     <div id="candDonePanel" hidden>
       <p id="candDoneDetail"></p>
-      <div class="cand-foot"><button type="button" id="candDoneConfirm">알림 보내기</button><button type="button" id="candDoneCancel">취소</button></div>
+      <label for="candRequestText">신청 요청 문구</label>
+      <input type="text" id="candRequestText" readonly style="display:block;width:100%;box-sizing:border-box;margin:6px 0 10px;padding:8px;font:inherit">
+      <div class="cand-foot"><button type="button" id="candRequestCopy">신청 요청 문구 복사</button></div>
+      <div class="cand-foot"><button type="button" id="candDoneConfirm">선택 내용만 알리기</button><button type="button" id="candDoneCancel">취소</button></div>
     </div>
     <p id="candDoneStatus" role="status" aria-live="polite" style="font-size:12px; overflow-wrap:anywhere"></p>
   </section>
@@ -6314,6 +6317,8 @@ setTimeout(function () {
   var choiceCancel = document.getElementById('candDoneCancel');
   var choicePanel = document.getElementById('candDonePanel');
   var choiceDetail = document.getElementById('candDoneDetail');
+  var choiceRequest = document.getElementById('candRequestText');
+  var choiceCopy = document.getElementById('candRequestCopy');
   var choiceStatus = document.getElementById('candDoneStatus');
   function choiceLocalGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function choiceLocalSet(k,v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k,JSON.stringify(v)); } catch (e) {} }
@@ -6321,11 +6326,14 @@ setTimeout(function () {
     return new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date(at));
   }
   function choiceNotice(text) { choiceStatus.textContent = text; }
-  function choiceSetBusy(v) { choiceBusy=v; choiceButton.disabled=v; choiceConfirm.disabled=v; choiceCancel.disabled=v; }
+  function choiceSetBusy(v) { choiceBusy=v; choiceButton.disabled=v; choiceConfirm.disabled=v; choiceCancel.disabled=v; choiceCopy.disabled=v; }
   function choiceHide() { choicePanel.hidden=true; choicePreview=null; }
   function choiceShow(ids) {
     choicePreview=ids;
-    choiceDetail.textContent='체크한 '+ids.length+'건의 선택 알림을 보낼까요? 알림만 보내며 신청하지 않아요.';
+    var pickedAt=cand.data.picksUpdatedAt;
+    var stamp=Number.isFinite(Date.parse(pickedAt))?' · '+choiceTime(pickedAt)+' (한국 시간)':'';
+    choiceRequest.value='Check10에서 선택한 후보 '+ids.length+'건 신청해 (저장된 선택'+stamp+').';
+    choiceDetail.textContent='체크한 '+ids.length+'건을 신청하려면 아래 문구를 복사해 Instinct와 하던 대화에 보내 주세요. 이 화면에서는 바로 신청되지 않아요.';
     choicePanel.hidden=false;
   }
   async function choiceReadSaved() {
@@ -6360,16 +6368,20 @@ setTimeout(function () {
     if(choiceBusy)return;
     choiceSetBusy(true); choiceHide(); choiceNotice('저장된 선택을 확인하고 있어요.');
     candQueued(async function(){
-      if (choicePending) {
-        var previous=await choiceReadSignal();
-        if(choiceRecorded(previous,choicePending)){choiceSuccess(choicePending);return;}
-      }
       var ids=await choiceReadSaved();
       if(!ids.length){choiceNotice('저장된 선택이 없어요. 후보를 체크한 뒤 다시 눌러 주세요.');return;}
       choiceShow(ids);choiceNotice('저장된 선택 '+ids.length+'건을 확인했어요.');
     }).catch(function(e){choiceNotice(e.message);}).then(function(){choiceSetBusy(false);});
   });
-  choiceCancel.addEventListener('click',function(){if(!choiceBusy){choiceHide();choiceNotice('알림을 보내지 않았어요.');}});
+  choiceCopy.addEventListener('click',function(){
+    if(choiceBusy || !choicePreview)return;
+    function manual(){choiceRequest.focus();choiceRequest.select();choiceNotice('선택된 문구를 직접 복사해서 Instinct와 하던 대화에 보내 주세요.');}
+    if(!navigator.clipboard || !navigator.clipboard.writeText){manual();return;}
+    navigator.clipboard.writeText(choiceRequest.value).then(function(){
+      choiceNotice('복사했어요. Instinct와 하던 대화에 붙여넣고 보내 주세요. 아직 신청되지 않았어요.');
+    }).catch(manual);
+  });
+  choiceCancel.addEventListener('click',function(){if(!choiceBusy){choiceHide();choiceNotice('이 화면에서는 신청하지 않았어요.');}});
   choiceConfirm.addEventListener('click',function(){
     if(choiceBusy || !choicePreview)return;
     choiceSetBusy(true); choiceNotice('저장된 선택을 다시 확인하고 있어요.');
