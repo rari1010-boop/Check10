@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261222-01';
+var CHECK10_BUILD = '20261222-02';
 (function () {
   function chk() {
     try {
@@ -6648,6 +6648,18 @@ setTimeout(function () {
           if (exist.mission === "[진행 상태]\n12/22 전달받은 선정 문자 기준. 메타체험단 페이백 캠페인으로 추정. 같은 상품의 이전 모집글에는 선구매 44,000원 및 페이백 44,000P가 안내돼 있으나, 본인 선정 카드의 조건은 확인 전입니다.\n\n[구매 전 확인]\n본인 선정 카드에서 지정 구매 링크·최종 결제금액·페이백·구매 및 리뷰 마감부터 확인하세요. 구매 여부 미확인.") exist.mission = trimStr(src.mission);
           exist.winner_verified = true;
           changed = true;
+        }
+        if (src.id === 'win-cloudreview-263549-sundae' && src.review_guide_verified === true &&
+            src.link === 'https://cloudreview.co.kr/campaign/detail/263549' &&
+            exist.candidate_match_id === 'cloudreview-263549' && exist.link === src.link) {
+          var sdOld = "[블로그 가이드]\n별도 리뷰 일정과 본문·촬영 조건은 공식 가이드 확인 후 추가 예정.";
+          var sdMarker = "[블로그 가이드 · 확정]";
+          var sdSourceMission = trimStr(src.mission);
+          var sdMarkerIndex = sdSourceMission.indexOf(sdMarker);
+          if (sdMarkerIndex >= 0 && String(exist.mission || '').slice(-sdOld.length) === sdOld) {
+            exist.mission = exist.mission.slice(0, -sdOld.length) + sdSourceMission.slice(sdMarkerIndex);
+            changed = true;
+          }
         }
         var pairs = [
           ['platform', trimStr(src.platform)],
