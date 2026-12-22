@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261221-06';
+var CHECK10_BUILD = '20261222-01';
 (function () {
   function chk() {
     try {
@@ -6642,6 +6642,13 @@ setTimeout(function () {
         if (titleKey(items[j].title) === key) { exist = items[j]; break; }
       }
       if (exist) {
+        if (src.id === 'win-meta-1797302156-honey-provisional' && src.winner_verified === true &&
+            src.link === "https://meta-chehumdan.com/campaign.php?cp_id=1797302156" && exist.candidate_match_id === 'meta-1797302156' && exist.winner_verified === false) {
+          if (exist.platform === "메타체험단 (선정 라운드 확인 전)") exist.platform = trimStr(src.platform);
+          if (exist.mission === "[진행 상태]\n12/22 전달받은 선정 문자 기준. 메타체험단 페이백 캠페인으로 추정. 같은 상품의 이전 모집글에는 선구매 44,000원 및 페이백 44,000P가 안내돼 있으나, 본인 선정 카드의 조건은 확인 전입니다.\n\n[구매 전 확인]\n본인 선정 카드에서 지정 구매 링크·최종 결제금액·페이백·구매 및 리뷰 마감부터 확인하세요. 구매 여부 미확인.") exist.mission = trimStr(src.mission);
+          exist.winner_verified = true;
+          changed = true;
+        }
         var pairs = [
           ['platform', trimStr(src.platform)],
           ['link', trimStr(src.link)],
