@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261222-04';
+var CHECK10_BUILD = '20261222-05-janki-complete';
 (function () {
   function chk() {
     try {
@@ -6752,6 +6752,19 @@ setTimeout(function () {
             exist.mission = exist.mission.slice(0, -sdOld.length) + sdSourceMission.slice(sdMarkerIndex);
             changed = true;
           }
+        }
+        if (src.review_complete_marker === "pandarank-janki-112676979-20261222" && src.done === true &&
+            src.link === "https://pandarank.net/campaign/review/6b1b473c4449ec548bcac90e" && exist.link === src.link &&
+            title === "만나잔기지 잔기지떡 개별포장 40알" && exist.review_complete_marker !== src.review_complete_marker) {
+          var finishNote = "[제출 완료] 12/22 21:40 판다랭크 리뷰 등록 완료 (#112676979). 검수 결과와 별개입니다.\n발행 글: https://blog.naver.com/dkfrhtlvek21/224527024382";
+          if (String(exist.mission || '').indexOf(finishNote) === -1) {
+            exist.mission = (exist.mission ? exist.mission + '\n\n' : '') + finishNote;
+          }
+          exist.done = true;
+          exist.review_complete_marker = src.review_complete_marker;
+          exist.review_submitted_at = src.review_submitted_at;
+          exist.published_url = src.published_url;
+          changed = true;
         }
         var pairs = [
           ['platform', trimStr(src.platform)],
