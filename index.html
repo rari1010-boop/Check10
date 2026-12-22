@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261222-02';
+var CHECK10_BUILD = '20261222-03';
 (function () {
   function chk() {
     try {
@@ -629,6 +629,67 @@ setTimeout(function () {
   .syncbar button[hidden]{display:none;}
   #c10Gsi{display:flex; align-items:center; min-height:28px;}
   #c10Gsi[hidden]{display:none;}
+  /* ── 🌙 새벽 포스팅 (2026-12-22) ───────────── */
+  .tiles .tile.wide{grid-column:1 / -1; flex-direction:row; align-items:center; justify-content:space-between; padding:12px 14px; background:linear-gradient(135deg,#2F6E5E,#3E8574); border-color:rgba(47,110,94,.35); color:#fff;}
+  .tiles .tile.wide span{font-size:14.5px; color:#fff;}
+  .tiles .tile.wide b{background:rgba(255,255,255,.22); color:#fff;}
+  .mp-card{background:var(--card); border:1px solid rgba(232,227,218,.85); border-radius:16px; box-shadow:var(--shadow); margin-bottom:10px; overflow:hidden;}
+  .mp-card.pub{border-color:rgba(47,110,94,.38);}
+  .mp-card > summary{list-style:none; cursor:pointer; padding:13px 14px; display:block;}
+  .mp-card > summary::-webkit-details-marker{display:none;}
+  .mp-card .mp-top{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:5px;}
+  .mp-badge{font-size:11.5px; font-weight:700; padding:2px 9px; border-radius:999px; background:var(--hot-soft); color:var(--hot); white-space:nowrap;}
+  .mp-date{font-size:11.5px; color:var(--ink-3); font-weight:600;}
+  .mp-state{font-size:11.5px; font-weight:700; padding:2px 9px; border-radius:999px; background:var(--line-soft); color:var(--ink-2); margin-left:auto; white-space:nowrap;}
+  .mp-state.pub{background:var(--accent-soft); color:var(--accent);}
+  .mp-title{display:block; font-size:15.5px; font-weight:700; letter-spacing:-.025em; line-height:1.38; word-break:keep-all; overflow-wrap:anywhere;}
+  .mp-sub{display:block; font-size:12px; color:var(--ink-3); margin-top:4px;}
+  .mp-body{padding:0 12px 12px;}
+  .mp-tabs{display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; background:#EFEAE1; border-radius:13px; margin:2px 0 10px;}
+  .mp-tab{font:inherit; font-size:14.5px; font-weight:700; padding:12px 8px; border:0; border-radius:10px; background:transparent; color:var(--ink-2); cursor:pointer; -webkit-appearance:none;}
+  .mp-tab.on{background:var(--card); color:var(--accent); box-shadow:0 1px 3px rgba(30,35,32,.10);}
+  .mp-pane{display:block;}
+  .mp-pane[hidden]{display:none;}
+  .mp-label{font-size:12px; font-weight:700; color:var(--ink-3); margin:12px 0 5px; letter-spacing:-.01em;}
+  .mp-bt{font-size:15px; font-weight:700; line-height:1.45; letter-spacing:-.02em; word-break:keep-all; overflow-wrap:anywhere; padding:11px 12px; border-radius:12px; background:var(--accent-soft); color:var(--ink);}
+  .mp-btn{display:block; width:100%; font:inherit; font-size:15px; font-weight:700; padding:13px 12px; border-radius:12px; border:1px solid var(--accent); background:var(--card); color:var(--accent); cursor:pointer; margin-top:6px; -webkit-appearance:none;}
+  .mp-btn.solid{background:var(--accent); color:#fff;}
+  .mp-btn:active{transform:translateY(1px);}
+  .mp-md{font-size:14.5px; line-height:1.75; letter-spacing:-.01em; color:var(--ink); word-break:keep-all; overflow-wrap:anywhere; max-height:58vh; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:#FFFDF9;}
+  .mp-md h1,.mp-md h2{font-size:15.5px; font-weight:700; margin:14px 0 6px; line-height:1.4;}
+  .mp-md h3{font-size:14.5px; font-weight:700; margin:12px 0 5px;}
+  .mp-md h4{font-size:14px; font-weight:700; margin:10px 0 4px;}
+  .mp-md h1:first-child,.mp-md h2:first-child,.mp-md h3:first-child{margin-top:0;}
+  .mp-md p{margin:0 0 9px;}
+  .mp-md blockquote{margin:0 0 9px; padding:6px 10px; border-left:3px solid var(--accent); background:var(--accent-soft); border-radius:0 8px 8px 0; color:var(--ink-2);}
+  .mp-md ul{margin:0 0 9px; padding-left:18px;}
+  .mp-md li{margin:2px 0;}
+  .mp-md hr{border:0; border-top:1px solid var(--line); margin:12px 0;}
+  .mp-md pre{white-space:pre-wrap; word-break:break-word; background:#F4F1EA; border-radius:10px; padding:10px; font-family:inherit; font-size:13.5px; line-height:1.6; margin:0 0 9px;}
+  .mp-md code{font-family:inherit; background:#F1EDE5; padding:0 3px; border-radius:4px;}
+  .mp-md table{border-collapse:collapse; width:100%; font-size:12.5px; margin:0 0 10px; display:block; overflow-x:auto;}
+  .mp-md th,.mp-md td{border:1px solid var(--line); padding:5px 6px; text-align:left; vertical-align:top;}
+  .mp-md th{background:var(--accent-soft); color:var(--accent); white-space:nowrap;}
+  .mp-thumbs{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;}
+  .mp-thumb{display:block; width:100%; padding:0; border:1px solid var(--line); border-radius:11px; overflow:hidden; background:var(--bg); cursor:pointer; -webkit-appearance:none; font:inherit;}
+  .mp-thumb img{display:block; width:100%; aspect-ratio:1/1; object-fit:cover; background:var(--accent-soft);}
+  .mp-thumb span{display:block; font-size:10.5px; color:var(--ink-2); padding:4px 5px; line-height:1.3; text-align:left; word-break:keep-all;}
+  .mp-link{display:block; font-size:12.5px; color:var(--accent); word-break:break-all; text-decoration:none; font-weight:600; padding:9px 10px; border-radius:10px; background:var(--accent-soft); margin-top:2px;}
+  .mp-ref{margin-top:10px;}
+  .mp-ref summary{font-size:12px; font-weight:700; color:var(--ink-3); cursor:pointer; padding:6px 0;}
+  .mp-ref .mp-md{margin-top:4px; max-height:40vh;}
+  .mp-foot{display:flex; gap:6px; margin-top:12px; padding-top:10px; border-top:1px solid var(--line-soft);}
+  .mp-foot .mp-check{flex:1; font:inherit; font-size:14.5px; font-weight:700; padding:13px 10px; border-radius:12px; border:1px solid var(--accent); background:var(--card); color:var(--accent); cursor:pointer; -webkit-appearance:none;}
+  .mp-foot .mp-check.on{background:var(--accent); color:#fff;}
+  .mp-foot .mp-del{flex:0 0 auto; font:inherit; font-size:13px; font-weight:700; padding:13px 12px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--ink-3); cursor:pointer; -webkit-appearance:none; white-space:nowrap;}
+  .mp-foot .mp-del.armed{background:var(--hot-soft); border-color:var(--hot); color:var(--hot);}
+  .mp-empty{font-size:13.5px; color:var(--ink-2); background:var(--line-soft); border-radius:12px; padding:18px 14px; line-height:1.65; text-align:center; white-space:pre-line;}
+  #morningImgView{z-index:90;}
+  .mp-imgwrap{text-align:center;}
+  .mp-imgwrap img{max-width:100%; height:auto; border-radius:10px; display:block; margin:0 auto 10px; background:#fff;}
+  .mp-imgbtns{display:flex; gap:6px;}
+  .mp-imgbtns a,.mp-imgbtns button{flex:1; display:block; text-align:center; text-decoration:none; font:inherit; font-size:14px; font-weight:700; padding:13px 8px; border-radius:12px; border:1px solid var(--accent); background:var(--card); color:var(--accent); cursor:pointer; -webkit-appearance:none;}
+  .mp-imgbtns a.solid{background:var(--accent); color:#fff;}
   @media (prefers-reduced-motion: reduce){
     *{transition:none !important; animation:none !important;}
   }
@@ -668,6 +729,7 @@ setTimeout(function () {
     <button type="button" class="tile" id="tileApp"><span>신청 현황</span><b id="tAppN">-</b></button>
     <button type="button" class="tile" id="tileCand"><span>신청 후보</span><b id="tCandN">-</b></button>
     <button type="button" class="tile" id="tileEung"><span>응모</span><b id="tEungN">-</b></button>
+    <button type="button" class="tile wide" id="tileMorning"><span>🌙 새벽 포스팅</span><b id="tMorningN">-</b></button>
   </div>
 
 
@@ -691,6 +753,13 @@ setTimeout(function () {
     <div id="appList"></div>
     <div class="cand-foot" id="appCancelBar" hidden><button type="button" id="appCancelSend">선택한 0건 취소 요청 보내기</button></div>
     <div class="cand-foot"><button type="button" id="appCancel">취소요청하기</button><button type="button" id="appHide">체크한 것 숨기기</button><button type="button" id="appNone">전체 해제</button><button type="button" id="appReload">새로고침</button></div>
+  </section>
+
+  <section class="cand need-js" id="morningSec" aria-label="새벽 포스팅" hidden>
+    <div class="cand-head"><h2>🌙 새벽 포스팅</h2><small id="morningMeta"></small><button type="button" class="cand-x" data-close="morningSec">닫기</button></div>
+    <div class="app-bar" id="morningBar" aria-label="새벽 포스팅 필터"><button type="button" class="app-chip on" data-mfilter="all">전체</button><button type="button" class="app-chip" data-mfilter="open">미발행</button><button type="button" class="app-chip" data-mfilter="pub">발행 완료</button></div>
+    <div id="morningList"></div>
+    <div class="cand-foot"><button type="button" id="morningReload">새로고침</button></div>
   </section>
 
   <p class="preview-note" id="previewNote">파일 미리보기용 화면이에요. 사파리나 크롬에서 열면 검색·추가·수정과 키워드 복사까지 할 수 있어요. 숫자와 마감까지 남은 날짜는 2026년 11월 29일 기준이에요.</p>
@@ -1225,6 +1294,23 @@ setTimeout(function () {
       <button type="button" class="btn ghost" id="dvCopyTitle">제목 복사</button>
       <button type="button" class="btn ghost" id="dvCopyBody">본문 복사</button>
       <button type="button" class="btn primary" data-dvclose="1">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 새벽 포스팅 이미지 크게 보기 -->
+<div class="sheet-wrap" id="morningImgView" aria-hidden="true">
+  <div class="backdrop" data-miclose="1"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="miTitle">
+    <div class="sheet-head">
+      <h2 id="miTitle">이미지</h2>
+      <button type="button" class="x" data-miclose="1" aria-label="닫기">✕</button>
+    </div>
+    <div class="mp-imgwrap"><img id="miImg" alt=""></div>
+    <div class="mp-imgbtns">
+      <a class="solid" id="miOpen" href="#" target="_blank" rel="noopener noreferrer">새 창에서 열기</a>
+      <a id="miSave" href="#" download>이미지 저장</a>
+      <button type="button" data-miclose="1">닫기</button>
     </div>
   </div>
 </div>
@@ -6607,12 +6693,13 @@ setTimeout(function () {
   }
   document.getElementById('tileApp').addEventListener('click', function () { panelOpen('appSec'); });
   document.getElementById('tileCand').addEventListener('click', function () { panelOpen('candSec'); });
+  document.getElementById('tileMorning').addEventListener('click', function () { morningLoad(); panelOpen('morningSec'); });
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.getAttribute && e.target.getAttribute('data-close');
     if (b) panelClose(b);
   });
-  window.addEventListener('popstate', function () { panelClose('appSec', true); panelClose('candSec', true); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { panelClose('appSec'); panelClose('candSec'); } });
+  window.addEventListener('popstate', function () { panelClose('appSec', true); panelClose('candSec', true); panelClose('morningSec', true); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { panelClose('appSec'); panelClose('candSec'); panelClose('morningSec'); } });
 
   /* ── 공용 홈 당첨 창구 ─────────────────────
      GitHub push 권한이 없는 쪽(인스팅트 등)이 홈 당첨 목록(items)에 카드를 올릴 수 있도록
@@ -7093,6 +7180,493 @@ setTimeout(function () {
     });
   })();
 
+  /* ── 🌙 새벽 포스팅 방 (2026-12-22 신설) ─────────────
+     새벽 2시 루틴이 공용 창구에 올린 블로그·릴스 초안을 카드로 보여 줍니다.
+     · 글 목록  : MORNING_POSTS_URL  {"name":"...","data":{"posts":[{id,date,badge,title,blogTitle,blogBody,reelsScript,reference,sourceUrl,images:[{label,url}],published,createdAt}],"updatedAt":...}}
+     · 발행 체크·지우기 : MORNING_STATE_URL  {"name":"...","data":{"published":{id:{at,on}},"deleted":{id:{at}},"updatedAt":...}}
+       기기 localStorage(check10-morning-state-v1)와 같은 id는 더 최근(at) 것을 씁니다.
+     카드 안에서 📝 블로그 / 🎬 릴스 탭으로 나눠 보고, 제목·본문·릴스 대본을 복사합니다. */
+  var MORNING_POSTS_URL = 'https://textdb.dev/api/data/check10-morning-posts-b37601310b5f8a12';
+  var MORNING_STATE_URL = 'https://textdb.dev/api/data/check10-morning-state-cc7797353a3eaa33';
+  var MORNING_LS_KEY = 'check10-morning-state-v1';
+  var MORNING_IMG_BASE = (function () {
+    try { return location.href.replace(/[?#].*$/, '').replace(/[^\/]*$/, ''); } catch (e) { return 'https://rari1010-boop.github.io/Check10/'; }
+  })();
+  var morningPosts = [];
+  var morningOk = false;       /* true = 받음, 'err' = 실패 */
+  var morningFilter = 'all';
+  var morningState = { published: {}, deleted: {} };
+  var morningArmId = '', morningArmT = 0;
+  try {
+    var morningSaved = JSON.parse(window.localStorage.getItem(MORNING_LS_KEY) || 'null');
+    if (morningSaved && typeof morningSaved === 'object') {
+      morningState.published = (morningSaved.published && typeof morningSaved.published === 'object') ? morningSaved.published : {};
+      morningState.deleted = (morningSaved.deleted && typeof morningSaved.deleted === 'object') ? morningSaved.deleted : {};
+    }
+  } catch (e) {}
+
+  function morningJson(raw) {
+    var j = raw;
+    if (typeof j === 'string') { try { j = JSON.parse(j); } catch (e) { return null; } }
+    if (!j || typeof j !== 'object') return null;
+    if (typeof j.data === 'string') { try { j = JSON.parse(j.data); } catch (e) { return null; } }
+    else if (j.data && typeof j.data === 'object' && !isArr(j.data)) j = j.data;
+    return (j && typeof j === 'object') ? j : null;
+  }
+
+  function morningImgs(v) {
+    var out = [], i, it, u;
+    if (!isArr(v)) return out;
+    for (i = 0; i < v.length; i++) {
+      it = v[i];
+      if (typeof it === 'string') { u = trimStr(it); if (u) out.push({ label: '', url: u }); continue; }
+      if (!it || typeof it !== 'object') continue;
+      u = trimStr(it.url || it.src || it.href || '');
+      if (!u) continue;
+      out.push({ label: trimStr(it.label || it.name || it.caption || ''), url: u });
+    }
+    return out;
+  }
+
+  function morningPostNorm(d, i) {
+    if (!d || typeof d !== 'object') return null;
+    var id = trimStr(d.id) || ('mp-' + i);
+    var title = trimStr(d.title) || trimStr(d.blogTitle) || '(제목 없음)';
+    var body = (typeof d.blogBody === 'string') ? d.blogBody : ((typeof d.body === 'string') ? d.body : '');
+    var reels = (typeof d.reelsScript === 'string') ? d.reelsScript : ((typeof d.reels === 'string') ? d.reels : '');
+    return {
+      id: id,
+      date: trimStr(d.date),
+      badge: trimStr(d.badge),
+      title: title,
+      blogTitle: trimStr(d.blogTitle) || title,
+      blogBody: body,
+      reelsScript: reels,
+      reference: (typeof d.reference === 'string') ? d.reference : '',
+      sourceUrl: trimStr(d.sourceUrl || d.link || ''),
+      images: morningImgs(d.images),
+      published: !!d.published,
+      createdAt: trimStr(d.createdAt),
+      _i: i
+    };
+  }
+
+  function morningPostsParse(raw) {
+    var j = morningJson(raw);
+    if (!j) return null;
+    var list = isArr(j) ? j : (isArr(j.posts) ? j.posts : (isArr(j.items) ? j.items : null));
+    if (!list) return null;
+    var out = [], i, p;
+    for (i = 0; i < list.length; i++) {
+      p = morningPostNorm(list[i], i);
+      if (p) out.push(p);
+    }
+    return out;
+  }
+
+  function morningStateNorm(raw) {
+    var j = morningJson(raw);
+    if (!j) return null;
+    var pub = (j.published && typeof j.published === 'object' && !isArr(j.published)) ? j.published : {};
+    var del = (j.deleted && typeof j.deleted === 'object' && !isArr(j.deleted)) ? j.deleted : {};
+    return { published: pub, deleted: del };
+  }
+
+  function morningStateSaveLocal() {
+    try { window.localStorage.setItem(MORNING_LS_KEY, JSON.stringify(morningState)); } catch (e) {}
+  }
+
+  function morningStateMerge(remote) {
+    var changed = false, k, names = ['published', 'deleted'], mi, no, src, cur, at;
+    for (mi = 0; mi < names.length; mi++) {
+      no = names[mi];
+      src = remote[no] || {};
+      for (k in src) {
+        if (!Object.prototype.hasOwnProperty.call(src, k)) continue;
+        at = Number(src[k] && src[k].at) || 0;
+        cur = morningState[no][k];
+        if (!cur || (Number(cur.at) || 0) < at) {
+          morningState[no][k] = { at: at, on: src[k].on !== false };
+          changed = true;
+        }
+      }
+    }
+    if (changed) morningStateSaveLocal();
+    return changed;
+  }
+
+  function morningStatePush() {
+    try {
+      fetch(MORNING_STATE_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+        var rem = morningStateNorm(t) || { published: {}, deleted: {} };
+        var out = { published: {}, deleted: {} }, names = ['published', 'deleted'], mi, no, k, src, at;
+        for (mi = 0; mi < names.length; mi++) {
+          no = names[mi];
+          src = rem[no] || {};
+          for (k in src) if (Object.prototype.hasOwnProperty.call(src, k)) out[no][k] = { at: Number(src[k] && src[k].at) || 0, on: src[k].on !== false };
+          src = morningState[no] || {};
+          for (k in src) if (Object.prototype.hasOwnProperty.call(src, k)) {
+            at = Number(src[k] && src[k].at) || 0;
+            if (!out[no][k] || out[no][k].at < at) out[no][k] = { at: at, on: src[k].on !== false };
+          }
+        }
+        morningState = out; morningStateSaveLocal();
+        return fetch(MORNING_STATE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'check10-morning-state', data: { published: out.published, deleted: out.deleted, updatedAt: Date.now(), v: 1 } }) });
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function mpFind(id) {
+    for (var i = 0; i < morningPosts.length; i++) if (morningPosts[i].id === id) return morningPosts[i];
+    return null;
+  }
+
+  function mpIsPub(p) {
+    var st = morningState.published[p.id];
+    if (st) return st.on !== false;
+    return !!p.published;
+  }
+
+  function mpImgUrl(u) {
+    u = trimStr(u);
+    if (!u) return '';
+    if (/^https?:\/\//i.test(u) || u.indexOf('data:') === 0) return u;
+    return MORNING_IMG_BASE + u.replace(/^\/+/, '');
+  }
+
+  function mpSafeUrl(u) {
+    u = trimStr(u);
+    if (!u || /^\s*javascript:/i.test(u)) return '';
+    return u;
+  }
+
+  /* 가벼운 마크다운 → HTML (제목·목록·표·인용·코드·굵게). 모든 글자는 esc() 를 먼저 통과합니다. */
+  function mpInline(s) {
+    s = esc(s);
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+    return s;
+  }
+
+  function mpMd(src) {
+    var lines = String(src == null ? '' : src).replace(/\r/g, '').split('\n');
+    var out = [], i = 0, inCode = false, codeBuf = [], listBuf = [], tableBuf = [], paraBuf = [];
+    function flushList() {
+      if (!listBuf.length) return;
+      out.push('<ul><li>' + listBuf.join('</li><li>') + '</li></ul>');
+      listBuf = [];
+    }
+    function flushTable() {
+      if (!tableBuf.length) return;
+      var rows = [], ri, ci, cells, tag, h;
+      for (ri = 0; ri < tableBuf.length; ri++) {
+        if (ri === 1 && /^\s*\|?[\s:\-|]+\|?\s*$/.test(tableBuf[ri])) continue;
+        cells = tableBuf[ri].replace(/^\|/, '').replace(/\|$/, '').split('|');
+        tag = (rows.length === 0) ? 'th' : 'td';
+        h = '<tr>';
+        for (ci = 0; ci < cells.length; ci++) h += '<' + tag + '>' + mpInline(trimStr(cells[ci])) + '</' + tag + '>';
+        h += '</tr>';
+        rows.push(h);
+      }
+      if (rows.length) out.push('<table><tbody>' + rows.join('') + '</tbody></table>');
+      tableBuf = [];
+    }
+    function flushPara() {
+      if (!paraBuf.length) return;
+      out.push('<p>' + paraBuf.join('<br>') + '</p>');
+      paraBuf = [];
+    }
+    while (i < lines.length) {
+      var ln = lines[i];
+      if (/^\s*```/.test(ln)) {
+        if (!inCode) { flushList(); flushTable(); flushPara(); inCode = true; codeBuf = []; }
+        else { inCode = false; out.push('<pre>' + esc(codeBuf.join('\n')) + '</pre>'); }
+        i++; continue;
+      }
+      if (inCode) { codeBuf.push(ln); i++; continue; }
+      if (/^\s*\|.*\|\s*$/.test(ln)) { flushList(); flushPara(); tableBuf.push(trimStr(ln)); i++; continue; }
+      flushTable();
+      if (/^\s*$/.test(ln)) { flushList(); flushPara(); i++; continue; }
+      var hm = ln.match(/^\s*(#{1,4})\s+(.*)$/);
+      if (hm) { flushList(); flushPara(); out.push('<h' + hm[1].length + '>' + mpInline(hm[2]) + '</h' + hm[1].length + '>'); i++; continue; }
+      if (/^\s*(-{3,}|\*{3,})\s*$/.test(ln)) { flushList(); flushPara(); out.push('<hr>'); i++; continue; }
+      var bq = ln.match(/^\s*>\s?(.*)$/);
+      if (bq) { flushList(); flushPara(); out.push('<blockquote>' + mpInline(bq[1]) + '</blockquote>'); i++; continue; }
+      var lm = ln.match(/^\s*[-*•]\s+(.*)$/);
+      if (lm) { flushPara(); listBuf.push(mpInline(lm[1])); i++; continue; }
+      flushList();
+      paraBuf.push(mpInline(ln));
+      i++;
+    }
+    flushList(); flushTable(); flushPara();
+    if (inCode) out.push('<pre>' + esc(codeBuf.join('\n')) + '</pre>');
+    return out.join('');
+  }
+
+  function mpCardHtml(p) {
+    var pub = mpIsPub(p);
+    var imgs = p.images || [];
+    var i, iu, label, sub = [];
+    var html = '';
+    html += '<details class="mp-card' + (pub ? ' pub' : '') + '" data-mpid="' + esc(p.id) + '">';
+    html += '<summary>';
+    html += '<span class="mp-top">';
+    if (p.badge) html += '<span class="mp-badge">' + esc(p.badge) + '</span>';
+    if (p.date) html += '<span class="mp-date">' + esc(p.date) + '</span>';
+    html += '<span class="mp-state' + (pub ? ' pub' : '') + '">' + (pub ? '✅ 발행 완료' : '발행 전') + '</span>';
+    html += '</span>';
+    html += '<span class="mp-title">' + esc(p.title) + '</span>';
+    if (p.blogBody) sub.push('블로그 ' + String(p.blogBody.replace(/\s/g, '').length).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '자');
+    sub.push(p.reelsScript ? '릴스 시안 있음' : '릴스 시안 없음');
+    if (imgs.length) sub.push('이미지 ' + imgs.length + '장');
+    html += '<span class="mp-sub">' + esc(sub.join(' · ')) + '</span>';
+    html += '</summary>';
+
+    html += '<div class="mp-body">';
+    html += '<div class="mp-tabs" role="tablist">';
+    html += '<button type="button" class="mp-tab on" role="tab" aria-selected="true" data-mptab="blog">📝 블로그</button>';
+    html += '<button type="button" class="mp-tab" role="tab" aria-selected="false" data-mptab="reels">🎬 릴스</button>';
+    html += '</div>';
+
+    /* 📝 블로그 형태 */
+    html += '<div class="mp-pane" data-mppane="blog">';
+    html += '<div class="mp-label">블로그 제목</div>';
+    html += '<div class="mp-bt">' + esc(p.blogTitle) + '</div>';
+    html += '<button type="button" class="mp-btn solid" data-mpact="copyTitle">제목 복사</button>';
+    html += '<div class="mp-label">본문 전체</div>';
+    html += '<div class="mp-md">' + (p.blogBody ? mpMd(p.blogBody) : '<p>(본문이 비어 있어요)</p>') + '</div>';
+    html += '<button type="button" class="mp-btn solid" data-mpact="copyBody">본문 전체 복사</button>';
+    if (imgs.length) {
+      html += '<div class="mp-label">인포그래픽 · 상세 캡처 (' + imgs.length + '장) · 눌러서 크게 보기</div>';
+      html += '<div class="mp-thumbs">';
+      for (i = 0; i < imgs.length; i++) {
+        iu = mpImgUrl(imgs[i].url);
+        if (!iu) continue;
+        label = imgs[i].label || ((i + 1) + '번 이미지');
+        html += '<button type="button" class="mp-thumb" data-mpimg="' + esc(iu) + '" data-mplabel="' + esc(label) + '">';
+        html += '<img loading="lazy" src="' + esc(iu) + '" alt="' + esc(label) + '">';
+        html += '<span>' + esc(label) + '</span>';
+        html += '</button>';
+      }
+      html += '</div>';
+    }
+    if (mpSafeUrl(p.sourceUrl)) {
+      html += '<div class="mp-label">참고 링크</div>';
+      html += '<a class="mp-link" href="' + esc(mpSafeUrl(p.sourceUrl)) + '" target="_blank" rel="noopener noreferrer">' + esc(p.sourceUrl) + '</a>';
+    }
+    if (p.reference) {
+      html += '<details class="mp-ref"><summary>참고 메모 (발행 본문 아님) ▾</summary><div class="mp-md">' + mpMd(p.reference) + '</div></details>';
+    }
+    html += '</div>';
+
+    /* 🎬 릴스 형태 */
+    html += '<div class="mp-pane" data-mppane="reels" hidden>';
+    if (p.reelsScript) {
+      html += '<div class="mp-label">릴스 대본 · 첫 후킹 자막 · 컷별 구성 · 캡션·해시태그</div>';
+      html += '<div class="mp-md">' + mpMd(p.reelsScript) + '</div>';
+      html += '<button type="button" class="mp-btn solid" data-mpact="copyReels">릴스 대본·캡션 전체 복사</button>';
+    } else {
+      html += '<div class="mp-empty">릴스 시안 없음\n(2026-12-23 새벽 2시 루틴부터 블로그+릴스 세트 생성)</div>';
+    }
+    html += '</div>';
+
+    /* 공통: 발행 완료 체크 + 지우기(두 번 확인) */
+    html += '<div class="mp-foot">';
+    html += '<button type="button" class="mp-check' + (pub ? ' on' : '') + '" data-mpact="togglePub" aria-pressed="' + (pub ? 'true' : 'false') + '">' + (pub ? '✅ 발행 완료' : '발행 완료로 표시') + '</button>';
+    html += '<button type="button" class="mp-del" data-mpact="del">지우기</button>';
+    html += '</div>';
+    html += '</div></details>';
+    return html;
+  }
+
+  function mpSwitchTab(card, name) {
+    var tabs = card.querySelectorAll('.mp-tab'), panes = card.querySelectorAll('.mp-pane'), i, on;
+    for (i = 0; i < tabs.length; i++) {
+      on = tabs[i].getAttribute('data-mptab') === name;
+      tabs[i].classList.toggle('on', on);
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    for (i = 0; i < panes.length; i++) panes[i].hidden = panes[i].getAttribute('data-mppane') !== name;
+  }
+
+  function mpClosest(el, sel, root) {
+    while (el && el !== root) {
+      if (el.nodeType === 1 && el.matches && el.matches(sel)) return el;
+      el = el.parentNode;
+    }
+    return null;
+  }
+
+  function morningRender() {
+    var box = document.getElementById('morningList');
+    if (!box) return;
+    var all = [], i, p, pubN = 0, openN = 0;
+    for (i = 0; i < morningPosts.length; i++) {
+      p = morningPosts[i];
+      if (morningState.deleted[p.id]) continue;
+      all.push(p);
+    }
+    all.sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? 1 : -1;
+      return a._i - b._i;
+    });
+    for (i = 0; i < all.length; i++) { if (mpIsPub(all[i])) pubN++; else openN++; }
+    var tb = document.getElementById('tMorningN');
+    if (tb) tb.textContent = morningOk ? String(all.length) : '-';
+    var meta = document.getElementById('morningMeta');
+    if (meta) meta.textContent = all.length ? (all.length + '건 · 미발행 ' + openN + '건 · 발행 완료 ' + pubN + '건') : '';
+    var chips = document.querySelectorAll('#morningBar .app-chip');
+    for (i = 0; i < chips.length; i++) {
+      var f = chips[i].getAttribute('data-mfilter');
+      chips[i].classList.toggle('on', f === morningFilter);
+      chips[i].textContent = f === 'all' ? ('전체 ' + all.length) : (f === 'open' ? ('미발행 ' + openN) : ('발행 완료 ' + pubN));
+    }
+    if (!morningOk) { box.innerHTML = '<div class="mp-empty">새벽 포스팅을 불러오는 중…</div>'; return; }
+    if (morningOk === 'err') { box.innerHTML = '<div class="mp-empty">새벽 포스팅을 불러오지 못했어요.\n잠시 뒤 [새로고침]을 눌러 주세요.</div>'; return; }
+    var show = [];
+    for (i = 0; i < all.length; i++) {
+      p = all[i];
+      if (morningFilter === 'open' && mpIsPub(p)) continue;
+      if (morningFilter === 'pub' && !mpIsPub(p)) continue;
+      show.push(p);
+    }
+    if (!show.length) {
+      box.innerHTML = '<div class="mp-empty">' + (all.length ? '이 조건의 글이 없어요.' : '아직 올라온 새벽 포스팅이 없어요.') + '</div>';
+      return;
+    }
+    /* 펼쳐 둔 카드와 선택한 탭을 유지합니다. */
+    var opened = {}, tabsOn = {}, olds = box.querySelectorAll('.mp-card');
+    for (i = 0; i < olds.length; i++) {
+      var oid = olds[i].getAttribute('data-mpid');
+      if (olds[i].open) opened[oid] = true;
+      var ot = olds[i].querySelector('.mp-tab.on');
+      if (ot) tabsOn[oid] = ot.getAttribute('data-mptab');
+    }
+    var h = '';
+    for (i = 0; i < show.length; i++) h += mpCardHtml(show[i]);
+    box.innerHTML = h;
+    var news = box.querySelectorAll('.mp-card');
+    for (i = 0; i < news.length; i++) {
+      var nid = news[i].getAttribute('data-mpid');
+      if (opened[nid]) news[i].open = true;
+      if (tabsOn[nid] && tabsOn[nid] !== 'blog') mpSwitchTab(news[i], tabsOn[nid]);
+    }
+  }
+
+  function morningDisarm() {
+    morningArmId = '';
+    if (morningArmT) { clearTimeout(morningArmT); morningArmT = 0; }
+    var bs = document.querySelectorAll('#morningList .mp-del.armed'), i;
+    for (i = 0; i < bs.length; i++) { bs[i].classList.remove('armed'); bs[i].textContent = '지우기'; }
+  }
+
+  function mpTogglePub(p) {
+    var cur = mpIsPub(p);
+    morningState.published[p.id] = { at: Date.now(), on: !cur };
+    morningStateSaveLocal();
+    morningRender();
+    morningStatePush();
+    toast(!cur ? '발행 완료로 표시했어요' : '발행 전으로 되돌렸어요');
+  }
+
+  function mpDelete(p) {
+    morningState.deleted[p.id] = { at: Date.now() };
+    morningStateSaveLocal();
+    morningRender();
+    morningStatePush();
+    toast('새벽 포스팅 목록에서 지웠어요');
+  }
+
+  function mpDelTap(btn, p) {
+    if (morningArmId !== p.id) {
+      morningDisarm();
+      morningArmId = p.id;
+      btn.classList.add('armed');
+      btn.textContent = '한 번 더 누르면 지워요';
+      morningArmT = setTimeout(morningDisarm, 6000);
+      return;
+    }
+    morningDisarm();
+    mpDelete(p);
+  }
+
+  var mpImgView = document.getElementById('morningImgView');
+  function mpOpenImg(url, label) {
+    if (!mpImgView || !url) return;
+    var img = document.getElementById('miImg');
+    img.src = url; img.alt = label || '';
+    document.getElementById('miTitle').textContent = label || '이미지';
+    var op = document.getElementById('miOpen'); op.href = url;
+    var sv = document.getElementById('miSave');
+    sv.href = url;
+    sv.setAttribute('download', (label || 'image').replace(/[\\\/:*?"<>|]/g, '').trim().replace(/\s+/g, '-') + '.png');
+    mpImgView.classList.add('open');
+    mpImgView.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('locked');
+  }
+  function mpCloseImg() {
+    if (!mpImgView || !mpImgView.classList.contains('open')) return;
+    mpImgView.classList.remove('open');
+    mpImgView.setAttribute('aria-hidden', 'true');
+    if (!document.querySelector('.cand.open')) document.body.classList.remove('locked');
+  }
+
+  function morningLoad() {
+    try {
+      fetch(MORNING_POSTS_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+        var list = morningPostsParse(t);
+        if (list) { morningPosts = list; morningOk = true; }
+        else if (!morningOk) morningOk = 'err';
+        morningRender();
+      }).catch(function () { if (morningOk !== true) { morningOk = 'err'; morningRender(); } });
+      fetch(MORNING_STATE_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+        var rem = morningStateNorm(t);
+        if (rem && morningStateMerge(rem)) morningRender();
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  (function () {
+    var bar = document.getElementById('morningBar');
+    if (bar) bar.addEventListener('click', function (e) {
+      var el = mpClosest(e.target, '[data-mfilter]', bar);
+      if (!el) return;
+      morningFilter = el.getAttribute('data-mfilter') || 'all';
+      morningRender();
+    });
+    var rl = document.getElementById('morningReload');
+    if (rl) rl.addEventListener('click', function () { morningLoad(); toast('새벽 포스팅을 다시 불러왔어요'); });
+    var list = document.getElementById('morningList');
+    if (list) list.addEventListener('click', function (e) {
+      var card = mpClosest(e.target, '.mp-card', list);
+      if (!card) return;
+      var p = mpFind(card.getAttribute('data-mpid'));
+      if (!p) return;
+      var tab = mpClosest(e.target, '.mp-tab', card);
+      if (tab) { mpSwitchTab(card, tab.getAttribute('data-mptab')); return; }
+      var thumb = mpClosest(e.target, '.mp-thumb', card);
+      if (thumb) { mpOpenImg(thumb.getAttribute('data-mpimg'), thumb.getAttribute('data-mplabel')); return; }
+      var act = mpClosest(e.target, '[data-mpact]', card);
+      if (!act) return;
+      var a = act.getAttribute('data-mpact');
+      if (a === 'copyTitle') copyText(p.blogTitle || p.title, '블로그 제목을 복사했어요');
+      else if (a === 'copyBody') { if (!p.blogBody) { toast('복사할 본문이 없어요'); return; } copyText(p.blogBody, '블로그 본문을 복사했어요'); }
+      else if (a === 'copyReels') { if (!p.reelsScript) { toast('복사할 릴스 시안이 없어요'); return; } copyText(p.reelsScript, '릴스 대본을 복사했어요'); }
+      else if (a === 'togglePub') mpTogglePub(p);
+      else if (a === 'del') mpDelTap(act, p);
+    });
+  })();
+
+  if (mpImgView) {
+    mpImgView.addEventListener('click', function (e) {
+      var el = e.target;
+      while (el && el !== mpImgView && !(el.getAttribute && el.getAttribute('data-miclose'))) el = el.parentNode;
+      if (el && el !== mpImgView) mpCloseImg();
+    });
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') mpCloseImg(); });
+
   /* ── 시작 ───────────────────────────────── */
   document.getElementById('today').textContent = todayLabel();
   document.getElementById('verTag').textContent = '버전 ' + CHECK10_BUILD;
@@ -7109,6 +7683,7 @@ setTimeout(function () {
   draftApplyHidden();
   extDraftsLoad();
   draftHideLoad();
+  morningLoad();
 
   var dueToday = [];
   for (var i = 0; i < items.length; i++) {
