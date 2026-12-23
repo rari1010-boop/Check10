@@ -855,7 +855,7 @@ setTimeout(function () {
   </details>
 
   <details class="draftsec" id="paybackSec" aria-label="페이백 확인">
-    <summary>페이백 확인 11<small>포인트·환급 도착 추적 · 도착하면 체크</small></summary>
+    <summary>페이백 확인 12<small>포인트·환급 도착 추적 · 도착하면 체크</small></summary>
     <div class="pb-row" data-pb="pb-jjondigi">
       <input type="checkbox" aria-label="목포쫀디기 페이백 도착 확인">
       <span class="pb-main">
@@ -911,6 +911,14 @@ setTimeout(function () {
         <span class="pb-meta">리뷰플레이스 · 리뷰 등록 완료 (마감 12/17) · 12/21 적립 확인</span>
       </span>
       <span class="pb-amt">12,900P</span>
+    </div>
+    <div class="pb-row" data-pb="pb-meta-1796782117">
+      <input type="checkbox" aria-label="하루완도 특특대 전복 4~5미 페이백 도착 확인">
+      <span class="pb-main">
+        <span class="pb-item">하루완도 특특대 완도 전복 1kg · 4~5미</span>
+        <span class="pb-meta">메타체험단 · 12/23 업체 리뷰 URL 확인 · 포인트 적립 미확인</span>
+      </span>
+      <span class="pb-amt">100,000P</span>
     </div>
     <div class="pb-row" data-pb="pb-jeonbok">
       <input type="checkbox" aria-label="하루완도 전복 페이백 도착 확인">
@@ -6816,6 +6824,17 @@ setTimeout(function () {
           exist.review_complete_marker = src.review_complete_marker;
           exist.review_submitted_at = src.review_submitted_at;
           exist.published_url = src.published_url;
+          changed = true;
+        }
+        if (src.review_complete_marker === 'meta-1796782117-verified-20261223' && src.done === true &&
+            src.link === 'https://meta-chehumdan.com/campaign.php?cp_id=1796782117' && exist.link === src.link &&
+            title === '[하루완도] 특특대 완도 전복 1kg 활전복 4~5미' && exist.review_complete_marker !== src.review_complete_marker) {
+          var wandoReviewLine = '[리뷰 상태] 12/23 업체 리뷰 URL 확인 · 페이백 100,000P 적립 미확인';
+          if (String(exist.mission || '').indexOf(wandoReviewLine) === -1) {
+            exist.mission = wandoReviewLine + (exist.mission ? '\n\n' + exist.mission : '');
+          }
+          exist.done = true;
+          exist.review_complete_marker = src.review_complete_marker;
           changed = true;
         }
         var pairs = [
