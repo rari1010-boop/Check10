@@ -6411,6 +6411,7 @@ setTimeout(function () {
 
   /* ── 신청 현황: 신청 완료·결과 대기 목록 (사이트별), 체크 = 사용자가 표시 ───── */
   var APP_URL = 'https://textdb.dev/api/data/check10-app-a6dde9050bc31890';
+  var APP_OVERFLOW_URL = 'https://textdb.dev/api/data/check10-app-overflow-v1-b9323daee4cc490196dd217ad1b7f269';
   var app = null, appHidden = false, appView = 'site', appQuery = '';
   var CANCEL_URL = 'https://textdb.dev/api/data/check10-cancelreq-9d5d676aedf97aa6';
   var cancelReqs = {}, cancelMode = false, cancelSel = {};
@@ -6580,28 +6581,57 @@ setTimeout(function () {
     document.getElementById('appHide').textContent = appHidden ? '체크한 것 보이기' : '체크한 것 숨기기';
   }
 
-  function appLoad() {
-    try {
-      fetch(APP_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-        /* 저장소에 겉포장({name,data})이 빠진 채 들어와도 신청 현황이 비지 않도록 감싸 줍니다. */
-        app = (j && j.data) ? j : { name: 'check10-app-a6dde9050bc31890', data: (j && j.items) ? j : { items: [] } };
-        appRender(); render();
-      }).catch(function () {});
-    } catch (e) {}
+  /* Keep the existing records intact. Load new applications from a second document. */
+  var appWriteQueue = Promise.resolve();
+  async function appReadStore(url) {
+    var res = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw Error('app read ' + res.status);
+    var doc = await res.json();
+    var data = doc && doc.data ? doc.data : doc;
+    if (typeof data === 'string') data = JSON.parse(data);
+    if (!data || !Array.isArray(data.items)) throw Error('invalid application store');
+    return { name: doc.name || url.split('/').pop(), data: data };
   }
-
-  function appSave(msg) {
-    var mine = {};
-    (app.data.items || []).forEach(function (x) { mine[x.id] = !!x.checked; });
-    fetch(APP_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (fresh) {
-      var d = (fresh && fresh.data) ? fresh.data : ((fresh && fresh.items) ? fresh : {});
-      (d.items || []).forEach(function (x) { if (x.id in mine) x.checked = mine[x.id]; });
-      d.picksUpdatedAt = new Date().toISOString();
-      var doc = { name: (fresh && fresh.name) || 'check10-app-a6dde9050bc31890', data: d };
-      return fetch(APP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(doc) }).then(function (r) { if (!r.ok) throw new Error('save'); return doc; });
-    }).then(function (saved) {
-      app = saved; appRender(); toast(msg || '저장했어요');
-    }).catch(function () { toast('저장 실패 · 네트워크 확인 후 다시 눌러 주세요'); appLoad(); });
+  function appJoin(stores) {
+    var seen = new Set(stores[0].data.items.map(function (x) { return x && x.id; }).filter(Boolean));
+    var overflow = stores[1].data.items.filter(function (x) {
+      if (!x || !x.id || seen.has(x.id)) return false;
+      seen.add(x.id); return true;
+    });
+    var items = stores[0].data.items.concat(overflow);
+    return { name: stores[0].name, data: Object.assign({}, stores[0].data, { items: items }) };
+  }
+  function appReadAll() {
+    return Promise.all([appReadStore(APP_URL), appReadStore(APP_OVERFLOW_URL)]);
+  }
+  function appLoad() {
+    return appReadAll().then(function (stores) {
+      app = appJoin(stores); appRender(); render();
+    }).catch(function () { toast('신청 현황 일부를 불러오지 못했어요. 새로고침해 주세요.'); });
+  }
+  function appSave(msg, changes) {
+    var save = async function () {
+      var urls = [APP_URL, APP_OVERFLOW_URL];
+      for (var i = 0; i < urls.length; i++) {
+        var url = urls[i];
+        var doc = await appReadStore(url);
+        var touched = [];
+        doc.data.items.forEach(function (x) {
+          if (x.id && changes.has(x.id) && !!x.checked !== changes.get(x.id)) {
+            x.checked = changes.get(x.id); touched.push(x.id);
+          }
+        });
+        if (!touched.length) continue;
+        doc.data.picksUpdatedAt = new Date().toISOString();
+        var response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(doc) });
+        if (!response.ok) throw Error('app save ' + response.status);
+        var readback = await appReadStore(url);
+        if (!touched.every(function (id) { return readback.data.items.some(function (x) { return x.id === id && !!x.checked === changes.get(id); }); })) throw Error('app save confirmation');
+      }
+      app = appJoin(await appReadAll()); appRender(); toast(msg || '저장했어요');
+    };
+    appWriteQueue = appWriteQueue.then(save).catch(function () { toast('선택 저장을 확인하지 못했어요. 현황을 다시 불러옵니다.'); return appLoad(); });
+    return appWriteQueue;
   }
 
   document.getElementById('appList').addEventListener('change', function (e) {
@@ -6611,8 +6641,7 @@ setTimeout(function () {
     if (rid) { if (t.checked) cancelSel[rid] = true; else delete cancelSel[rid]; cancelBarUpdate(); appRender(); return; }
     var id = t.getAttribute('data-aid');
     if (!id) return;
-    (app.data.items || []).forEach(function (x) { if (x.id === id) x.checked = !!t.checked; });
-    appSave('체크 저장됨');
+    appSave('체크 저장됨', new Map([[id, !!t.checked]]));
   });
   document.getElementById('appBar').addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('[data-view]') : null;
@@ -6622,8 +6651,9 @@ setTimeout(function () {
   document.getElementById('appHide').addEventListener('click', function () { appHidden = !appHidden; appRender(); });
   document.getElementById('appNone').addEventListener('click', function () {
     if (!app) return;
-    (app.data.items || []).forEach(function (x) { x.checked = false; });
-    appSave('전체 해제');
+    var changes = new Map();
+    (app.data.items || []).forEach(function (x) { if (x.id) changes.set(x.id, false); });
+    appSave('전체 해제', changes);
   });
   document.getElementById('appReload').addEventListener('click', function () { appLoad(); cancelLoad(); toast('새로 불러왔어요'); });
   /* 취소요청하기: 기존 체크와 따로, 취소요청 전용 선택을 만들어 요청 기록(textdb)에 남깁니다. 사이트에서 실제로 취소하지는 않고, 기록은 우리 쪽에서 읽고 확인 후 진행합니다. */
