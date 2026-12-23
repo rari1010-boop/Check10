@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261223-01';
+var CHECK10_BUILD = '20261223-02';
 (function () {
   function chk() {
     try {
@@ -674,6 +674,9 @@ setTimeout(function () {
   .mp-fig-btn img{display:block; width:100%; max-width:100%; height:auto; background:var(--accent-soft);}
   .mp-figcap{font-size:11.5px; color:var(--ink-3); line-height:1.45; padding:5px 4px 0; text-align:center; word-break:keep-all; overflow-wrap:anywhere;}
   .mp-fig-miss{font-size:12px; color:var(--hot); background:var(--hot-soft); border-radius:8px; padding:6px 9px; margin:0 0 10px;}
+  .mp-vid-acts{display:flex; gap:8px; justify-content:center; max-width:360px; margin:0 auto 12px;}
+  .mp-vid-btn{flex:1 1 0; display:inline-flex; align-items:center; justify-content:center; font:inherit; font-size:13px; font-weight:700; padding:10px 6px; border-radius:10px; border:1px solid var(--accent); background:var(--card); color:var(--accent); text-decoration:none; cursor:pointer; -webkit-appearance:none; white-space:nowrap;}
+  .mp-vid-btn:active{transform:translateY(1px);}
   .mp-thumbs{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;}
   .mp-thumb{display:block; width:100%; padding:0; border:1px solid var(--line); border-radius:11px; overflow:hidden; background:var(--bg); cursor:pointer; -webkit-appearance:none; font:inherit;}
   .mp-thumb img{display:block; width:100%; aspect-ratio:1/1; object-fit:cover; background:var(--accent-soft);}
@@ -7279,7 +7282,8 @@ setTimeout(function () {
      · 발행 체크·지우기 : MORNING_STATE_URL  {"name":"...","data":{"published":{id:{at,on}},"deleted":{id:{at}},"updatedAt":...}}
        기기 localStorage(check10-morning-state-v1)와 같은 id는 더 최근(at) 것을 씁니다.
      카드 안에서 📝 블로그 본문([이미지: 파일명] 자리에 사진이 본문 순서대로 끼워짐)을 읽고,
-     그 바로 아래에 🎬 릴스 대본을 탭 없이 이어서 봅니다. 제목·본문·릴스 대본을 복사합니다. */
+     그 바로 아래에 🎬 릴스 대본을 탭 없이 이어서 봅니다. 제목·본문·릴스 대본을 복사합니다.
+     릴스 영상(.mp4) URL이 있으면 🎬 릴스 맨 위에 인라인 <video> 플레이어로 바로 재생합니다. */
   var MORNING_POSTS_URL = 'https://textdb.dev/api/data/check10-morning-posts-b37601310b5f8a12';
   var MORNING_STATE_URL = 'https://textdb.dev/api/data/check10-morning-state-cc7797353a3eaa33';
   var MORNING_LS_KEY = 'check10-morning-state-v1';
@@ -7336,6 +7340,7 @@ setTimeout(function () {
       blogTitle: trimStr(d.blogTitle) || title,
       blogBody: body,
       reelsScript: reels,
+      videoUrl: trimStr(d.videoUrl || d.video || d.reelsUrl || ''),
       reference: (typeof d.reference === 'string') ? d.reference : '',
       sourceUrl: trimStr(d.sourceUrl || d.link || ''),
       images: morningImgs(d.images),
@@ -7432,6 +7437,15 @@ setTimeout(function () {
     u = trimStr(u);
     if (!u || /^\s*javascript:/i.test(u)) return '';
     return u;
+  }
+
+  /* 릴스 영상 URL — p.videoUrl 이 있으면 그것, 없으면 reelsScript 안 첫 번째 https://…\.mp4 */
+  function mpVideoUrl(p) {
+    var v = mpSafeUrl(p && p.videoUrl ? p.videoUrl : '');
+    if (/^https?:\/\/[^\s<>"'`]+$/i.test(v) && /\.mp4(?:[?#]|$)/i.test(v)) return v;
+    var rs = (p && p.reelsScript) ? String(p.reelsScript) : '';
+    var m = rs.match(/https?:\/\/[^\s<>"'`)\]]+\.mp4(?:[?#][^\s<>"'`)\]]*)?/i);
+    return m ? mpSafeUrl(m[0]) : '';
   }
 
   /* 가벼운 마크다운 → HTML (제목·목록·표·인용·코드·굵게·링크). 모든 글자는 esc() 를 먼저 통과합니다. */
@@ -7617,11 +7631,25 @@ setTimeout(function () {
     /* 🎬 릴스 — 탭으로 숨기지 않고 블로그 본문 바로 아래에 이어서 보여 줍니다. */
     html += '<div class="mp-sec" data-mpsec="reels">';
     html += '<div class="mp-sec-h">🎬 릴스</div>';
+    var vid = mpVideoUrl(p);
+    if (vid) {
+      var poster = (imgs.length && mpImgUrl(imgs[0].url)) ? mpImgUrl(imgs[0].url) : '';
+      var vfile = vid.split(/[?#]/)[0].split('/').pop() || 'reels.mp4';
+      html += '<div class="mp-label">🎬 릴스 영상 · 바로 재생</div>';
+      html += '<video class="mp-vid" controls playsinline webkit-playsinline preload="metadata"'
+        + (poster ? ' poster="' + esc(poster) + '"' : '')
+        + ' src="' + esc(vid) + '"'
+        + ' style="width:100%; max-width:360px; margin:0 auto 10px; display:block; border-radius:14px; background:#000;"></video>';
+      html += '<div class="mp-vid-acts">'
+        + '<a class="mp-vid-btn" href="' + esc(vid) + '" target="_blank" rel="noopener">새 창에서 열기</a>'
+        + '<a class="mp-vid-btn" href="' + esc(vid) + '" download="' + esc(vfile) + '">영상 저장</a>'
+        + '</div>';
+    }
     if (p.reelsScript) {
       html += '<div class="mp-label">릴스 대본 · 첫 후킹 자막 · 컷별 구성 · 캡션·해시태그</div>';
       html += '<div class="mp-md">' + mpMd(p.reelsScript) + '</div>';
       html += '<button type="button" class="mp-btn solid" data-mpact="copyReels">릴스 대본·캡션 전체 복사</button>';
-    } else {
+    } else if (!vid) {
       html += '<div class="mp-empty">릴스 시안 없음\n(2026-12-23 새벽 2시 루틴부터 블로그+릴스 세트 생성)</div>';
     }
     html += '</div>';
