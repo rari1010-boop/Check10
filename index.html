@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261222-05-janki-complete';
+var CHECK10_BUILD = '20261223-01';
 (function () {
   function chk() {
     try {
@@ -645,31 +645,35 @@ setTimeout(function () {
   .mp-title{display:block; font-size:15.5px; font-weight:700; letter-spacing:-.025em; line-height:1.38; word-break:keep-all; overflow-wrap:anywhere;}
   .mp-sub{display:block; font-size:12px; color:var(--ink-3); margin-top:4px;}
   .mp-body{padding:0 12px 12px;}
-  .mp-tabs{display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; background:#EFEAE1; border-radius:13px; margin:2px 0 10px;}
-  .mp-tab{font:inherit; font-size:14.5px; font-weight:700; padding:12px 8px; border:0; border-radius:10px; background:transparent; color:var(--ink-2); cursor:pointer; -webkit-appearance:none;}
-  .mp-tab.on{background:var(--card); color:var(--accent); box-shadow:0 1px 3px rgba(30,35,32,.10);}
-  .mp-pane{display:block;}
-  .mp-pane[hidden]{display:none;}
+  .mp-sec{margin-top:2px;}
+  .mp-sec + .mp-sec{margin-top:16px; padding-top:14px; border-top:1px solid var(--line);}
+  .mp-sec-h{display:inline-flex; align-items:center; gap:5px; font-size:13px; font-weight:800; color:var(--accent); background:var(--accent-soft); border-radius:999px; padding:4px 11px; margin:0 0 4px; letter-spacing:-.01em;}
   .mp-label{font-size:12px; font-weight:700; color:var(--ink-3); margin:12px 0 5px; letter-spacing:-.01em;}
   .mp-bt{font-size:15px; font-weight:700; line-height:1.45; letter-spacing:-.02em; word-break:keep-all; overflow-wrap:anywhere; padding:11px 12px; border-radius:12px; background:var(--accent-soft); color:var(--ink);}
   .mp-btn{display:block; width:100%; font:inherit; font-size:15px; font-weight:700; padding:13px 12px; border-radius:12px; border:1px solid var(--accent); background:var(--card); color:var(--accent); cursor:pointer; margin-top:6px; -webkit-appearance:none;}
   .mp-btn.solid{background:var(--accent); color:#fff;}
   .mp-btn:active{transform:translateY(1px);}
-  .mp-md{font-size:14.5px; line-height:1.75; letter-spacing:-.01em; color:var(--ink); word-break:keep-all; overflow-wrap:anywhere; max-height:58vh; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:#FFFDF9;}
-  .mp-md h1,.mp-md h2{font-size:15.5px; font-weight:700; margin:14px 0 6px; line-height:1.4;}
-  .mp-md h3{font-size:14.5px; font-weight:700; margin:12px 0 5px;}
-  .mp-md h4{font-size:14px; font-weight:700; margin:10px 0 4px;}
+  .mp-md{font-size:15px; line-height:1.78; letter-spacing:-.01em; color:var(--ink); word-break:keep-all; overflow-wrap:anywhere; padding:12px 12px 4px; border:1px solid var(--line); border-radius:12px; background:#FFFDF9;}
+  .mp-md a{color:var(--accent); text-decoration:underline; word-break:break-all;}
+  .mp-md h1,.mp-md h2{font-size:16px; font-weight:700; margin:16px 0 7px; line-height:1.4;}
+  .mp-md h3{font-size:15px; font-weight:700; margin:14px 0 6px;}
+  .mp-md h4{font-size:14.5px; font-weight:700; margin:12px 0 5px;}
   .mp-md h1:first-child,.mp-md h2:first-child,.mp-md h3:first-child{margin-top:0;}
-  .mp-md p{margin:0 0 9px;}
-  .mp-md blockquote{margin:0 0 9px; padding:6px 10px; border-left:3px solid var(--accent); background:var(--accent-soft); border-radius:0 8px 8px 0; color:var(--ink-2);}
-  .mp-md ul{margin:0 0 9px; padding-left:18px;}
-  .mp-md li{margin:2px 0;}
-  .mp-md hr{border:0; border-top:1px solid var(--line); margin:12px 0;}
-  .mp-md pre{white-space:pre-wrap; word-break:break-word; background:#F4F1EA; border-radius:10px; padding:10px; font-family:inherit; font-size:13.5px; line-height:1.6; margin:0 0 9px;}
+  .mp-md p{margin:0 0 10px;}
+  .mp-md blockquote{margin:0 0 10px; padding:7px 10px; border-left:3px solid var(--accent); background:var(--accent-soft); border-radius:0 8px 8px 0; color:var(--ink-2);}
+  .mp-md ul{margin:0 0 10px; padding-left:18px;}
+  .mp-md li{margin:3px 0;}
+  .mp-md hr{border:0; border-top:1px solid var(--line); margin:14px 0;}
+  .mp-md pre{white-space:pre-wrap; word-break:break-word; background:#F4F1EA; border-radius:10px; padding:10px; font-family:inherit; font-size:13.5px; line-height:1.6; margin:0 0 10px;}
   .mp-md code{font-family:inherit; background:#F1EDE5; padding:0 3px; border-radius:4px;}
-  .mp-md table{border-collapse:collapse; width:100%; font-size:12.5px; margin:0 0 10px; display:block; overflow-x:auto;}
+  .mp-md table{border-collapse:collapse; width:100%; max-width:100%; font-size:12.5px; margin:0 0 10px; display:block; overflow-x:auto; -webkit-overflow-scrolling:touch;}
   .mp-md th,.mp-md td{border:1px solid var(--line); padding:5px 6px; text-align:left; vertical-align:top;}
   .mp-md th{background:var(--accent-soft); color:var(--accent); white-space:nowrap;}
+  .mp-fig{margin:2px 0 14px; padding:0;}
+  .mp-fig-btn{display:block; width:100%; padding:0; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--accent-soft); cursor:pointer; -webkit-appearance:none; -webkit-tap-highlight-color:transparent;}
+  .mp-fig-btn img{display:block; width:100%; max-width:100%; height:auto; background:var(--accent-soft);}
+  .mp-figcap{font-size:11.5px; color:var(--ink-3); line-height:1.45; padding:5px 4px 0; text-align:center; word-break:keep-all; overflow-wrap:anywhere;}
+  .mp-fig-miss{font-size:12px; color:var(--hot); background:var(--hot-soft); border-radius:8px; padding:6px 9px; margin:0 0 10px;}
   .mp-thumbs{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;}
   .mp-thumb{display:block; width:100%; padding:0; border:1px solid var(--line); border-radius:11px; overflow:hidden; background:var(--bg); cursor:pointer; -webkit-appearance:none; font:inherit;}
   .mp-thumb img{display:block; width:100%; aspect-ratio:1/1; object-fit:cover; background:var(--accent-soft);}
@@ -677,7 +681,7 @@ setTimeout(function () {
   .mp-link{display:block; font-size:12.5px; color:var(--accent); word-break:break-all; text-decoration:none; font-weight:600; padding:9px 10px; border-radius:10px; background:var(--accent-soft); margin-top:2px;}
   .mp-ref{margin-top:10px;}
   .mp-ref summary{font-size:12px; font-weight:700; color:var(--ink-3); cursor:pointer; padding:6px 0;}
-  .mp-ref .mp-md{margin-top:4px; max-height:40vh;}
+  .mp-ref .mp-md{margin-top:4px;}
   .mp-foot{display:flex; gap:6px; margin-top:12px; padding-top:10px; border-top:1px solid var(--line-soft);}
   .mp-foot .mp-check{flex:1; font:inherit; font-size:14.5px; font-weight:700; padding:13px 10px; border-radius:12px; border:1px solid var(--accent); background:var(--card); color:var(--accent); cursor:pointer; -webkit-appearance:none;}
   .mp-foot .mp-check.on{background:var(--accent); color:#fff;}
@@ -7274,7 +7278,8 @@ setTimeout(function () {
      · 글 목록  : MORNING_POSTS_URL  {"name":"...","data":{"posts":[{id,date,badge,title,blogTitle,blogBody,reelsScript,reference,sourceUrl,images:[{label,url}],published,createdAt}],"updatedAt":...}}
      · 발행 체크·지우기 : MORNING_STATE_URL  {"name":"...","data":{"published":{id:{at,on}},"deleted":{id:{at}},"updatedAt":...}}
        기기 localStorage(check10-morning-state-v1)와 같은 id는 더 최근(at) 것을 씁니다.
-     카드 안에서 📝 블로그 / 🎬 릴스 탭으로 나눠 보고, 제목·본문·릴스 대본을 복사합니다. */
+     카드 안에서 📝 블로그 본문([이미지: 파일명] 자리에 사진이 본문 순서대로 끼워짐)을 읽고,
+     그 바로 아래에 🎬 릴스 대본을 탭 없이 이어서 봅니다. 제목·본문·릴스 대본을 복사합니다. */
   var MORNING_POSTS_URL = 'https://textdb.dev/api/data/check10-morning-posts-b37601310b5f8a12';
   var MORNING_STATE_URL = 'https://textdb.dev/api/data/check10-morning-state-cc7797353a3eaa33';
   var MORNING_LS_KEY = 'check10-morning-state-v1';
@@ -7429,15 +7434,65 @@ setTimeout(function () {
     return u;
   }
 
-  /* 가벼운 마크다운 → HTML (제목·목록·표·인용·코드·굵게). 모든 글자는 esc() 를 먼저 통과합니다. */
+  /* 가벼운 마크다운 → HTML (제목·목록·표·인용·코드·굵게·링크). 모든 글자는 esc() 를 먼저 통과합니다. */
   function mpInline(s) {
     s = esc(s);
     s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+    s = s.replace(/https?:\/\/[^\s<]+/g, function (u) {
+      var tail = '';
+      var tm = u.match(/[.,;:]+$/);
+      if (tm) { tail = tm[0]; u = u.slice(0, u.length - tail.length); }
+      return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>' + tail;
+    });
     return s;
   }
 
-  function mpMd(src) {
+  /* [이미지: 파일명] 자리를 p.images 와 맞춰 본문 순서대로 사진을 끼워 넣습니다. */
+  function mpImgIndex(images) {
+    var map = {}, i, base;
+    for (i = 0; i < images.length; i++) {
+      if (!images[i] || !images[i].url) continue;
+      base = String(images[i].url).split(/[?#]/)[0].split('/').pop();
+      if (base) map[base.toLowerCase()] = i;
+      map[String(images[i].url).toLowerCase()] = i;
+    }
+    return map;
+  }
+  function mpFigHtml(images, idx, used) {
+    var it = images[idx], iu = mpImgUrl(it.url), label = it.label || ('사진 ' + (idx + 1) + '번');
+    if (used) used[idx] = true;
+    return '<figure class="mp-fig">'
+      + '<button type="button" class="mp-fig-btn" data-mpimg="' + esc(iu) + '" data-mplabel="' + esc(label) + '" aria-label="' + esc(label) + ' 크게 보기">'
+      + '<img loading="lazy" src="' + esc(iu) + '" alt="' + esc(label) + '">'
+      + '</button>'
+      + '<figcaption class="mp-figcap">' + esc(label) + ' · 눌러서 크게 보기</figcaption>'
+      + '</figure>';
+  }
+  function mpImgMarkers(line, ctx) {
+    var parts = [], re = /\[이미지\s*:\s*([^\]]+)\]/g, last = 0, m, name, low, idx, k;
+    while ((m = re.exec(line))) {
+      if (m.index > last) parts.push({ t: line.slice(last, m.index) });
+      name = trimStr(m[1]);
+      low = name.toLowerCase();
+      idx = -1;
+      if (ctx.imap[low] != null) idx = ctx.imap[low];
+      else {
+        k = low.split(/[?#]/)[0].split('/').pop();
+        if (ctx.imap[k] != null) idx = ctx.imap[k];
+        else {
+          for (k in ctx.imap) if (Object.prototype.hasOwnProperty.call(ctx.imap, k) && k.indexOf(low) >= 0) { idx = ctx.imap[k]; break; }
+        }
+      }
+      parts.push(idx >= 0 ? { i: idx } : { t: m[0] });
+      last = re.lastIndex;
+    }
+    if (!parts.length) return null;
+    if (last < line.length) parts.push({ t: line.slice(last) });
+    return parts;
+  }
+
+  function mpMd(src, ctx) {
     var lines = String(src == null ? '' : src).replace(/\r/g, '').split('\n');
     var out = [], i = 0, inCode = false, codeBuf = [], listBuf = [], tableBuf = [], paraBuf = [];
     function flushList() {
@@ -7473,6 +7528,18 @@ setTimeout(function () {
         i++; continue;
       }
       if (inCode) { codeBuf.push(ln); i++; continue; }
+      /* 본문 속 [이미지: 파일명] — 그 자리에 사진을 끼워 넣습니다. */
+      if (ctx && ln.indexOf('[이미지') >= 0) {
+        var mk = mpImgMarkers(ln, ctx);
+        if (mk) {
+          flushList(); flushTable(); flushPara();
+          for (var pi = 0; pi < mk.length; pi++) {
+            if (mk[pi].i != null) out.push(mpFigHtml(ctx.images, mk[pi].i, ctx.used));
+            else if (trimStr(mk[pi].t)) out.push('<p>' + mpInline(trimStr(mk[pi].t)) + '</p>');
+          }
+          i++; continue;
+        }
+      }
       if (/^\s*\|.*\|\s*$/.test(ln)) { flushList(); flushPara(); tableBuf.push(trimStr(ln)); i++; continue; }
       flushTable();
       if (/^\s*$/.test(ln)) { flushList(); flushPara(); i++; continue; }
@@ -7495,7 +7562,10 @@ setTimeout(function () {
   function mpCardHtml(p) {
     var pub = mpIsPub(p);
     var imgs = p.images || [];
-    var i, iu, label, sub = [];
+    var i, iu, label, sub = [], extra = [];
+    var ctx = { images: imgs, imap: mpImgIndex(imgs), used: {} };
+    var bodyHtml = p.blogBody ? mpMd(p.blogBody, ctx) : '';
+    for (i = 0; i < imgs.length; i++) if (!ctx.used[i] && mpImgUrl(imgs[i].url)) extra.push(i);
     var html = '';
     html += '<details class="mp-card' + (pub ? ' pub' : '') + '" data-mpid="' + esc(p.id) + '">';
     html += '<summary>';
@@ -7512,26 +7582,22 @@ setTimeout(function () {
     html += '</summary>';
 
     html += '<div class="mp-body">';
-    html += '<div class="mp-tabs" role="tablist">';
-    html += '<button type="button" class="mp-tab on" role="tab" aria-selected="true" data-mptab="blog">📝 블로그</button>';
-    html += '<button type="button" class="mp-tab" role="tab" aria-selected="false" data-mptab="reels">🎬 릴스</button>';
-    html += '</div>';
 
-    /* 📝 블로그 형태 */
-    html += '<div class="mp-pane" data-mppane="blog">';
+    /* 📝 블로그 — 본문 순서대로 사진이 끼워져 위→아래로 이어집니다. */
+    html += '<div class="mp-sec" data-mpsec="blog">';
+    html += '<div class="mp-sec-h">📝 블로그</div>';
     html += '<div class="mp-label">블로그 제목</div>';
     html += '<div class="mp-bt">' + esc(p.blogTitle) + '</div>';
     html += '<button type="button" class="mp-btn solid" data-mpact="copyTitle">제목 복사</button>';
-    html += '<div class="mp-label">본문 전체</div>';
-    html += '<div class="mp-md">' + (p.blogBody ? mpMd(p.blogBody) : '<p>(본문이 비어 있어요)</p>') + '</div>';
+    html += '<div class="mp-label">본문 전체 (' + (bodyHtml.split('class="mp-fig"').length - 1) + '장 사진 포함)</div>';
+    html += '<div class="mp-md">' + (p.blogBody ? bodyHtml : '<p>(본문이 비어 있어요)</p>') + '</div>';
     html += '<button type="button" class="mp-btn solid" data-mpact="copyBody">본문 전체 복사</button>';
-    if (imgs.length) {
-      html += '<div class="mp-label">인포그래픽 · 상세 캡처 (' + imgs.length + '장) · 눌러서 크게 보기</div>';
+    if (extra.length) {
+      html += '<div class="mp-label">' + (bodyHtml ? '본문에 없는 이미지' : '인포그래픽 · 상세 캡처') + ' (' + extra.length + '장) · 눌러서 크게 보기</div>';
       html += '<div class="mp-thumbs">';
-      for (i = 0; i < imgs.length; i++) {
-        iu = mpImgUrl(imgs[i].url);
-        if (!iu) continue;
-        label = imgs[i].label || ((i + 1) + '번 이미지');
+      for (i = 0; i < extra.length; i++) {
+        iu = mpImgUrl(imgs[extra[i]].url);
+        label = imgs[extra[i]].label || ((extra[i] + 1) + '번 이미지');
         html += '<button type="button" class="mp-thumb" data-mpimg="' + esc(iu) + '" data-mplabel="' + esc(label) + '">';
         html += '<img loading="lazy" src="' + esc(iu) + '" alt="' + esc(label) + '">';
         html += '<span>' + esc(label) + '</span>';
@@ -7548,8 +7614,9 @@ setTimeout(function () {
     }
     html += '</div>';
 
-    /* 🎬 릴스 형태 */
-    html += '<div class="mp-pane" data-mppane="reels" hidden>';
+    /* 🎬 릴스 — 탭으로 숨기지 않고 블로그 본문 바로 아래에 이어서 보여 줍니다. */
+    html += '<div class="mp-sec" data-mpsec="reels">';
+    html += '<div class="mp-sec-h">🎬 릴스</div>';
     if (p.reelsScript) {
       html += '<div class="mp-label">릴스 대본 · 첫 후킹 자막 · 컷별 구성 · 캡션·해시태그</div>';
       html += '<div class="mp-md">' + mpMd(p.reelsScript) + '</div>';
@@ -7566,16 +7633,6 @@ setTimeout(function () {
     html += '</div>';
     html += '</div></details>';
     return html;
-  }
-
-  function mpSwitchTab(card, name) {
-    var tabs = card.querySelectorAll('.mp-tab'), panes = card.querySelectorAll('.mp-pane'), i, on;
-    for (i = 0; i < tabs.length; i++) {
-      on = tabs[i].getAttribute('data-mptab') === name;
-      tabs[i].classList.toggle('on', on);
-      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
-    }
-    for (i = 0; i < panes.length; i++) panes[i].hidden = panes[i].getAttribute('data-mppane') !== name;
   }
 
   function mpClosest(el, sel, root) {
@@ -7624,13 +7681,11 @@ setTimeout(function () {
       box.innerHTML = '<div class="mp-empty">' + (all.length ? '이 조건의 글이 없어요.' : '아직 올라온 새벽 포스팅이 없어요.') + '</div>';
       return;
     }
-    /* 펼쳐 둔 카드와 선택한 탭을 유지합니다. */
-    var opened = {}, tabsOn = {}, olds = box.querySelectorAll('.mp-card');
+    /* 펼쳐 둔 카드를 유지합니다. */
+    var opened = {}, olds = box.querySelectorAll('.mp-card');
     for (i = 0; i < olds.length; i++) {
       var oid = olds[i].getAttribute('data-mpid');
       if (olds[i].open) opened[oid] = true;
-      var ot = olds[i].querySelector('.mp-tab.on');
-      if (ot) tabsOn[oid] = ot.getAttribute('data-mptab');
     }
     var h = '';
     for (i = 0; i < show.length; i++) h += mpCardHtml(show[i]);
@@ -7639,7 +7694,6 @@ setTimeout(function () {
     for (i = 0; i < news.length; i++) {
       var nid = news[i].getAttribute('data-mpid');
       if (opened[nid]) news[i].open = true;
-      if (tabsOn[nid] && tabsOn[nid] !== 'blog') mpSwitchTab(news[i], tabsOn[nid]);
     }
   }
 
@@ -7732,9 +7786,7 @@ setTimeout(function () {
       if (!card) return;
       var p = mpFind(card.getAttribute('data-mpid'));
       if (!p) return;
-      var tab = mpClosest(e.target, '.mp-tab', card);
-      if (tab) { mpSwitchTab(card, tab.getAttribute('data-mptab')); return; }
-      var thumb = mpClosest(e.target, '.mp-thumb', card);
+      var thumb = mpClosest(e.target, '[data-mpimg]', card);
       if (thumb) { mpOpenImg(thumb.getAttribute('data-mpimg'), thumb.getAttribute('data-mplabel')); return; }
       var act = mpClosest(e.target, '[data-mpact]', card);
       if (!act) return;
