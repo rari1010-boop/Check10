@@ -6777,6 +6777,15 @@ setTimeout(function () {
         if (titleKey(items[j].title) === key) { exist = items[j]; break; }
       }
       if (exist) {
+        if (src.id === 'win-ringble-287804-classic-falafel' && src.keywords_revision === 'ringble-287804-20261223' &&
+            src.link === 'https://www.ringble.co.kr/campaign/287804' && exist.link === src.link) {
+          var falafelKeywordLine = trimStr(src.keywords).split('\n').filter(function (line) { return line.indexOf('안내 키워드: ') === 0; })[0];
+          if (falafelKeywordLine && String(exist.keywords || '').split('\n').indexOf(falafelKeywordLine) < 0) {
+            exist.keywords = trimStr(exist.keywords) ? trimStr(exist.keywords) + '\n' + falafelKeywordLine : trimStr(src.keywords);
+            exist.keywords_revision = src.keywords_revision;
+            changed = true;
+          }
+        }
         if (src.id === 'win-meta-1797302156-honey-provisional' && src.winner_verified === true &&
             src.link === "https://meta-chehumdan.com/campaign.php?cp_id=1797302156" && exist.candidate_match_id === 'meta-1797302156' && exist.winner_verified === false) {
           if (exist.platform === "메타체험단 (선정 라운드 확인 전)") exist.platform = trimStr(src.platform);
