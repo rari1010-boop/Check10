@@ -866,7 +866,7 @@ setTimeout(function () {
   </details>
 
   <details class="draftsec" id="paybackSec" aria-label="페이백 확인">
-    <summary>페이백 확인 14<small>포인트·환급 도착 추적 · 도착하면 체크</small></summary>
+    <summary>페이백 확인 15<small>포인트·환급 도착 추적 · 도착하면 체크</small></summary>
     <div class="pb-row" data-pb="pb-jjondigi">
       <input type="checkbox" aria-label="목포쫀디기 페이백 도착 확인">
       <span class="pb-main">
@@ -911,15 +911,15 @@ setTimeout(function () {
       <input type="checkbox" aria-label="들판열매 햇사과 페이백 도착 확인">
       <span class="pb-main">
         <span class="pb-item">들판열매 햇사과 부사 2kg</span>
-        <span class="pb-meta">메타체험단 · 리뷰 12/8 등록 완료</span>
+        <span class="pb-meta">메타체험단 #1795164836 · 12/24 리뷰 접수·검수중, 미적립</span>
       </span>
-      <span class="pb-amt">14,500P + 포토리뷰 1,000P</span>
+      <span class="pb-amt">14,500P 예정</span>
     </div>
     <div class="pb-row" data-pb="pb-saejogae">
       <input type="checkbox" aria-label="한상수산 새조개 페이백 도착 확인">
       <span class="pb-main">
-        <span class="pb-item">한상수산 여수 새조개 250g</span>
-        <span class="pb-meta">메타체험단 · 12/14 제출 완료 · 포인트 적립 미확인</span>
+        <span class="pb-item">한상수산 여수 새조개</span>
+        <span class="pb-meta">메타체험단 #1794304028 · 리뷰 검수 완료 · 12/23 적립(공식 원장)</span>
       </span>
       <span class="pb-amt">28,800P</span>
     </div>
@@ -943,7 +943,7 @@ setTimeout(function () {
       <input type="checkbox" aria-label="하루완도 특특대 전복 4~5미 페이백 도착 확인">
       <span class="pb-main">
         <span class="pb-item">하루완도 특특대 완도 전복 1kg · 4~5미</span>
-        <span class="pb-meta">메타체험단 · 12/23 업체 리뷰 URL 확인 · 포인트 적립 미확인</span>
+        <span class="pb-meta">메타체험단 #1796782117 · 리뷰 검수 완료 · 12/23 적립(공식 원장)</span>
       </span>
       <span class="pb-amt">100,000P</span>
     </div>
@@ -967,9 +967,17 @@ setTimeout(function () {
       <input type="checkbox" aria-label="조이베리 딸기 페이백 도착 확인">
       <span class="pb-main">
         <span class="pb-item">푸룻해유 조이베리 딸기 400g</span>
-        <span class="pb-meta">메타체험단 · 리뷰 제출 완료·검수 대기 (12/10 등록) · 도착하면 체크</span>
+        <span class="pb-meta">메타체험단 #1795749630 · 12/24 리뷰 접수·검수중, 미적립</span>
       </span>
-      <span class="pb-amt">10,200P (주문금액 50%)</span>
+      <span class="pb-amt">10,200P 예정 (주문금액 50%)</span>
+    </div>
+    <div class="pb-row" data-pb="pb-meta-1794968008">
+      <input type="checkbox" aria-label="금결우돈 한돈 족구이 페이백 적립 확인">
+      <span class="pb-main">
+        <span class="pb-item">금결우돈 한돈 족구이 500g</span>
+        <span class="pb-meta">메타체험단 #1794968008 · 12/24 리뷰 접수·검수중, 미적립</span>
+      </span>
+      <span class="pb-amt">17,400P 예정</span>
     </div>
     <div class="pb-row" data-pb="pb-jeyuk">
       <input type="checkbox" aria-label="통대파 제육볶음 페이백 도착 확인">
@@ -979,6 +987,7 @@ setTimeout(function () {
       </span>
       <span class="pb-amt">17,840P</span>
     </div>
+    <p class="pb-meta" style="margin:10px 14px">메타체험단 · 12/23 200,000P 차감: 출금요청(공식 출금 내역), 계좌 입금 미확인</p>
   </details>
   <script>
   (function(){
@@ -987,7 +996,7 @@ setTimeout(function () {
     if(!sec) return;
     var state={};
     try{ state=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){}
-    var confirmedDates={'pb-jjondigi':'12/17','pb-cloud-macadamia':'12/11','pb-cartem':'12/17','pb-stylec-170845':'12/21','pb-chicaso':'12/18','pb-jeonbok':'12/22','pb-jeyuk':'12/18','pb-celltoderm':'12/14'};
+    var confirmedDates={'pb-jjondigi':'12/17','pb-cloud-macadamia':'12/11','pb-cartem':'12/17','pb-stylec-170845':'12/21','pb-chicaso':'12/18','pb-jeonbok':'12/22','pb-jeyuk':'12/18','pb-celltoderm':'12/14','pb-meta-1796782117':'12/23','pb-saejogae':'12/23'};
     var rows=sec.querySelectorAll('.pb-row');
     function paint(row){
       var id=row.getAttribute('data-pb');
@@ -4644,7 +4653,7 @@ setTimeout(function () {
   }
 
   function applyVerifiedReviewAuditDec24(card) {
-    var marker = 'official-review-payback-20261224';
+    var marker = 'official-review-payback-meta-20261224';
     if (!card || card.reviewAuditMarker === marker) return false;
     var link = String(card.link || '').trim();
     var cloud = card.platform === '클라우드리뷰' && link.match(/^https:\/\/(?:www\.)?cloudreview\.co\.kr\/app\/standalone\/(?:guide|campaign)\/([0-9a-f]+)(?:[/?#]|$)/i);
@@ -4674,6 +4683,21 @@ setTimeout(function () {
       memo = '12/24 구구다스 리뷰 등록완료. 17,500P 예정, 공식 원장 0P.';
     } else if (/^https?:\/\/(?:www\.)?allbarm\.com\/detail\.php\?number=8340(?:[&#]|$)/.test(link)) {
       memo = '12/18 올바른 베스트리뷰어 17,840P 적립. 15,040원은 구매가이며 지급액 아님.';
+    }
+    var metaNotes = {
+      'https://meta-chehumdan.com/campaign.php?cp_id=1796782117': '메타체험단 공식 검수 완료 · 12/23 100,000P 적립 확인',
+      'https://meta-chehumdan.com/campaign.php?cp_id=1794304028': '메타체험단 공식 검수 완료 · 12/23 28,800P 적립 확인',
+      'https://meta-chehumdan.com/campaign.php?cp_id=1795164836': '12/24 메타체험단 공식 리뷰 접수·검수중 · 14,500P 미적립',
+      'https://meta-chehumdan.com/campaign.php?cp_id=1795749630': '12/24 메타체험단 공식 리뷰 접수·검수중 · 10,200P 미적립',
+      'https://meta-chehumdan.com/campaign.php?cp_id=1794968008': '12/24 메타체험단 공식 리뷰 접수·검수중 · 17,400P 미적립'
+    };
+    if (Object.prototype.hasOwnProperty.call(metaNotes, link)) {
+      memo = metaNotes[link];
+      if (link.endsWith('1796782117') || link.endsWith('1794304028')) card.done = true;
+      if (link.endsWith('1796782117')) {
+        card.mission = String(card.mission || '').replaceAll("[리뷰 상태] 12/23 업체 리뷰 URL 확인 · 페이백 100,000P 적립 미확인", '[리뷰 상태] ' + memo);
+        card.memo = String(card.memo || '').replaceAll('100,000P 적립 미확인', '12/23 100,000P 적립 확인');
+      }
     }
     if (!memo) return false;
     if (String(card.memo || '').indexOf(memo) < 0) card.memo = (card.memo ? card.memo + '\n' : '') + memo;
@@ -6896,7 +6920,7 @@ setTimeout(function () {
         if (src.review_complete_marker === 'meta-1796782117-verified-20261223' && src.done === true &&
             src.link === 'https://meta-chehumdan.com/campaign.php?cp_id=1796782117' && exist.link === src.link &&
             title === '[하루완도] 특특대 완도 전복 1kg 활전복 4~5미' && exist.review_complete_marker !== src.review_complete_marker) {
-          var wandoReviewLine = '[리뷰 상태] 12/23 업체 리뷰 URL 확인 · 페이백 100,000P 적립 미확인';
+          var wandoReviewLine = '[리뷰 상태] 메타체험단 공식 검수 완료 · 12/23 100,000P 적립 확인';
           if (String(exist.mission || '').indexOf(wandoReviewLine) === -1) {
             exist.mission = wandoReviewLine + (exist.mission ? '\n\n' + exist.mission : '');
           }
