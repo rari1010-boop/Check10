@@ -895,9 +895,9 @@ setTimeout(function () {
       <input type="checkbox" aria-label="JW중외제약 액상철분 (쿠팡15차) 적립 확인">
       <span class="pb-main">
         <span class="pb-item">JW중외제약 액상철분 (쿠팡15차)</span>
-        <span class="pb-meta">구구다스 · 리뷰 등록완료 · 12/24 공식 원장 0P, 적립 미확인</span>
+        <span class="pb-meta">구구다스 · 리뷰 등록완료 · 12/24 적립 완료(12/25 공식 적립내역 확인)</span>
       </span>
-      <span class="pb-amt">17,500P 예정</span>
+      <span class="pb-amt">17,500P</span>
     </div>
     <div class="pb-row" data-pb="pb-kimchi-205139">
       <input type="checkbox" aria-label="다다한끼 묵은지김치찜 페이백 도착 확인">
@@ -1004,7 +1004,7 @@ setTimeout(function () {
     if(!sec) return;
     var state={};
     try{ state=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){}
-    var confirmedDates={'pb-jjondigi':'12/17','pb-cloud-macadamia':'12/11','pb-cartem':'12/17','pb-stylec-170845':'12/21','pb-chicaso':'12/18','pb-jeonbok':'12/22','pb-jeyuk':'12/18','pb-celltoderm':'12/14','pb-meta-1796782117':'12/23','pb-saejogae':'12/23'};
+    var confirmedDates={'pb-jjondigi':'12/17','pb-cloud-macadamia':'12/11','pb-cartem':'12/17','pb-stylec-170845':'12/21','pb-chicaso':'12/18','pb-jeonbok':'12/22','pb-jeyuk':'12/18','pb-celltoderm':'12/14','pb-meta-1796782117':'12/23','pb-saejogae':'12/23','pb-99das-iron':'12/24'};
     var rows=sec.querySelectorAll('.pb-row');
     function paint(row){
       var id=row.getAttribute('data-pb');
@@ -4664,6 +4664,11 @@ setTimeout(function () {
 
   function applyVerifiedReviewAuditDec24(card) {
     var marker = 'official-review-payback-meta-20261224';
+    if (card && card.link === 'https://99das.com/amz/my/amzMySlctnCmpn.do' && card.title === 'JW중외제약 액상철분 아기/어린이 (쿠팡15차)' && String(card.memo || '').indexOf('12/24 구구다스 리뷰 등록완료. 17,500P 예정, 공식 원장 0P.') >= 0) {
+      card.memo = String(card.memo).replaceAll('12/24 구구다스 리뷰 등록완료. 17,500P 예정, 공식 원장 0P.', '구구다스 리뷰 등록완료. 12/24 17,500P 적립 완료(12/25 공식 적립내역 확인).');
+      card.reviewAuditMarker = marker;
+      return true;
+    }
     if (!card || card.reviewAuditMarker === marker) return false;
     var link = String(card.link || '').trim();
     var cloud = card.platform === '클라우드리뷰' && link.match(/^https:\/\/(?:www\.)?cloudreview\.co\.kr\/app\/standalone\/(?:guide|campaign)\/([0-9a-f]+)(?:[/?#]|$)/i);
@@ -4690,7 +4695,7 @@ setTimeout(function () {
     } else if (link === 'https://chvu.co.kr/campaign/205139') {
       memo = '12/24 체험뷰 리뷰 제출 확인, 광고주 확인 대기. 15,000P 예정, 현재 적립 0P.';
     } else if (link === 'https://99das.com/amz/my/amzMySlctnCmpn.do' && card.title === 'JW중외제약 액상철분 아기/어린이 (쿠팡15차)') {
-      memo = '12/24 구구다스 리뷰 등록완료. 17,500P 예정, 공식 원장 0P.';
+      memo = '구구다스 리뷰 등록완료. 12/24 17,500P 적립 완료(12/25 공식 적립내역 확인).';
     } else if (/^https?:\/\/(?:www\.)?allbarm\.com\/detail\.php\?number=8340(?:[&#]|$)/.test(link)) {
       memo = '12/18 올바른 베스트리뷰어 17,840P 적립. 15,040원은 구매가이며 지급액 아님.';
     }
