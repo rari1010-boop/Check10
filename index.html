@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261225-01';
+var CHECK10_BUILD = '20261226-01';
 (function () {
   function chk() {
     try {
@@ -28,6 +28,7 @@ var CHECK10_BUILD = '20261225-01';
     } catch (e) {}
   }
   window.addEventListener('load', chk);
+  window.addEventListener('pageshow', function (e) { if (e && e.persisted) chk(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) chk(); });
 })();
 
@@ -642,10 +643,11 @@ setTimeout(function () {
   .mp-date{font-size:11.5px; color:var(--ink-3); font-weight:600;}
   .mp-state{font-size:11.5px; font-weight:700; padding:2px 9px; border-radius:999px; background:var(--line-soft); color:var(--ink-2); margin-left:auto; white-space:nowrap;}
   .mp-state.pub{background:var(--accent-soft); color:var(--accent);}
-  .mp-state-wrap{margin-left:auto; display:inline-flex; align-items:center; gap:6px;}
+  .mp-state-wrap{margin-left:auto; display:inline-flex; align-items:center; gap:6px; flex-shrink:0;}
   .mp-state-wrap .mp-state{margin-left:0;}
-  .mp-qdel{font:inherit; font-size:12px; font-weight:700; line-height:1; min-height:32px; padding:7px 12px; border-radius:999px; border:1px solid rgba(201,72,31,.45); background:#fff; color:var(--hot); cursor:pointer; -webkit-appearance:none; white-space:nowrap; display:inline-flex; align-items:center;}
-  .mp-qdel:active{background:var(--hot-soft);}
+  .mp-qdel{flex:0 0 auto; font:inherit; font-size:13px; font-weight:800; line-height:1; min-height:36px; padding:0 14px; border-radius:999px; border:1px solid #D33A2C; background:#D33A2C; color:#fff; cursor:pointer; -webkit-appearance:none; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 1px 3px rgba(211,58,44,.28);}
+  .mp-qdel:active{background:#AE2A1E; border-color:#AE2A1E;}
+  .mp-qdel:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
   .mp-title{display:block; font-size:15.5px; font-weight:700; letter-spacing:-.025em; line-height:1.38; word-break:keep-all; overflow-wrap:anywhere;}
   .mp-sub{display:block; font-size:12px; color:var(--ink-3); margin-top:4px;}
   .mp-body{padding:0 12px 12px;}
@@ -7696,7 +7698,7 @@ setTimeout(function () {
     if (p.date) html += '<span class="mp-date">' + esc(p.date) + '</span>';
     html += '<span class="mp-state-wrap">';
     html += '<span class="mp-state' + (pub ? ' pub' : '') + '">' + (pub ? '✅ 발행 완료' : '발행 전') + '</span>';
-    if (pub) html += '<button type="button" class="mp-qdel" data-mpact="qdel" aria-label="이 발행 완료 글 삭제">삭제</button>';
+    html += '<button type="button" class="mp-qdel" data-mpact="qdel" aria-label="이 글 삭제">삭제</button>';
     html += '</span>';
     html += '</span>';
     html += '<span class="mp-title">' + esc(p.title) + '</span>';
@@ -7861,7 +7863,7 @@ setTimeout(function () {
   }
 
   function mpDelConfirm(p) {
-    if (!window.confirm('이 발행 완료 글을 삭제할까요?')) return;
+    if (!window.confirm('이 글을 삭제할까요?')) return;
     mpDelete(p);
   }
 
@@ -7925,7 +7927,7 @@ setTimeout(function () {
     var rl = document.getElementById('morningReload');
     if (rl) rl.addEventListener('click', function () { morningLoad(); toast('새벽 포스팅을 다시 불러왔어요'); });
     var list = document.getElementById('morningList');
-    /* 목록 카드 오른쪽 [삭제] — 발행 완료 글만. 카드가 열리지 않게 캡처 단계에서 먼저 받습니다. */
+    /* 목록 카드 오른쪽 [삭제] — 발행 전·발행 완료 모든 카드. 카드가 열리지 않게 캡처 단계에서 먼저 받습니다. */
     if (list) list.addEventListener('click', function (e) {
       var qb = mpClosest(e.target, '.mp-qdel', list);
       if (!qb) return;
@@ -7934,7 +7936,7 @@ setTimeout(function () {
       var qcard = mpClosest(qb, '.mp-card', list);
       if (!qcard) return;
       var qp = mpFind(qcard.getAttribute('data-mpid'));
-      if (!qp || !mpIsPub(qp)) return;
+      if (!qp) return;
       mpDelConfirm(qp);
     }, true);
     if (list) list.addEventListener('click', function (e) {
