@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261227-01';
+var CHECK10_BUILD = '20261227-02';
 (function () {
   function chk() {
     try {
@@ -7457,6 +7457,7 @@ setTimeout(function () {
       blogBody: body,
       reelsScript: reels,
       videoUrl: trimStr(d.videoUrl || d.video || d.reelsUrl || ''),
+      posterUrl: trimStr(d.posterUrl || d.poster || ''),
       reference: (typeof d.reference === 'string') ? d.reference : '',
       sourceUrl: trimStr(d.sourceUrl || d.link || ''),
       images: morningImgs(d.images),
@@ -7728,7 +7729,7 @@ setTimeout(function () {
     /* 🎬 릴스 영상 — 카드를 펼치자마자 보이도록 맨 위에 둡니다 (2026-12-27). */
     var vid = mpVideoUrl(p);
     if (vid) {
-      var poster = (imgs.length && mpImgUrl(imgs[0].url)) ? mpImgUrl(imgs[0].url) : '';
+      var poster = mpSafeUrl(p.posterUrl) ? mpImgUrl(p.posterUrl) : ((imgs.length && mpImgUrl(imgs[0].url)) ? mpImgUrl(imgs[0].url) : '');
       var vfile = vid.split(/[?#]/)[0].split('/').pop() || 'reels.mp4';
       html += '<div class="mp-sec mp-sec-video" data-mpsec="video">';
       html += '<div class="mp-sec-h">🎬 릴스 영상 · 바로 재생</div>';
