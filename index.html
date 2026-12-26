@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261226-01';
+var CHECK10_BUILD = '20261227-01';
 (function () {
   function chk() {
     try {
@@ -675,12 +675,18 @@ setTimeout(function () {
   .mp-md table{border-collapse:collapse; width:100%; max-width:100%; font-size:12.5px; margin:0 0 10px; display:block; overflow-x:auto; -webkit-overflow-scrolling:touch;}
   .mp-md th,.mp-md td{border:1px solid var(--line); padding:5px 6px; text-align:left; vertical-align:top;}
   .mp-md th{background:var(--accent-soft); color:var(--accent); white-space:nowrap;}
+  .mp-md ul.mp-tasks{list-style:none; padding-left:0; margin:2px 0 14px;}
+  .mp-md ul.mp-tasks li{position:relative; padding-left:42px; font-size:19px; font-weight:800; line-height:1.5; letter-spacing:-.02em; color:var(--ink); margin:10px 0; word-break:keep-all;}
+  .mp-md ul.mp-tasks li::before{content:"\2610"; position:absolute; left:0; top:-1px; font-size:25px; line-height:1.32; color:var(--accent);}
+  .mp-md ul.mp-tasks li strong{font-weight:900;}
   .mp-fig{margin:2px 0 14px; padding:0;}
   .mp-fig-btn{display:block; width:100%; padding:0; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--accent-soft); cursor:pointer; -webkit-appearance:none; -webkit-tap-highlight-color:transparent;}
   .mp-fig-btn img{display:block; width:100%; max-width:100%; height:auto; background:var(--accent-soft);}
   .mp-figcap{font-size:11.5px; color:var(--ink-3); line-height:1.45; padding:5px 4px 0; text-align:center; word-break:keep-all; overflow-wrap:anywhere;}
   .mp-fig-miss{font-size:12px; color:var(--hot); background:var(--hot-soft); border-radius:8px; padding:6px 9px; margin:0 0 10px;}
-  .mp-vid-acts{display:flex; gap:8px; justify-content:center; max-width:360px; margin:0 auto 12px;}
+  .mp-vid{display:block; width:100%; max-width:320px; aspect-ratio:9/16; height:auto; margin:4px auto 10px; border-radius:14px; background:#000;}
+  .mp-vid-acts{display:flex; gap:8px; justify-content:center; max-width:320px; margin:0 auto 12px;}
+  .mp-sec-video{margin-top:2px; margin-bottom:4px;}
   .mp-vid-btn{flex:1 1 0; display:inline-flex; align-items:center; justify-content:center; font:inherit; font-size:13px; font-weight:700; padding:10px 6px; border-radius:10px; border:1px solid var(--accent); background:var(--card); color:var(--accent); text-decoration:none; cursor:pointer; -webkit-appearance:none; white-space:nowrap;}
   .mp-vid-btn:active{transform:translateY(1px);}
   .mp-thumbs{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;}
@@ -7618,11 +7624,11 @@ setTimeout(function () {
 
   function mpMd(src, ctx) {
     var lines = String(src == null ? '' : src).replace(/\r/g, '').split('\n');
-    var out = [], i = 0, inCode = false, codeBuf = [], listBuf = [], tableBuf = [], paraBuf = [];
+    var out = [], i = 0, inCode = false, codeBuf = [], listBuf = [], listTask = false, tableBuf = [], paraBuf = [];
     function flushList() {
       if (!listBuf.length) return;
-      out.push('<ul><li>' + listBuf.join('</li><li>') + '</li></ul>');
-      listBuf = [];
+      out.push('<ul' + (listTask ? ' class="mp-tasks"' : '') + '>' + listBuf.join('') + '</ul>');
+      listBuf = []; listTask = false;
     }
     function flushTable() {
       if (!tableBuf.length) return;
@@ -7673,7 +7679,13 @@ setTimeout(function () {
       var bq = ln.match(/^\s*>\s?(.*)$/);
       if (bq) { flushList(); flushPara(); out.push('<blockquote>' + mpInline(bq[1]) + '</blockquote>'); i++; continue; }
       var lm = ln.match(/^\s*[-*•]\s+(.*)$/);
-      if (lm) { flushPara(); listBuf.push(mpInline(lm[1])); i++; continue; }
+      if (lm) {
+        flushPara();
+        var ltxt = lm[1], cbm = ltxt.match(/^\[([ xX\u2713\u2714]?)\]\s*(.*)$/);
+        if (cbm) { listTask = true; listBuf.push('<li class="mp-task">' + mpInline(cbm[2]) + '</li>'); }
+        else { listBuf.push('<li>' + mpInline(ltxt) + '</li>'); }
+        i++; continue;
+      }
       flushList();
       paraBuf.push(mpInline(ln));
       i++;
@@ -7703,12 +7715,32 @@ setTimeout(function () {
     html += '</span>';
     html += '<span class="mp-title">' + esc(p.title) + '</span>';
     if (p.blogBody) sub.push('블로그 ' + String(p.blogBody.replace(/\s/g, '').length).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '자');
-    sub.push(p.reelsScript ? '릴스 시안 있음' : '릴스 시안 없음');
+    var hasVid = !!mpVideoUrl(p);
+    if (hasVid) sub.push('🎬 릴스 영상');
+    if (p.reelsScript) sub.push('릴스 시안 있음');
+    if (!hasVid && !p.reelsScript) sub.push('릴스 시안 없음');
     if (imgs.length) sub.push('이미지 ' + imgs.length + '장');
     html += '<span class="mp-sub">' + esc(sub.join(' · ')) + '</span>';
     html += '</summary>';
 
     html += '<div class="mp-body">';
+
+    /* 🎬 릴스 영상 — 카드를 펼치자마자 보이도록 맨 위에 둡니다 (2026-12-27). */
+    var vid = mpVideoUrl(p);
+    if (vid) {
+      var poster = (imgs.length && mpImgUrl(imgs[0].url)) ? mpImgUrl(imgs[0].url) : '';
+      var vfile = vid.split(/[?#]/)[0].split('/').pop() || 'reels.mp4';
+      html += '<div class="mp-sec mp-sec-video" data-mpsec="video">';
+      html += '<div class="mp-sec-h">🎬 릴스 영상 · 바로 재생</div>';
+      html += '<video class="mp-vid" controls playsinline webkit-playsinline preload="metadata"'
+        + (poster ? ' poster="' + esc(poster) + '"' : '')
+        + ' src="' + esc(vid) + '"></video>';
+      html += '<div class="mp-vid-acts">'
+        + '<a class="mp-vid-btn" href="' + esc(vid) + '" target="_blank" rel="noopener">새 창에서 열기</a>'
+        + '<a class="mp-vid-btn" href="' + esc(vid) + '" download="' + esc(vfile) + '">영상 저장</a>'
+        + '</div>';
+      html += '</div>';
+    }
 
     /* 📝 블로그 — 본문 순서대로 사진이 끼워져 위→아래로 이어집니다. */
     html += '<div class="mp-sec" data-mpsec="blog">';
@@ -7744,20 +7776,6 @@ setTimeout(function () {
     /* 🎬 릴스 — 탭으로 숨기지 않고 블로그 본문 바로 아래에 이어서 보여 줍니다. */
     html += '<div class="mp-sec" data-mpsec="reels">';
     html += '<div class="mp-sec-h">🎬 릴스</div>';
-    var vid = mpVideoUrl(p);
-    if (vid) {
-      var poster = (imgs.length && mpImgUrl(imgs[0].url)) ? mpImgUrl(imgs[0].url) : '';
-      var vfile = vid.split(/[?#]/)[0].split('/').pop() || 'reels.mp4';
-      html += '<div class="mp-label">🎬 릴스 영상 · 바로 재생</div>';
-      html += '<video class="mp-vid" controls playsinline webkit-playsinline preload="metadata"'
-        + (poster ? ' poster="' + esc(poster) + '"' : '')
-        + ' src="' + esc(vid) + '"'
-        + ' style="width:100%; max-width:360px; margin:0 auto 10px; display:block; border-radius:14px; background:#000;"></video>';
-      html += '<div class="mp-vid-acts">'
-        + '<a class="mp-vid-btn" href="' + esc(vid) + '" target="_blank" rel="noopener">새 창에서 열기</a>'
-        + '<a class="mp-vid-btn" href="' + esc(vid) + '" download="' + esc(vfile) + '">영상 저장</a>'
-        + '</div>';
-    }
     if (p.reelsScript) {
       html += '<div class="mp-label">릴스 대본 · 첫 후킹 자막 · 컷별 구성 · 캡션·해시태그</div>';
       html += '<div class="mp-md">' + mpMd(p.reelsScript) + '</div>';
