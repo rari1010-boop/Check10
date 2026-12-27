@@ -13,7 +13,7 @@
 <meta name="format-detection" content="telephone=no">
 <script>document.documentElement.className += ' js';</script>
 <script>
-var CHECK10_BUILD = '20261227-05';
+var CHECK10_BUILD = '20261227-06';
 (function () {
   function chk() {
     try {
@@ -6928,6 +6928,13 @@ setTimeout(function () {
         if (titleKey(items[j].title) === key) { exist = items[j]; break; }
       }
       if (exist) {
+        // 2026-12-27 쇼슈겐 리뷰 마감 정정(12/31 → 1/1): 이미 내려받은 카드에도 한 번만 반영
+        if (src.due_revision === 'shoshugen-20261227' && exist.link === src.link && exist.due_revision !== src.due_revision) {
+          if (exist.due === '2026-12-31') exist.due = normDate(src.due);
+          exist.mission = String(exist.mission || '').replace('12/17~12/31', '12/18~1/1');
+          exist.due_revision = src.due_revision;
+          changed = true;
+        }
         if (src.id === 'win-ringble-287804-classic-falafel' && src.keywords_revision === 'ringble-287804-20261223' &&
             src.link === 'https://www.ringble.co.kr/campaign/287804' && exist.link === src.link) {
           var falafelKeywordLine = trimStr(src.keywords).split('\n').filter(function (line) { return line.indexOf('안내 키워드: ') === 0; })[0];
