@@ -6379,7 +6379,7 @@ setTimeout(function () {
     if (candSort === 'due') pairs.sort(function (a, b) { return (dueKey(a[0].due) - dueKey(b[0].due)) || (sweepKey(a[0].site) - sweepKey(b[0].site)) || (a[1] - b[1]); });
     else if (candSort === 'new') pairs.sort(function (a, b) { return b[1] - a[1]; });
     else pairs.sort(function (a, b) { return (sweepKey(a[0].site) - sweepKey(b[0].site)) || (a[1] - b[1]); });
-    var pinIds = ["stylec-172682", "revu-1453426", "creplanet-01a23fdd-3aca-7380-8126-82727566efb5", "stylec-172083", "seoulouba-440185", "modan-3404", "popomon-352135", "blogdex-qFpanTt9ci", "seoulouba-441737"];
+    var pinIds = ["stylec-172682", "revu-1453426", "creplanet-01a23fdd-3aca-7380-8126-82727566efb5", "stylec-172083", "seoulouba-440185", "modan-3404", "popomon-352135", "blogdex-qFpanTt9ci", "dailyview-1798003659", "seoulouba-441737"];
     var pinned = [], rest = [];
     pairs.forEach(function (p) {
       var rank = pinIds.indexOf(String(p[0].id));
