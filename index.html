@@ -6275,12 +6275,21 @@ setTimeout(function () {
     return result;
   }
   async function candRead() {
-    if (CAND_V2_MANIFEST) return Check10CandidateStore.load(CAND_V2_MANIFEST);
-    var r = await fetch(CAND_URL + '?t=' + Date.now(), {cache:'no-store'});
-    if (!r.ok) throw Error('Candidate read: ' + r.status);
-    var j = await r.json();
-    if (!j || !j.data || !Array.isArray(j.data.items)) throw Error('Invalid candidates');
-    return j;
+    var lastErr = null;
+    for (var attempt = 0; attempt < 3; attempt++) {
+      try {
+        if (CAND_V2_MANIFEST) return await Check10CandidateStore.load(CAND_V2_MANIFEST);
+        var r = await fetch(CAND_URL + '?t=' + Date.now(), {cache:'no-store'});
+        if (!r.ok) throw Error('Candidate read: ' + r.status);
+        var j = await r.json();
+        if (!j || !j.data || !Array.isArray(j.data.items)) throw Error('Invalid candidates');
+        return j;
+      } catch (e) {
+        lastErr = e;
+        if (attempt < 2) await new Promise(function (res) { setTimeout(res, 400 * (attempt + 1)); });
+      }
+    }
+    throw lastErr;
   }
   var candSort = 'default';
   try { var cs0 = localStorage.getItem('check10-cand-sort'); if (cs0 === 'due' || cs0 === 'new') candSort = cs0; } catch (e0) {}
