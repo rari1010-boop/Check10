@@ -6945,6 +6945,13 @@ setTimeout(function () {
           exist.due_revision = src.due_revision;
           changed = true;
         }
+        // 2026-12-28 제주담음 드립커피 발행(20:58) 기록: 이미 내려받은 카드에도 [발행] 줄을 한 번만 붙입니다.
+        if (src.publish_revision === 'jejudamum-20261228' && exist.link === src.link && exist.publish_revision !== src.publish_revision) {
+          var jejuPubLine = '[발행] 네이버 블로그 발행 완료 (2026-12-28 20:58): https://blog.naver.com/dkfrhtlvek21/224534367285';
+          if (String(exist.mission || '').indexOf(jejuPubLine) < 0) { exist.mission = jejuPubLine + '\n' + String(exist.mission || ''); }
+          exist.publish_revision = src.publish_revision;
+          changed = true;
+        }
         if (src.id === 'win-ringble-287804-classic-falafel' && src.keywords_revision === 'ringble-287804-20261223' &&
             src.link === 'https://www.ringble.co.kr/campaign/287804' && exist.link === src.link) {
           var falafelKeywordLine = trimStr(src.keywords).split('\n').filter(function (line) { return line.indexOf('안내 키워드: ') === 0; })[0];
