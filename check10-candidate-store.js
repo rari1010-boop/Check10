@@ -60,9 +60,9 @@
   g.Check10CandidateStore = {load:load,saveDelta:saveDelta};
 }(globalThis));
 
-/* ── 원격 삭제 반영 패치 (2026-12-31) ──────────────────────────────
-   1) 공용 삭제 목록(check10-removed-cards)에 있는 카드는 이 기기 저장소에서 지웁니다.
-      → 서버에서 카드를 지우면 폰에서도 사라집니다.
+/* ── 원격 삭제 반영 패치 v2 (2026-12-31) ────────────────────────────
+   1) 공용 삭제 목록(check10-removed-cards)에 있는 카드는 이 기기에서 지웁니다.
+      페이지가 다 불러온 뒤에도 한 번 더 지우므로, 동기화가 되살려도 사라집니다.
    2) 보관함 카드에 '완전 삭제' 버튼을 붙입니다. 누르면 이 기기에서 지우고
       삭제 목록에도 올려서 다시 생기지 않습니다. */
 (function () {
@@ -77,6 +77,7 @@
   function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); return true; } catch (e) { return false; } }
   function cache() { try { var v = JSON.parse(localStorage.getItem(CACHE) || '[]'); return Object.prototype.toString.call(v) === '[object Array]' ? v : []; } catch (e) { return []; } }
   function saveCache(a) { try { localStorage.setItem(CACHE, JSON.stringify(a)); } catch (e) {} }
+  function bridge() { return window.__c10Bridge || null; }
 
   function gone(title, list) {
     var k = tkey(title), c = core(title);
@@ -88,18 +89,41 @@
     return false;
   }
 
-  function apply(list) {
-    var arr = store(); if (!arr || !list.length) return 0;
-    var out = arr.filter(function (it) { return !gone(it.title, list); });
-    if (out.length === arr.length) return 0;
-    save(out);
-    return arr.length - out.length;
+  /* 목록에 있는 카드를 지금 화면/저장소에서 지운다 */
+  function purge() {
+    var list = cache();
+    if (!list.length) return 0;
+    var b = bridge(), items = null;
+    if (b && typeof b.items === 'function') items = b.items();
+    if (Object.prototype.toString.call(items) !== '[object Array]') items = store();
+    if (!items) return 0;
+    var n = 0, i;
+    for (i = items.length - 1; i >= 0; i--) { if (gone(items[i].title, list)) { items.splice(i, 1); n++; } }
+    if (!n) return 0;
+    if (b && typeof b.saveLocalOnly === 'function') b.saveLocalOnly();
+    else save(items);
+    return n;
   }
 
-  /* 1) 지난번에 받아둔 삭제 목록을 먼저 적용 (페이지 본 스크립트보다 먼저 실행됨) */
-  apply(cache());
+  /* 페이지가 카드 목록을 만든 직후(bridge init)에 붙잡아서 지운다 */
+  function hook() {
+    var s = window.__c10Sync;
+    if (!s || typeof s.init !== 'function' || s.__c10PurgePatched) return !!s;
+    var orig = s.init;
+    s.init = function (b) {
+      try { window.__c10Bridge = b; } catch (e) {}
+      var r = orig.apply(s, arguments);
+      try { purge(); } catch (e) {}
+      setTimeout(function () { try { purge(); } catch (e) {} }, 1200);
+      setTimeout(function () { try { purge(); } catch (e) {} }, 4000);
+      return r;
+    };
+    s.__c10PurgePatched = true;
+    return true;
+  }
+  if (!hook()) { var tries = 0; var iv = setInterval(function () { if (hook() || ++tries > 50) clearInterval(iv); }, 200); }
 
-  /* 2) 공용 삭제 목록 새로 받아서 반영 */
+  /* 공용 삭제 목록 받아오기 */
   function pull() {
     fetch(REMOVED_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
       var d = j && j.data;
@@ -108,15 +132,11 @@
       var cur = cache(), seen = {}, added = 0;
       cur.forEach(function (x) { seen[tkey(x.title)] = 1; });
       d.items.forEach(function (x) { var k = tkey(x.title); if (k && !seen[k]) { cur.push(x); seen[k] = 1; added++; } });
-      if (added) saveCache(cur);
-      var removed = apply(cur);
-      if (removed && !sessionStorage.getItem('c10removedReload')) {
-        try { sessionStorage.setItem('c10removedReload', '1'); } catch (e) {}
-        location.reload();
-      }
+      if (added) { saveCache(cur); purge(); }
     }).catch(function () {});
   }
   try { pull(); } catch (e) {}
+  try { purge(); } catch (e) {}
 
   function push(title) {
     var cur = cache();
@@ -131,7 +151,7 @@
     } catch (e) {}
   }
 
-  /* 3) 보관함 카드에 '완전 삭제' 버튼 */
+  /* 보관함 카드에 '완전 삭제' 버튼 */
   function inject() {
     var cards = document.querySelectorAll('.card[data-id]');
     for (var i = 0; i < cards.length; i++) {
@@ -157,17 +177,19 @@
     }
     var card = el.closest ? el.closest('.card') : null;
     var id = card && card.getAttribute('data-id');
-    var arr = store() || [], idx = -1, i;
-    for (i = 0; i < arr.length; i++) { if (String(arr[i].id) === String(id)) { idx = i; break; } }
+    var b = bridge(), items = (b && typeof b.items === 'function') ? b.items() : store();
+    if (!items) return;
+    var idx = -1, i;
+    for (i = 0; i < items.length; i++) { if (String(items[i].id) === String(id)) { idx = i; break; } }
     if (idx < 0) { location.reload(); return; }
-    var title = arr[idx].title;
-    arr.splice(idx, 1);
-    save(arr);
+    var title = items[idx].title;
+    items.splice(idx, 1);
+    if (b && typeof b.saveLocalOnly === 'function') b.saveLocalOnly(); else save(items);
     push(title);
-    location.reload();
+    setTimeout(function () { try { if (b && b.toast) b.toast('카드를 완전히 지웠어요'); } catch (e) {} }, 50);
   }, true);
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(inject, 300); });
   else setTimeout(inject, 300);
-  try { new MutationObserver(function () { inject(); }).observe(document.body || document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+  try { new MutationObserver(function () { inject(); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
 })();
